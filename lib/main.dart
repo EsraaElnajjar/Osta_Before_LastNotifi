@@ -5,7 +5,6 @@ import 'package:osta_app/screen/chat/cubit/chat_cubit.dart';
 import 'package:osta_app/screen/choice_screen/cubit/choice_cubit.dart';
 import 'package:osta_app/screen/filter_screen/cubit/filter_cubit.dart';
 import 'package:osta_app/screen/home_screen/cubit/home_cubit.dart';
-import 'package:osta_app/screen/map/map_permission.dart';
 import 'package:osta_app/screen/offer/cubit/offer_cubit.dart';
 import 'package:osta_app/screen/service_provider_screen/cubit/service_provider_cubit.dart';
 import 'package:osta_app/screen/splash_screen/cubit/splash_cubit.dart';
@@ -51,7 +50,7 @@ class MyApp extends StatelessWidget {
       theme: ThemeManager.theme,
       darkTheme: ThemeManager.dark,
       themeMode: ThemeMode.light,
-      home: MapPermission(),
+      home: Start(),
     );
   }
 }
