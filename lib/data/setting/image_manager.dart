@@ -1,0 +1,40 @@
+class ImageManager {
+  static const String _path = "lib/data/images";
+  static const String shaper1 = "$_path/shape1.svg";
+  static const String shaper2 = "$_path/shape2.png";
+  static const String tools = "$_path/tools.png";
+  static const String logo2 = "$_path/logo2.svg";
+  static const String logo3 = "$_path/logo3.png";
+  static const String logoWhite = "$_path/logo_white.svg";
+  static const String alert = "$_path/alert.svg";
+  static const String category = "$_path/category.svg";
+  static const String home = "$_path/home.svg";
+  static const String profile = "$_path/profile.svg";
+  static const String search = "$_path/search.svg";
+  static const String shop = "$_path/shop.svg";
+  static const String chat = "$_path/chat.svg";
+  static const String chat2 = "$_path/chat2.svg";
+  static const String chatPrimer = "$_path/chatPrimer.svg";
+  static const String fire = "$_path/fire.svg";
+  static const String check = "$_path/check.svg";
+  static const String read = "$_path/Read.svg";
+  static const String personLogo = "$_path/personLogo.png";
+  static const String im1 = "$_path/im1.svg";
+  static const String im2 = "$_path/im2.svg";
+  static const String im3 = "$_path/im3.gif";
+  static const String imageShape = "$_path/imageShape.png";
+  static const String attach = "$_path/attach.svg";
+  static const String fileIcon = "$_path/FileIcon.svg";
+  static const String map = "$_path/map.gif";
+  static const String profileEmpty = "$_path/profileEmpty.png";
+  static const String aboutUs1 = "$_path/abutus1.svg";
+  static const String aboutUs2 = "$_path/abutus2.svg";
+  static const String testImage = "$_path/testImage.png";
+  //test
+  static const String test1 = "$_path/test1.svg";
+  static const String test2 = "$_path/test2.svg";
+  static const String ads = "$_path/ads.png";
+  static const String person = "$_path/person.png";
+  static const String person2 = "$_path/person2.jpeg";
+  static const String ads2 = "$_path/ads2.png";
+}

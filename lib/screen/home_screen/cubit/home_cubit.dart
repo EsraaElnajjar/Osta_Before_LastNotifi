@@ -1,0 +1,454 @@
+import 'package:osta_app/data/model/categories_model/categories_model.dart';
+import 'package:osta_app/data/model/server_provider/server_provider_model.dart';
+import 'package:osta_app/data/setting/color_manager.dart';
+import 'package:osta_app/data/setting/font_manager.dart';
+import 'package:osta_app/data/setting/image_manager.dart';
+import 'package:osta_app/data/local/languages/text_manager.dart';
+import 'package:osta_app/screen/Auth/login_screen.dart';
+import 'package:osta_app/screen/Auth/profile_screen.dart';
+import 'package:osta_app/screen/chat/all_chats_screen.dart';
+import 'package:osta_app/screen/filter_screen/filter_screen.dart';
+import 'package:osta_app/screen/home_screen/home_client_screen.dart';
+import 'package:osta_app/screen/home_screen/widget/category_botton.dart';
+import 'package:osta_app/screen/home_screen/widget/dialog.dart';
+import 'package:osta_app/screen/home_screen/widget/notest_widget.dart';
+import 'package:osta_app/screen/home_screen/widget/todo_widget.dart';
+import 'package:osta_app/screen/offer/offer_claint_screen.dart';
+import 'package:osta_app/screen/service_provider_screen/cubit/service_provider_cubit.dart';
+import 'package:osta_app/screen/service_provider_screen/service_provider_screen.dart';
+import 'package:osta_app/screen/widget/array_dropdown.dart';
+import 'package:osta_app/screen/widget/region_dropdown.dart';
+import 'package:osta_app/screen/widget/transition_page.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+
+part 'home_state.dart';
+
+class HomeCubit extends Cubit<HomeState> {
+  HomeCubit() : super(HomeInitial());
+  int? regionId;
+  int? areaId;
+  int page = 0;
+  List<String> textCategory = [];
+  int textCategoryChaice = -1;
+  List<Technician> listServerProviderByLocation = [];
+  List<Technician> listServerProviderByRate = [];
+  List<int> listFavoritServerProvider = [];
+  //appbar
+  void alertButtom() {}
+  void allMessageButtom() => getTo(AllChatsScreen());
+  bool haveYouMessage() => true;
+  void locationButton(BuildContext context) {
+    dialog(
+      title: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              Text(
+                'فلتر',
+                style: FontManager.s12w700(color: ColorManager.primary),
+              ),
+              Icon(Icons.filter_alt, color: ColorManager.primary, size: 22),
+            ],
+          ),
+          IconButton(
+            onPressed: () => Get.back(),
+            icon: Icon(Icons.close, size: 40),
+          ),
+        ],
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [Text("اختر المحافظة", style: FontManager.s12w700())],
+          ),
+          SizedBox(height: 5),
+          RegionDropdown(),
+          SizedBox(height: 15),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [Text("اختر المنطقة", style: FontManager.s12w700())],
+          ),
+          ArrayDropdown(),
+          SizedBox(height: 20),
+          ElevatedButton(
+            onPressed: () {
+              var storeg = GetStorage();
+              var rr = BlocProvider.of<ServiceProviderCubit>(
+                context,
+              ).region.singleWhere((element) => element.id == regionId);
+              var aa = rr.areas.singleWhere((element) => element.id == areaId);
+              storeg.write("regionId", {'id': regionId, 'name': rr.name});
+              storeg.write("areaId", {'id': areaId, 'name': aa.name});
+              getOff(FilterScreen());
+              emit(ChangeArea());
+            },
+            style: ButtonStyle(
+              fixedSize: WidgetStatePropertyAll(
+                Size(MediaQuery.sizeOf(context).width - 60, 40),
+              ),
+            ),
+            child: Text(
+              "تم",
+              style: FontManager.s12w700(color: ColorManager.white),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String loctionText() {
+    var storeg = GetStorage();
+    var rr = storeg.read("regionId");
+    var aa = storeg.read("areaId");
+    if (rr == null || aa == null) {
+      return "المحافظة -المدينة-الشارع أو المنطقة";
+    }
+    return "${rr['name']} - ${aa['name']}";
+  }
+
+  void searchTextInput(String val) {}
+  //ADS
+  void adsButton() {}
+  List<String> getAds() {
+    return [ImageManager.ads, ImageManager.ads, ImageManager.ads];
+  }
+
+  //Category
+  void categoriesButton(CategoriesModel category) {
+    if (category.subcategories.isEmpty) {
+      getTo(FilterScreen());
+    } else {
+      List<Widget> list = [];
+      for (var element in category.subcategories) {
+        list.add(
+          CategoryBotton(
+            press: () => getTo(FilterScreen()),
+            image: element.icon,
+            text: element.translations.firstOrNull?.name ?? "",
+          ),
+        );
+      }
+      dialog(
+        title: Column(
+          children: [
+            SizedBox(
+              height: 40,
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    child: IconButton(
+                      onPressed: () => Get.back(),
+                      icon: Icon(Icons.close, size: 25),
+                    ),
+                  ),
+                  Positioned(
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text('أدوات منزلية', style: FontManager.s16w700()),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              TextManager.chooseSubCategory,
+              style: FontManager.s14w400(color: ColorManager.grey),
+            ),
+          ],
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [Wrap(children: list)],
+          ),
+        ),
+      );
+    }
+  }
+
+  void categoriesMoreButton() {
+    Get.dialog(
+      Dialog(
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(15),
+            color: ColorManager.white,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    IconButton(
+                      onPressed: () => Get.back(),
+                      icon: Icon(Icons.close, size: 30),
+                    ),
+                    Row(
+                      children: [
+                        Text(
+                          TextManager.filter,
+                          style: FontManager.s12w700(
+                            color: ColorManager.primary,
+                          ),
+                        ),
+                        Icon(
+                          Icons.filter_alt,
+                          size: 22,
+                          color: ColorManager.primary,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                Text(TextManager.byLocation, style: FontManager.s12w700()),
+                SizedBox(height: 20),
+                Text(
+                  TextManager.byProvince,
+                  style: FontManager.s12w700(color: ColorManager.primary),
+                ),
+                RegionDropdown(color: ColorManager.lightGrey),
+                SizedBox(height: 10),
+                Text(
+                  TextManager.byCategory,
+                  style: FontManager.s12w700(color: ColorManager.primary),
+                ),
+                ArrayDropdown(color: ColorManager.lightGrey),
+                SizedBox(height: 20),
+                Text(TextManager.byCategory, style: FontManager.s12w700()),
+                SizedBox(height: 20),
+                Container(
+                  decoration: BoxDecoration(
+                    color: ColorManager.lightGrey,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  padding: EdgeInsets.all(10),
+                  height: 250,
+                  child: Center(
+                    child: GridView.builder(
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 3,
+                        childAspectRatio: 1,
+                      ),
+                      itemCount: CategoriesController.categories.length,
+                      itemBuilder:
+                          (context, index) => InkWell(
+                            onTap: () {},
+                            child: Column(
+                              children: [
+                                Container(
+                                  height: 64,
+                                  width: 64,
+                                  margin: EdgeInsets.all(5),
+                                  padding: EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(10),
+                                    color: ColorManager.lightPrimary2,
+                                  ),
+                                  //صورة من api
+                                  child: Center(
+                                    child: SvgPicture.asset(
+                                      height: 36,
+                                      width: 36,
+                                      errorBuilder:
+                                          (context, error, stackTrace) =>
+                                              Icon(Icons.error),
+                                      CategoriesController
+                                          .categories[index]
+                                          .icon,
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: 64,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        CategoriesController
+                                                .categories[index]
+                                                .translations
+                                                .firstOrNull
+                                                ?.name ??
+                                            "",
+                                        overflow: TextOverflow.ellipsis,
+                                        style: FontManager.s11w400(
+                                          color: ColorManager.black,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  height: 36,
+                  child: ElevatedButton(
+                    onPressed: () => getOff(FilterScreen()),
+                    child: Text(
+                      TextManager.done,
+                      style: FontManager.s12w700(color: ColorManager.white),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 10),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<List<String>> getCategoryText() async {
+    List<CategoriesModel> cat = await CategoriesController().getCategories();
+    for (var element in cat) {
+      textCategory.add(element.translations.firstOrNull?.name ?? "");
+    }
+    emit(HomeInitial());
+    return textCategory;
+  }
+
+  void categoryTextButton(int id) {
+    textCategoryChaice = id;
+    emit(HomeInitial());
+  }
+
+  //ServiceProviderCard
+  List<Widget> toDoList(Technician? serverProvider) {
+    List<Widget> list = [];
+    for (var element in serverProvider?.services ?? []) {
+      list.add(TodoWidget(text: element.subCategory ?? ""));
+    }
+    return list;
+  }
+
+  List<Widget> notesList(Technician? serverProvider) => [
+    NotestWidget(text: 'تقسيط على دفعات'),
+    NotestWidget(text: 'ميزة'),
+    NotestWidget(text: 'ضمان 30 يوم'),
+  ];
+  List<Widget> notesListWithBorder() => [
+    Container(
+      height: 23,
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+      decoration: BoxDecoration(
+        color: ColorManager.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: ColorManager.lightGrey),
+      ),
+      child: Text(
+        'تقسيط على دفعات',
+        style: FontManager.s10w400(color: ColorManager.textHint),
+      ),
+    ),
+    Container(
+      height: 23,
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+      decoration: BoxDecoration(
+        color: ColorManager.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: ColorManager.lightGrey),
+      ),
+      child: Text(
+        'ميزة',
+        style: FontManager.s10w400(color: ColorManager.textHint),
+      ),
+    ),
+    Container(
+      height: 23,
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+      decoration: BoxDecoration(
+        color: ColorManager.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: ColorManager.lightGrey),
+      ),
+      child: Text(
+        'ضمان 30 يوم',
+        style: FontManager.s10w400(color: ColorManager.textHint),
+      ),
+    ),
+  ];
+  void showDetails() => getTo(ServiceProviderScreen());
+  void addRequst(Widget screen) => getTo(LoginScreen(screen: screen));
+  void addTofavorite(int id) async {
+    String? s = await ServerProviderController().addServerProvederToFavorite(
+      id,
+    );
+    if (s == null) {
+      Get.snackbar('خطأ', 'الرجاء تسجيل الدخول');
+    }
+    if (listFavoritServerProvider.any((element) => id == element)) {
+      listFavoritServerProvider.removeWhere((element) => id == element);
+    } else {
+      listFavoritServerProvider.add(id);
+    }
+    Get.snackbar('ملاحظة', s ?? "");
+    emit(ChangeFavorait());
+  }
+
+  void showAllComment() {}
+  Future<List<Technician>> getServirProvider(bool byRate) async {
+    if (listFavoritServerProvider.isEmpty) {
+      listFavoritServerProvider =
+          await ServerProviderController().getServerProvederFavorite();
+    }
+    if (byRate) {
+      if (listServerProviderByRate.isNotEmpty) {
+        return listServerProviderByRate;
+      }
+      var res = await ServerProviderController().getServerProvederByRate();
+      listServerProviderByRate = res?.data ?? [];
+      return listServerProviderByRate;
+    } else {
+      if (listServerProviderByLocation.isNotEmpty) {
+        return listServerProviderByLocation;
+      }
+      var res = await ServerProviderController().getServerProvederByLocation();
+      listServerProviderByLocation = res?.data ?? [];
+      return listServerProviderByLocation;
+    }
+  }
+
+  //BottomBar
+  void bottomBarButton(int num, bool isServiceProvider) {
+    page = num;
+    switch (num) {
+      case 0:
+        getOffAll(HomeClientScreen());
+      case 1:
+        categoriesMoreButton();
+      case 2:
+        getTo(OfferClaintScreen());
+      case 4:
+        getTo(ProfileScreen());
+    }
+    emit(ChangeButtomBar());
+  }
+}

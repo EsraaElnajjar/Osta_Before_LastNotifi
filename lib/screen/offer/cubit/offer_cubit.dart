@@ -1,0 +1,193 @@
+import 'package:osta_app/data/setting/color_manager.dart';
+import 'package:osta_app/data/setting/font_manager.dart';
+import 'package:osta_app/data/local/languages/text_manager.dart';
+import 'package:osta_app/screen/home_screen/widget/dialog.dart';
+import 'package:osta_app/screen/offer/offer_ditals_screen.dart';
+import 'package:osta_app/screen/offer/widget/option_filter.dart';
+import 'package:osta_app/screen/offer/widget/rate_start_widget.dart';
+import 'package:osta_app/screen/widget/transition_page.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get/get.dart';
+part 'offer_state.dart';
+
+class OfferCubit extends Cubit<OfferState> {
+  OfferCubit() : super(OfferInitial());
+  int? filterOption;
+  void addOrder() {}
+  void offerFilter() {
+    dialog(
+      title: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            TextManager.sortBy,
+            style: FontManager.s14w700(color: ColorManager.primary),
+          ),
+          IconButton(onPressed: () => Get.back(), icon: Icon(Icons.close)),
+        ],
+      ),
+      content: OptionFilter(),
+    );
+  }
+
+  void rateServies() {
+    Get.dialog(
+      Center(
+        child: AlertDialog(
+          contentPadding: EdgeInsets.all(0),
+          backgroundColor: Colors.transparent,
+          content: Center(
+            child: Container(
+              padding: EdgeInsets.all(0),
+              height: Get.height,
+              width: Get.width,
+              color: Colors.transparent,
+              child: Stack(
+                children: [
+                  Positioned(
+                    top: 40,
+                    child: Container(
+                      width: Get.width - 80,
+                      padding: EdgeInsets.only(
+                        bottom: 20,
+                        left: 20,
+                        right: 20,
+                        top: 50,
+                      ),
+                      margin: EdgeInsets.all(0),
+                      decoration: BoxDecoration(
+                        color: ColorManager.white,
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+
+                      child: Column(
+                        children: [
+                          Text(
+                            TextManager.howWasTheServiceWithTheTechnicianName,
+                            style: FontManager.s16w700(),
+                          ),
+                          SizedBox(height: 10),
+                          Text(
+                            TextManager.rateTheService,
+                            style: FontManager.s12w400(
+                              color: ColorManager.textHint2,
+                            ),
+                          ),
+                          RateStartWidget(),
+                          SizedBox(height: 20),
+                          Container(
+                            decoration: BoxDecoration(
+                              color: ColorManager.lightGrey,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            width: Get.width - 20,
+                            height: 175,
+                            child: TextFormField(
+                              maxLines: 7,
+                              minLines: 7,
+                              style: FontManager.s15w400(),
+                              decoration: InputDecoration(
+                                hintStyle: FontManager.s15w400(
+                                  color: ColorManager.textHint2,
+                                ),
+                                hintText: TextManager.describeYourExperience,
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: 20),
+                          SizedBox(
+                            width: Get.width - 20,
+                            height: 34,
+                            child: ElevatedButton(
+                              onPressed: () {},
+                              child: Text(
+                                TextManager.sendEvaluation,
+                                style: FontManager.s12w700(
+                                  color: ColorManager.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        height: 80,
+                        width: 80,
+                        decoration: BoxDecoration(
+                          boxShadow: [
+                            BoxShadow(
+                              blurRadius: 0.5,
+                              color: ColorManager.lightGrey,
+                              offset: Offset(4, 4),
+                              blurStyle: BlurStyle.inner,
+                            ),
+                            BoxShadow(
+                              blurRadius: 0.5,
+                              color: ColorManager.lightGrey,
+                              offset: Offset(-4, -4),
+                              blurStyle: BlurStyle.inner,
+                            ),
+                          ],
+                          borderRadius: BorderRadius.circular(50),
+                          color: ColorManager.white,
+                        ),
+                        child: Center(
+                          child: Container(
+                            height: 68,
+                            width: 68,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(50),
+                              color: ColorManager.lightGrey,
+                            ),
+                            child: Center(
+                              child: Icon(
+                                Icons.star,
+                                color: ColorManager.gold,
+                                size: 50,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  Positioned(
+                    height: 130,
+                    right: 10,
+                    child: SizedBox(
+                      height: 20,
+                      child: IconButton(
+                        onPressed: () => Get.back(),
+                        icon: Icon(Icons.close),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void changeFilter(int? value) {
+    filterOption = value;
+    emit(OfferChangeFilter());
+  }
+
+  void doneFilter() {
+    Get.back();
+    emit(OfferChangeFilter());
+  }
+
+  void viewDetails({required bool withOrder, bool? isServerProveder}) => getTo(
+    OfferDitalsScreen(withOffer: withOrder, isServerProveder: isServerProveder),
+  );
+}

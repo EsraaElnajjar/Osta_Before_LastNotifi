@@ -1,0 +1,493 @@
+import 'dart:io';
+import 'package:osta_app/data/model/auth_model/servise_provider_model.dart';
+import 'package:osta_app/data/model/categories_model/categories_model.dart';
+import 'package:osta_app/data/model/governorates_with_areas/governorates_with_areas.dart';
+import 'package:osta_app/data/model/help_category_model/help_category_model.dart';
+import 'package:osta_app/data/model/server_provider/server_provider_model.dart';
+import 'package:osta_app/data/setting/color_manager.dart';
+import 'package:osta_app/screen/chat/chat_screen.dart';
+import 'package:osta_app/screen/home_screen/home_server_provider.dart';
+import 'package:osta_app/screen/service_provider_screen/add_service.dart';
+import 'package:osta_app/screen/service_provider_screen/service_provider_setting_2.dart';
+import 'package:osta_app/screen/widget/progress_dialog.dart';
+import 'package:osta_app/screen/widget/transition_page.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
+part 'service_provider_state.dart';
+
+class ServiceProviderCubit extends Cubit<ServiceProviderState> {
+  ServiceProviderCubit() : super(ServiceProviderInitial());
+  int qutionNumber = 1;
+  bool type = true;
+  List<GovernoratesWithAreas> region = [];
+  List<Areas> areas = [];
+  //get from home
+  List<HelpCategoryModel> getListCategory = [];
+  List<HelpCategoryModel> getListSubCategory = [];
+  List<HelpCategoryModel> activeListCategory = [];
+  List<HelpCategoryModel> activeListSubCategory = [];
+  List<HelpCategoryModel> getListFeatures = [];
+  List<HelpCategoryModel> activeListfeatures = [];
+  List<CategoriesModel> category = [];
+  List<XFile> mediaList = [];
+  XFile? profileImage;
+  ServiseProviderModel serviseProviderModel = ServiseProviderModel(
+    providerType: 'company',
+  );
+  void chatWithServiceProveder(int userId, String userName, String userImage) =>
+      getTo(
+        ChatScreen(userId: userId, userName: userName, userImage: userImage),
+      );
+  void addToActiveCategory(int id) async {
+    if (activeListCategory.isEmpty) {
+      getListCategory.removeWhere((element) => element.id == id);
+      var cat = category.firstWhere((element) => element.id == id);
+      activeListCategory.add(
+        HelpCategoryModel(
+          id: cat.id,
+          name: cat.translations.firstOrNull?.name ?? "",
+        ),
+      );
+      serviseProviderModel.categoryId = cat.id;
+      for (var element in cat.subcategories) {
+        getListSubCategory.add(
+          HelpCategoryModel(
+            id: element.id,
+            name: element.translations.firstOrNull?.name ?? "",
+          ),
+        );
+      }
+      emit(ChangeCategory());
+    } else {
+      Get.snackbar('ملاحظة', 'لا يمكن اضافة اكثر من صنف واحد');
+    }
+  }
+
+  void removeFromActiveCategory(int id) {
+    activeListCategory.removeWhere((element) => element.id == id);
+    var cat = category.firstWhere((element) => element.id == id);
+    getListCategory.add(
+      HelpCategoryModel(
+        id: cat.id,
+        name: cat.translations.firstOrNull?.name ?? "",
+      ),
+    );
+    getListSubCategory = [];
+    activeListSubCategory = [];
+    // for (var element in category
+    //         .where((element) =>
+    //             (element.translations.firstOrNull?.name ?? "") == id)
+    //         .firstOrNull
+    //         ?.subcategories ??
+    //     []) {
+    //   serviseProviderModel.categoryId == null;
+    //   getListSubCategory.removeWhere(
+    //       (el) => element.translations.firstOrNull?.name ?? "" == el);
+    // }
+    emit(ChangeCategory());
+  }
+
+  void addToSubActiveCategory(int id) {
+    getListSubCategory.removeWhere((element) => element.id == id);
+    var cat = category.firstWhere(
+      (element) => element.id == serviseProviderModel.categoryId,
+    );
+    var subCat = cat.subcategories.firstWhere((element) => element.id == id);
+    activeListSubCategory.add(
+      HelpCategoryModel(
+        id: subCat.id,
+        name: subCat.translations.firstOrNull?.name ?? "",
+      ),
+    );
+    serviseProviderModel.subcategories ??= [];
+    serviseProviderModel.subcategories!.add(subCat.id);
+    // var cat = category
+    //     .where((element) => element.id == serviseProviderModel.categoryId)
+    //     .firstOrNull;
+    // var subCategory = cat?.subcategories
+    //     .where((element) => element.translations.first.name == text);
+    // var subid = subCategory?.firstOrNull?.categoryId;
+    // if (subid != null) {
+    //   if (serviseProviderModel.subcategories == null) {
+    //     serviseProviderModel.subcategories = [];
+    //     serviseProviderModel.subcategories!.add(subid);
+    //   } else {
+    //     serviseProviderModel.subcategories!.add(subid);
+    //   }
+    // }
+    emit(ChangeCategory());
+  }
+
+  void removeFromSubActiveCategory(int id) {
+    activeListSubCategory.removeWhere((element) => element.id == id);
+    var cat = category.firstWhere(
+      (element) => element.id == serviseProviderModel.categoryId,
+    );
+    var subCat = cat.subcategories.firstWhere((element) => element.id == id);
+    getListSubCategory.add(
+      HelpCategoryModel(
+        id: subCat.id,
+        name: subCat.translations.firstOrNull?.name ?? "",
+      ),
+    );
+    emit(ChangeCategory());
+  }
+
+  List<Widget> buildListWidget(
+    List<HelpCategoryModel> list,
+    bool active,
+    String type,
+  ) {
+    List<Widget> l = [];
+    switch (type) {
+      case "addCategory":
+        {
+          l.add(SizedBox(height: 19));
+          for (var element in list) {
+            l.add(
+              ServiesTextWidget(
+                text: element.name,
+                active: active,
+                press: () => removeFromActiveCategory(element.id),
+              ),
+            );
+          }
+        }
+      case "removeCategory":
+        {
+          for (var element in list) {
+            l.add(
+              ServiesTextWidget(
+                text: element.name,
+                active: active,
+                press: () => addToActiveCategory(element.id),
+              ),
+            );
+          }
+        }
+      case "addSubCategory":
+        {
+          l.add(SizedBox(height: 19));
+          for (var element in list) {
+            l.add(
+              ServiesTextWidget(
+                text: element.name,
+                active: active,
+                press: () => removeFromSubActiveCategory(element.id),
+              ),
+            );
+          }
+        }
+      case "removeSubCategory":
+        {
+          for (var element in list) {
+            l.add(
+              ServiesTextWidget(
+                text: element.name,
+                active: active,
+                press: () => addToSubActiveCategory(element.id),
+              ),
+            );
+          }
+        }
+      case "addFeatures":
+        {
+          l.add(SizedBox(height: 19));
+          for (var element in list) {
+            l.add(
+              ServiesTextWidget(
+                text: element.name,
+                active: active,
+                press: () => deleteFeatures(element.id),
+              ),
+            );
+          }
+        }
+      case "removeFeatures":
+        {
+          for (var element in list) {
+            l.add(
+              ServiesTextWidget(
+                text: element.name,
+                active: active,
+                press: () => addFeatures(element.id),
+              ),
+            );
+          }
+        }
+    }
+    return l;
+  }
+
+  void addNewQution({bool? delete, int? index}) {
+    if (delete == null) {
+      qutionNumber++;
+      serviseProviderModel.questions!.add({});
+    } else {
+      qutionNumber--;
+      serviseProviderModel.questions!.removeAt(index!);
+    }
+    emit(AddQution());
+  }
+
+  Future getRegion() async {
+    if (region.isEmpty) {
+      region = await AreasController().getAreas();
+    }
+  }
+
+  void changeRegion(int? id) {
+    AreasController().changeArea(id, region);
+    serviseProviderModel.governorateId = id;
+    emit(ChangeArea());
+  }
+
+  Future getCategory() async {
+    getListCategory.clear();
+    category = await CategoriesController().getCategories();
+    for (var element in category) {
+      getListCategory.add(
+        HelpCategoryModel(
+          id: element.id,
+          name: element.translations.firstOrNull?.name ?? "",
+        ),
+      );
+    }
+  }
+
+  void clearList() {
+    getListCategory = [];
+    getListSubCategory = [];
+    activeListCategory = [];
+    activeListSubCategory = [];
+    category = [];
+    serviseProviderModel = ServiseProviderModel();
+  }
+
+  void changeType(bool isCompany) {
+    type = isCompany;
+    isCompany
+        ? serviseProviderModel.providerType = "company"
+        : serviseProviderModel.providerType = 'individual';
+    emit(ChangeType());
+  }
+
+  void uplodeImage() async {
+    var image = ImagePicker();
+    var list = await image.pickMultiImage();
+    mediaList = list;
+    serviseProviderModel.document = mediaList;
+    emit(AddImage());
+  }
+
+  void uplodeProfileImage() async {
+    var image = ImagePicker();
+    var im = await image.pickImage(source: ImageSource.gallery);
+    profileImage = im;
+    serviseProviderModel.profileImage = profileImage;
+    emit(AddImage());
+  }
+
+  void showImage(BuildContext context, int i) async {
+    Get.dialog(
+      AlertDialog(
+        contentPadding: EdgeInsets.zero,
+        content: Stack(
+          children: [
+            SizedBox(
+              width: MediaQuery.sizeOf(context).width - 60,
+              child: Image.file(File(mediaList[i].path)),
+            ),
+            Positioned(
+              top: 10,
+              left: 20,
+              child: Row(
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(50),
+                      color: ColorManager.white,
+                    ),
+                    child: IconButton(
+                      onPressed: () {
+                        Get.back();
+                        mediaList.remove(mediaList[i]);
+                        serviseProviderModel.document = mediaList;
+                        emit(AddImage());
+                      },
+                      icon: Icon(Icons.delete, color: ColorManager.red),
+                    ),
+                  ),
+                  SizedBox(width: 10),
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(50),
+                      color: ColorManager.white,
+                    ),
+                    child: IconButton(
+                      onPressed: () => Get.back(),
+                      icon: Icon(Icons.check, color: ColorManager.primary),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void contenueBotton() {
+    if (serviseProviderModel.categoryId == null) {
+      Get.snackbar(
+        'خطأ',
+        'الرجاء اخيار صنف',
+        colorText: ColorManager.white,
+        backgroundColor: ColorManager.red,
+      );
+    } else if (serviseProviderModel.subcategories?.isEmpty ?? true) {
+      Get.snackbar(
+        'خطأ',
+        'الرجاء اخيار صنف فرعي',
+        colorText: ColorManager.white,
+        backgroundColor: ColorManager.red,
+      );
+    } else if (serviseProviderModel.governorateId == null) {
+      Get.snackbar(
+        'خطأ',
+        'الرجاء اخيار محافظة',
+        colorText: ColorManager.white,
+        backgroundColor: ColorManager.red,
+      );
+    } else if (serviseProviderModel.areaId == null) {
+      Get.snackbar(
+        'خطأ',
+        'الرجاء اخيار منطقة',
+        colorText: ColorManager.white,
+        backgroundColor: ColorManager.red,
+      );
+    } else if (serviseProviderModel.document?.isEmpty ?? true) {
+      Get.snackbar(
+        'خطأ',
+        'الرجاء تحميل مرفق واحد على الاٌقل',
+        colorText: ColorManager.white,
+        backgroundColor: ColorManager.red,
+      );
+    } else {
+      getTo(ServiceProviderSetting2());
+    }
+  }
+
+  Future<void> getFeatures() async {
+    if (getListFeatures.isEmpty && activeListfeatures.isEmpty) {
+      getListFeatures =
+          await ServerProviderController().getServerProviderfeatures();
+    }
+    emit(AddFeatures());
+  }
+
+  void addFeatures(int id) async {
+    activeListfeatures.add(
+      getListFeatures.singleWhere((element) => element.id == id),
+    );
+    getListFeatures.removeWhere((element) => element.id == id);
+    serviseProviderModel.features ??= [];
+    serviseProviderModel.features!.add(id);
+    emit(AddFeatures());
+  }
+
+  void deleteFeatures(int id) async {
+    getListFeatures.add(
+      activeListfeatures.singleWhere((element) => element.id == id),
+    );
+    activeListfeatures.removeWhere((element) => element.id == id);
+    serviseProviderModel.features!.removeWhere((element) => element == id);
+    emit(AddFeatures());
+  }
+
+  void addQution(int index, String qution, String answer) async {
+    serviseProviderModel.questions ??= [];
+    if (index == 0 && serviseProviderModel.questions!.isEmpty) {
+      serviseProviderModel.questions!.add({
+        'question': qution,
+        'answer': answer,
+      });
+    } else {
+      serviseProviderModel.questions![index] = {
+        'question': qution,
+        'answer': answer,
+      };
+    }
+  }
+
+  void saveInfo() async {
+    if (serviseProviderModel.profileImage == null) {
+      Get.snackbar(
+        'خطأ',
+        'الرجاء اختيار صورة شخصية',
+        colorText: ColorManager.white,
+        backgroundColor: ColorManager.red,
+      );
+    } else if (serviseProviderModel.name?.isEmpty ?? true) {
+      Get.snackbar(
+        'خطأ',
+        'الرجاءادخال الاسم',
+        colorText: ColorManager.white,
+        backgroundColor: ColorManager.red,
+      );
+    } else if (serviseProviderModel.description?.isEmpty ?? true) {
+      Get.snackbar(
+        'خطأ',
+        'الرجاء ادخال الوصف',
+        colorText: ColorManager.white,
+        backgroundColor: ColorManager.red,
+      );
+    } else if (serviseProviderModel.features?.isEmpty ?? true) {
+      Get.snackbar(
+        'خطأ',
+        'الرجاء تحديد الميزات',
+        colorText: ColorManager.white,
+        backgroundColor: ColorManager.red,
+      );
+    } else if (serviseProviderModel.questions?.isEmpty ?? true) {
+      Get.snackbar(
+        'خطأ',
+        'الرجاء ادخال سؤال واحد على الأقل',
+        colorText: ColorManager.white,
+        backgroundColor: ColorManager.red,
+      );
+    } else {
+      progressDialog();
+      var b = await ServerProviderController().completeProfile(
+        serviseProviderModel,
+      );
+      if (b) {
+        var bb = await ServerProviderController().completeAdditionalInfo(
+          serviseProviderModel,
+        );
+        if (bb) {
+          getOffAll(HomeServerProvider());
+        } else {
+          Get.back();
+          Get.snackbar(
+            'خطأ',
+            'يوجد خطأ ما الرجاء الاتصال بالمسؤول',
+            colorText: ColorManager.white,
+            backgroundColor: ColorManager.red,
+          );
+        }
+      } else {
+        Get.back();
+        Get.snackbar(
+          'خطأ',
+          'يوجد خطأ ما الرجاء الاتصال بالمسؤول',
+          colorText: ColorManager.white,
+          backgroundColor: ColorManager.red,
+        );
+      }
+    }
+  }
+}

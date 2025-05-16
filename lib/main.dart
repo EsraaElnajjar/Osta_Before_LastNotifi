@@ -1,0 +1,57 @@
+import 'package:osta_app/data/local/localizations_manager.dart';
+import 'package:osta_app/data/setting/theme_manager.dart';
+import 'package:osta_app/screen/Auth/cubit/auth_cubit.dart';
+import 'package:osta_app/screen/chat/cubit/chat_cubit.dart';
+import 'package:osta_app/screen/choice_screen/cubit/choice_cubit.dart';
+import 'package:osta_app/screen/filter_screen/cubit/filter_cubit.dart';
+import 'package:osta_app/screen/home_screen/cubit/home_cubit.dart';
+import 'package:osta_app/screen/map/map_permission.dart';
+import 'package:osta_app/screen/offer/cubit/offer_cubit.dart';
+import 'package:osta_app/screen/service_provider_screen/cubit/service_provider_cubit.dart';
+import 'package:osta_app/screen/splash_screen/cubit/splash_cubit.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:osta_app/screen/start/start.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await GetStorage.init();
+  runApp(
+    MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (context) => ChoiceCubit(), lazy: true),
+        BlocProvider(create: (context) => HomeCubit(), lazy: true),
+        BlocProvider(create: (context) => SplashCubit(), lazy: true),
+        BlocProvider(create: (context) => AuthCubit(), lazy: true),
+        BlocProvider(create: (context) => ServiceProviderCubit(), lazy: true),
+        BlocProvider(create: (context) => ChatCubit(), lazy: true),
+        BlocProvider(create: (context) => OfferCubit(), lazy: true),
+        BlocProvider(create: (context) => FilterCubit(), lazy: true),
+      ],
+      child: const MyApp(),
+    ),
+  );
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return GetMaterialApp(
+      debugShowCheckedModeBanner: false,
+      locale: LocalizationsManager.locale,
+      translations: LocalizationsManager.translations,
+      fallbackLocale: LocalizationsManager.fallbackLocale,
+      defaultTransition: LocalizationsManager.defaultTransition,
+      supportedLocales: LocalizationsManager.supportedLocales,
+      localizationsDelegates: LocalizationsManager.localizationsDelegates,
+      theme: ThemeManager.theme,
+      darkTheme: ThemeManager.dark,
+      themeMode: ThemeMode.light,
+      home: MapPermission(),
+    );
+  }
+}

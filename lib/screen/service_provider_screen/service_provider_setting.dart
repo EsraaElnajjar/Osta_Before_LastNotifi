@@ -1,0 +1,359 @@
+import 'package:osta_app/data/setting/color_manager.dart';
+import 'package:osta_app/data/setting/font_manager.dart';
+import 'package:osta_app/data/local/languages/text_manager.dart';
+import 'package:osta_app/screen/service_provider_screen/cubit/service_provider_cubit.dart';
+import 'package:osta_app/screen/widget/array_dropdown.dart';
+import 'package:osta_app/screen/widget/region_dropdown.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+class ServiceProviderSetting extends StatelessWidget {
+  const ServiceProviderSetting({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    BlocProvider.of<ServiceProviderCubit>(context).clearList();
+    return Scaffold(
+      body: SingleChildScrollView(
+        child: Container(
+          padding: const EdgeInsets.all(30),
+          width: MediaQuery.sizeOf(context).width,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CategorySettingScreen(),
+              RegionSettingScreen(),
+              ServiceProviderType(),
+              UplodeImage(),
+              SizedBox(height: 30),
+              SizedBox(
+                width: MediaQuery.sizeOf(context).width - 60,
+                height: 40,
+                child: ElevatedButton(
+                  onPressed:
+                      () =>
+                          BlocProvider.of<ServiceProviderCubit>(
+                            context,
+                          ).contenueBotton(),
+                  child: Text(
+                    'استمرار',
+                    style: FontManager.s12w700(color: ColorManager.white),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class UplodeImage extends StatelessWidget {
+  const UplodeImage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(height: 20),
+        Container(
+          width: MediaQuery.sizeOf(context).width - 60,
+          height: 125,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            color: ColorManager.lightGrey,
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                top: 10,
+                right: 10,
+                child: Text('رفع وثيقة', style: FontManager.s12w700()),
+              ),
+              BlocBuilder<ServiceProviderCubit, ServiceProviderState>(
+                builder: (context, state) {
+                  if (BlocProvider.of<ServiceProviderCubit>(
+                    context,
+                  ).mediaList.isEmpty) {
+                    return Positioned(
+                      top: 50,
+                      right: 15,
+                      child: Text(
+                        'ارفع ما يثبت انك تملك شركة رسمية',
+                        style: FontManager.s8w400,
+                      ),
+                    );
+                  } else {
+                    return Positioned(
+                      top: 50,
+                      right: 15,
+                      child: SizedBox(
+                        height: 30,
+                        width: MediaQuery.sizeOf(context).width - 40,
+                        child: ListView.builder(
+                          itemCount:
+                              BlocProvider.of<ServiceProviderCubit>(
+                                context,
+                              ).mediaList.length,
+                          scrollDirection: Axis.horizontal,
+                          itemBuilder:
+                              (context, index) => TextButton(
+                                style: ButtonStyle(
+                                  padding: WidgetStatePropertyAll(
+                                    EdgeInsets.symmetric(horizontal: 5),
+                                  ),
+                                ),
+                                onPressed:
+                                    () => BlocProvider.of<ServiceProviderCubit>(
+                                      context,
+                                    ).showImage(context, index),
+                                child: Text(
+                                  BlocProvider.of<ServiceProviderCubit>(
+                                    context,
+                                  ).mediaList[index].name,
+                                ),
+                              ),
+                        ),
+                      ),
+                    );
+                  }
+                },
+              ),
+              Positioned(
+                bottom: 10,
+                right: 10,
+                child: InkWell(
+                  onTap:
+                      () =>
+                          BlocProvider.of<ServiceProviderCubit>(
+                            context,
+                          ).uplodeImage(),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(50),
+                      color: ColorManager.lightPrimary1,
+                    ),
+                    child: Icon(Icons.add, color: ColorManager.white),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class ServiceProviderType extends StatelessWidget {
+  const ServiceProviderType({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(height: 20),
+        Text('نوع مزود الخدمة', style: FontManager.s12w700()),
+        SizedBox(height: 10),
+        BlocBuilder<ServiceProviderCubit, ServiceProviderState>(
+          builder: (context, state) {
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                SizedBox(
+                  width: MediaQuery.sizeOf(context).width / 2 - 35,
+                  height: 31,
+                  child: ElevatedButton(
+                    style: ButtonStyle(
+                      backgroundColor: WidgetStateProperty.all(
+                        BlocProvider.of<ServiceProviderCubit>(context).type
+                            ? ColorManager.primary
+                            : ColorManager.lightPrimary2,
+                      ),
+                    ),
+                    onPressed:
+                        () => BlocProvider.of<ServiceProviderCubit>(
+                          context,
+                        ).changeType(true),
+                    child: Text(
+                      'شركة',
+                      style: FontManager.s12w700(
+                        color:
+                            BlocProvider.of<ServiceProviderCubit>(context).type
+                                ? ColorManager.white
+                                : ColorManager.primary,
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(
+                  width: MediaQuery.sizeOf(context).width / 2 - 35,
+                  height: 31,
+                  child: ElevatedButton(
+                    style: ButtonStyle(
+                      backgroundColor: WidgetStateProperty.all(
+                        !BlocProvider.of<ServiceProviderCubit>(context).type
+                            ? ColorManager.primary
+                            : ColorManager.lightPrimary2,
+                      ),
+                    ),
+                    onPressed:
+                        () => BlocProvider.of<ServiceProviderCubit>(
+                          context,
+                        ).changeType(false),
+                    child: Text(
+                      'فردي',
+                      style: FontManager.s12w700(
+                        color:
+                            !BlocProvider.of<ServiceProviderCubit>(context).type
+                                ? ColorManager.white
+                                : ColorManager.primary,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class RegionSettingScreen extends StatelessWidget {
+  const RegionSettingScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('اختر المحافظة', style: FontManager.s12w700()),
+        RegionDropdown(),
+        SizedBox(height: 10),
+        Text('اختر المنطقة', style: FontManager.s12w700()),
+        ArrayDropdown(),
+      ],
+    );
+  }
+}
+
+class CategorySettingScreen extends StatelessWidget {
+  const CategorySettingScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(height: 50),
+        Text('الخدمات', style: FontManager.s12w700()),
+        SizedBox(height: 5),
+        Text(
+          'اختر مجال الخدمات التي تقدمها',
+          style: FontManager.s10w400(color: ColorManager.textHint2),
+        ),
+        FutureBuilder(
+          future: BlocProvider.of<ServiceProviderCubit>(context).getCategory(),
+          builder:
+              (context, snapshot) =>
+                  BlocBuilder<ServiceProviderCubit, ServiceProviderState>(
+                    builder: (context, state) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: MediaQuery.sizeOf(context).width,
+                            margin: EdgeInsets.only(top: 10, bottom: 10),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              color: ColorManager.lightGrey,
+                            ),
+                            child: Wrap(
+                              spacing: 5,
+                              runSpacing: 5,
+                              children: BlocProvider.of<ServiceProviderCubit>(
+                                context,
+                              ).buildListWidget(
+                                BlocProvider.of<ServiceProviderCubit>(
+                                  context,
+                                ).activeListCategory,
+                                true,
+                                "addCategory",
+                              ),
+                            ),
+                          ),
+                          Wrap(
+                            spacing: 5,
+                            runSpacing: 5,
+                            children: BlocProvider.of<ServiceProviderCubit>(
+                              context,
+                            ).buildListWidget(
+                              BlocProvider.of<ServiceProviderCubit>(
+                                context,
+                              ).getListCategory,
+                              false,
+                              "removeCategory",
+                            ),
+                          ),
+                          SizedBox(height: 20),
+                          Text(
+                            TextManager.chooseSubCategory,
+                            style: FontManager.s12w700(),
+                          ),
+                          Container(
+                            width: MediaQuery.sizeOf(context).width,
+                            margin: EdgeInsets.only(bottom: 10, top: 10),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: ColorManager.darkGrey),
+                            ),
+                            child: Wrap(
+                              spacing: 5,
+                              runSpacing: 5,
+                              children: BlocProvider.of<ServiceProviderCubit>(
+                                context,
+                              ).buildListWidget(
+                                BlocProvider.of<ServiceProviderCubit>(
+                                  context,
+                                ).activeListSubCategory,
+                                true,
+                                "addSubCategory",
+                              ),
+                            ),
+                          ),
+                          Wrap(
+                            spacing: 5,
+                            runSpacing: 5,
+                            children: BlocProvider.of<ServiceProviderCubit>(
+                              context,
+                            ).buildListWidget(
+                              BlocProvider.of<ServiceProviderCubit>(
+                                context,
+                              ).getListSubCategory,
+                              false,
+                              "removeSubCategory",
+                            ),
+                          ),
+                          SizedBox(height: 20),
+                        ],
+                      );
+                    },
+                  ),
+        ),
+      ],
+    );
+  }
+}

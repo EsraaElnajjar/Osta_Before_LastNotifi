@@ -1,0 +1,58 @@
+import 'package:dio/dio.dart';
+import 'package:get_storage/get_storage.dart';
+
+class Api {
+  static Dio get dioWithToken {
+    var storage = GetStorage();
+    var token = storage.read('token');
+    return Dio(
+      BaseOptions(
+        baseUrl: 'https://osta.salezeus.com',
+        // connectTimeout: Duration(seconds: 5),
+        // receiveTimeout: Duration(seconds: 3),
+        headers: {
+          "authorization": "Bearer $token",
+          "Accept": "application/vnd.api+json",
+        },
+      ),
+    );
+  }
+
+  static Dio get dioWithOutToken {
+    return Dio(
+      BaseOptions(
+        baseUrl: 'https://osta.salezeus.com',
+        // connectTimeout: Duration(seconds: 5),
+        // receiveTimeout: Duration(seconds: 3),
+        headers: {"Accept": "application/vnd.api+json"},
+      ),
+    );
+  }
+
+  //Auth
+  static String login = "/api/auth/login";
+  static String register = "/api/auth/register";
+  static String verifyOtp = "/api/auth/verify-otp";
+  static String logout = "/api/logout";
+  static String categories = "/api/categories";
+  static String areas = "/api/governorateswithareas";
+  static String getAllConversations = "/api/messages/";
+  static String startConversation(int id) =>
+      "/api/messages/start-conversation?user_id=$id";
+  static String sendMessage = "/api/messages/send";
+  static String topRatedTechnicians = "/api/top-rated-technicians";
+  static String loctionTechnicians(double lati, double long) =>
+      "/api/nearby-or-by-governorate?latitude=$lati&longitude=$long";
+  static String regionTechnicians(int region, int area) =>
+      "/api/nearby-or-by-governorate?governorate_id=$region&area_id=$area";
+  static String addToFavorite(int id) =>
+      "/api/toggleFavorite?technician_id=$id";
+  static String getFavorite = "/api/listFavorites";
+  static String testToken = "/api/check-token";
+  static String checkProfile = "/api/technician/check-profile";
+  static String getFeatures = "/api/features?language_code=ar";
+  static String completeProfile = "/api/technician/complete-profile";
+  static String completeAdditionalInfo =
+      "/api/technician/complete-additional-info";
+  static String addOrderWithOuTtechnician = "/api/orders/without-technician";
+}
