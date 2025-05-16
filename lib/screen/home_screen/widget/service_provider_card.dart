@@ -7,6 +7,7 @@ import 'package:osta_app/screen/home_screen/widget/service_provider_card_button.
 import 'package:osta_app/screen/home_screen/widget/service_provider_card_info.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:osta_app/screen/service_provider_screen/add_service.dart';
 
 class ServiceProviderCard extends StatelessWidget {
   const ServiceProviderCard({
@@ -83,6 +84,7 @@ class ServiceProviderCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               ServiceProviderCardButton(
+                press: () => BlocProvider.of<HomeCubit>(context).showDetails(),
                 text: TextManager.viewDetails,
                 color:
                     withOutAddOrder ?? false
@@ -97,6 +99,10 @@ class ServiceProviderCard extends StatelessWidget {
               Visibility(
                 visible: !(withOutAddOrder ?? false),
                 child: ServiceProviderCardButton(
+                  press:
+                      () => BlocProvider.of<HomeCubit>(
+                        context,
+                      ).addRequst(AddServiceScreen()),
                   text: TextManager.serviceRequest,
                   color: ColorManager.primary,
                   textColor: ColorManager.white,

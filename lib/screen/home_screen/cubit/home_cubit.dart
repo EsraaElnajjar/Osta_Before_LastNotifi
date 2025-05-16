@@ -4,6 +4,7 @@ import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/setting/image_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
+import 'package:osta_app/screen/Auth/cubit/auth_cubit.dart';
 import 'package:osta_app/screen/Auth/login_screen.dart';
 import 'package:osta_app/screen/Auth/profile_screen.dart';
 import 'package:osta_app/screen/chat/all_chats_screen.dart';
@@ -396,7 +397,13 @@ class HomeCubit extends Cubit<HomeState> {
     ),
   ];
   void showDetails() => getTo(ServiceProviderScreen());
-  void addRequst(Widget screen) => getTo(LoginScreen(screen: screen));
+  void addRequst(Widget screen) async {
+    if (await AuthCubit().checkToken()) {
+    } else {
+      getTo(LoginScreen(screen: screen));
+    }
+  }
+
   void addTofavorite(int id) async {
     String? s = await ServerProviderController().addServerProvederToFavorite(
       id,
