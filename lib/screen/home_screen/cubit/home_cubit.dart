@@ -11,6 +11,7 @@ import 'package:osta_app/screen/chat/all_chats_screen.dart';
 import 'package:osta_app/screen/favorite_screen/favorite_screen.dart';
 import 'package:osta_app/screen/filter_screen/filter_screen.dart';
 import 'package:osta_app/screen/home_screen/home_client_screen.dart';
+import 'package:osta_app/screen/home_screen/home_server_provider.dart';
 import 'package:osta_app/screen/home_screen/widget/category_botton.dart';
 import 'package:osta_app/screen/home_screen/widget/dialog.dart';
 import 'package:osta_app/screen/home_screen/widget/notest_widget.dart';
@@ -195,132 +196,130 @@ class HomeCubit extends Cubit<HomeState> {
           ),
           child: Padding(
             padding: const EdgeInsets.all(10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    IconButton(
-                      onPressed: () => Get.back(),
-                      icon: Icon(Icons.close, size: 30),
-                    ),
-                    Row(
-                      children: [
-                        Text(
-                          TextManager.filter,
-                          style: FontManager.s12w700(
-                            color: ColorManager.primary,
-                          ),
-                        ),
-                        Icon(
-                          Icons.filter_alt,
-                          size: 22,
-                          color: ColorManager.primary,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                Text(TextManager.byLocation, style: FontManager.s12w700()),
-                SizedBox(height: 20),
-                Text(
-                  TextManager.byProvince,
-                  style: FontManager.s12w700(color: ColorManager.primary),
-                ),
-                RegionDropdown(color: ColorManager.lightGrey),
-                SizedBox(height: 10),
-                Text(
-                  TextManager.byCategory,
-                  style: FontManager.s12w700(color: ColorManager.primary),
-                ),
-                ArrayDropdown(color: ColorManager.lightGrey),
-                SizedBox(height: 20),
-                Text(TextManager.byCategory, style: FontManager.s12w700()),
-                SizedBox(height: 20),
-                Container(
-                  decoration: BoxDecoration(
-                    color: ColorManager.lightGrey,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  padding: EdgeInsets.all(10),
-                  height: 250,
-                  child: Center(
-                    child: GridView.builder(
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 3,
-                        childAspectRatio: 1,
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      IconButton(
+                        onPressed: () => Get.back(),
+                        icon: Icon(Icons.close, size: 30),
                       ),
-                      itemCount: CategoriesController.categories.length,
-                      itemBuilder:
-                          (context, index) => InkWell(
-                            onTap: () {},
-                            child: Column(
-                              children: [
-                                Container(
-                                  height: 64,
-                                  width: 64,
-                                  margin: EdgeInsets.all(5),
-                                  padding: EdgeInsets.all(10),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(10),
-                                    color: ColorManager.lightPrimary2,
-                                  ),
-                                  //صورة من api
-                                  child: Center(
-                                    child: SvgPicture.asset(
-                                      height: 36,
-                                      width: 36,
-                                      errorBuilder:
-                                          (context, error, stackTrace) =>
-                                              Icon(Icons.error),
-                                      CategoriesController
-                                          .categories[index]
-                                          .icon,
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(
-                                  width: 64,
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Text(
-                                        CategoriesController
-                                                .categories[index]
-                                                .translations
-                                                .firstOrNull
-                                                ?.name ??
-                                            "",
-                                        overflow: TextOverflow.ellipsis,
-                                        style: FontManager.s11w400(
-                                          color: ColorManager.black,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
+                      Row(
+                        children: [
+                          Text(
+                            TextManager.filter,
+                            style: FontManager.s12w700(
+                              color: ColorManager.primary,
                             ),
                           ),
+                          Icon(
+                            Icons.filter_alt,
+                            size: 22,
+                            color: ColorManager.primary,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  Text(TextManager.byLocation, style: FontManager.s12w700()),
+                  SizedBox(height: 20),
+                  Text(
+                    TextManager.byProvince,
+                    style: FontManager.s12w700(color: ColorManager.primary),
+                  ),
+                  RegionDropdown(color: ColorManager.lightGrey),
+                  SizedBox(height: 10),
+                  Text(
+                    TextManager.byCategory,
+                    style: FontManager.s12w700(color: ColorManager.primary),
+                  ),
+                  ArrayDropdown(color: ColorManager.lightGrey),
+                  SizedBox(height: 20),
+                  Text(TextManager.byCategory, style: FontManager.s12w700()),
+                  SizedBox(height: 20),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: ColorManager.lightGrey,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    padding: EdgeInsets.all(10),
+                    height: 250,
+                    child: Center(
+                      child: GridView.builder(
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          childAspectRatio: 1,
+                          mainAxisSpacing: 10,
+                        ),
+                        itemCount: CategoriesController.categories.length,
+                        itemBuilder:
+                            (context, index) => InkWell(
+                              onTap: () {},
+                              child: Column(
+                                children: [
+                                  Container(
+                                    height: 64,
+                                    width: 64,
+                                    margin: EdgeInsets.all(5),
+                                    padding: EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(10),
+                                      color: ColorManager.lightPrimary2,
+                                    ),
+                                    //صورة من api
+                                    child: Center(
+                                      child: SvgPicture.asset(
+                                        height: 36,
+                                        width: 36,
+                                        errorBuilder:
+                                            (context, error, stackTrace) =>
+                                                Icon(Icons.error),
+                                        CategoriesController
+                                            .categories[index]
+                                            .icon,
+                                      ),
+                                    ),
+                                  ),
+                                  // SizedBox(
+                                  //   width: 40,
+                                  //   child: Text(
+                                  //     CategoriesController
+                                  //             .categories[index]
+                                  //             .translations
+                                  //             .firstOrNull
+                                  //             ?.name ??
+                                  //         "",
+                                  //     overflow: TextOverflow.ellipsis,
+                                  //     style: FontManager.s11w400(
+                                  //       color: ColorManager.black,
+                                  //     ),
+                                  //   ),
+                                  // ),
+                                ],
+                              ),
+                            ),
+                      ),
                     ),
                   ),
-                ),
-                SizedBox(height: 20),
-                SizedBox(
-                  width: double.infinity,
-                  height: 36,
-                  child: ElevatedButton(
-                    onPressed: () => getOff(FilterScreen()),
-                    child: Text(
-                      TextManager.done,
-                      style: FontManager.s12w700(color: ColorManager.white),
+                  SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 36,
+                    child: ElevatedButton(
+                      onPressed: () => getOff(FilterScreen()),
+                      child: Text(
+                        TextManager.done,
+                        style: FontManager.s12w700(color: ColorManager.white),
+                      ),
                     ),
                   ),
-                ),
-                SizedBox(height: 10),
-              ],
+                  SizedBox(height: 10),
+                ],
+              ),
             ),
           ),
         ),
@@ -449,7 +448,13 @@ class HomeCubit extends Cubit<HomeState> {
     page = num;
     switch (num) {
       case 0:
-        getOffAll(HomeClientScreen());
+        {
+          var storage = GetStorage();
+          if (storage.read('type') == 'technical') {
+            getOffAll(HomeServerProvider());
+          }
+          getOffAll(HomeClientScreen());
+        }
       case 1:
         categoriesMoreButton();
       case 2:

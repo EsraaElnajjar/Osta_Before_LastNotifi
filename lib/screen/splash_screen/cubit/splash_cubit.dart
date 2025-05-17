@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:osta_app/data/model/server_provider/server_provider_model.dart';
 import 'package:osta_app/screen/Auth/cubit/auth_cubit.dart';
 import 'package:osta_app/screen/Auth/login_screen.dart';
-import 'package:osta_app/screen/choice_screen/choice_screen.dart';
 import 'package:osta_app/screen/home_screen/home_client_screen.dart';
 import 'package:osta_app/screen/home_screen/home_server_provider.dart';
 import 'package:osta_app/screen/service_provider_screen/service_provider_setting.dart';
@@ -23,7 +22,7 @@ class SplashCubit extends Cubit<SplashState> {
     var storeg = GetStorage();
     var type = storeg.read('type');
     if (type == null) {
-      Timer(Duration(seconds: 2), () => getOffAll(ChoiceScreen()));
+      Timer(Duration(seconds: 2), () => getOffAll(ChoiceScreen() as Widget));
     } else if (type == 'client') {
       Timer(Duration(seconds: 2), () => getOffAll(HomeClientScreen()));
     } else {
@@ -39,3 +38,5 @@ class SplashCubit extends Cubit<SplashState> {
     }
   }
 }
+
+class ChoiceScreen {}

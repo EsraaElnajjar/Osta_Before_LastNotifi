@@ -1,6 +1,7 @@
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
+import 'package:osta_app/screen/home_screen/widget/ads_widget.dart';
 import 'package:osta_app/screen/home_screen/widget/appbar_home.dart';
 import 'package:osta_app/screen/widget/screen_app.dart';
 import 'package:flutter/material.dart';
@@ -20,6 +21,11 @@ class HomeServerProvider extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 20, right: 20),
+                child: AdsWidget(),
+              ),
+              SizedBox(height: 20),
               Padding(
                 padding: const EdgeInsets.only(top: 20, right: 20),
                 child: Text('طلبات جديدة خاصة بك', style: FontManager.s18w700),
@@ -299,7 +305,7 @@ class ServesProviderOrder extends StatelessWidget {
           ),
           SizedBox(height: 3),
           Text("اسم العميل", style: FontManager.s12w700()),
-          SizedBox(height: 3),
+          SizedBox(height: 5),
           SizedBox(
             width: 142,
             height: 27,

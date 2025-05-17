@@ -20,7 +20,7 @@ class ServerProviderController {
       error,
     ) {
       return dio.Response(
-        requestOptions: dio.RequestOptions(path: Api.register),
+        requestOptions: dio.RequestOptions(path: Api.checkProfile),
         statusCode: 500,
         statusMessage: error.response.data['error'],
       );

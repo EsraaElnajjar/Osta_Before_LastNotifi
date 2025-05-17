@@ -9,6 +9,7 @@ class TitleHomeAppBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var size = MediaQuery.sizeOf(context).width;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -18,7 +19,7 @@ class TitleHomeAppBar extends StatelessWidget {
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 3, vertical: 4),
             height: 25,
-            width: 190,
+            width: size < 400 ? 150 : 190,
             decoration: BoxDecoration(
               color: ColorManager.white,
               borderRadius: BorderRadius.circular(8),
@@ -29,7 +30,7 @@ class TitleHomeAppBar extends StatelessWidget {
                 BlocBuilder<HomeCubit, HomeState>(
                   builder: (context, state) {
                     return SizedBox(
-                      width: 130,
+                      width: size < 400 ? 90 : 130,
                       child: Text(
                         BlocProvider.of<HomeCubit>(context).loctionText(),
                         style: FontManager.s11w500(
