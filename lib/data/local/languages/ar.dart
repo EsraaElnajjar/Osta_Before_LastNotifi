@@ -46,7 +46,7 @@ Map<String, String> ar = {
   "clickToViewDetails": "انقر لعرض التفاصيل",
   "allChats": "كل الدردشات",
   "requestAccept": "تأكيد الطلب",
-  "requestRejected": "رفض الطلب",
+  "requestRejected": "إلغاء الطلب",
   "chats": "المحادثات",
   "filter": "فلتر",
   "chooseSubCategory": "إختر الفئة الفرعية",

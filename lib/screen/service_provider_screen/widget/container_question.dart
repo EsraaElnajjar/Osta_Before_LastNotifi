@@ -15,7 +15,7 @@ class ContainerQuestion extends StatefulWidget {
   State<ContainerQuestion> createState() => _ContainerQuestionState();
 }
 
-bool open = false;
+int open = -1;
 
 class _ContainerQuestionState extends State<ContainerQuestion> {
   @override
@@ -27,7 +27,14 @@ class _ContainerQuestionState extends State<ContainerQuestion> {
       itemCount: 3,
       itemBuilder:
           (context, index) => InkWell(
-            onTap: () => setState(() => open = !open),
+            onTap:
+                () => setState(() {
+                  if (open == index) {
+                    open = -1;
+                  } else {
+                    open = index;
+                  }
+                }),
             child: Column(
               children: [
                 Container(
@@ -37,7 +44,7 @@ class _ContainerQuestionState extends State<ContainerQuestion> {
                   decoration: BoxDecoration(
                     color: ColorManager.lightGrey,
                     borderRadius:
-                        open
+                        open == index
                             ? BorderRadius.only(
                               topLeft: Radius.circular(8),
                               topRight: Radius.circular(8),
@@ -49,7 +56,7 @@ class _ContainerQuestionState extends State<ContainerQuestion> {
                     children: [
                       Text(widget.question, style: FontManager.s12w400()),
                       Icon(
-                        open
+                        open == index
                             ? Icons.keyboard_arrow_up
                             : Icons.keyboard_arrow_down,
                         color: ColorManager.darkGrey2,
@@ -58,13 +65,13 @@ class _ContainerQuestionState extends State<ContainerQuestion> {
                   ),
                 ),
                 Visibility(
-                  visible: open,
+                  visible: open == index,
                   maintainAnimation: true,
                   maintainState: true,
                   child: AnimatedOpacity(
                     duration: const Duration(milliseconds: 1000),
                     curve: Curves.bounceInOut,
-                    opacity: open ? 1 : 0,
+                    opacity: open == index ? 1 : 0,
                     child: Container(
                       width: MediaQuery.sizeOf(context).width - 20,
                       margin: EdgeInsets.only(left: 20, right: 20),

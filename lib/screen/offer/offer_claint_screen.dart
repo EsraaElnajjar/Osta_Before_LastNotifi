@@ -60,6 +60,7 @@ class OfferClaintScreen extends StatelessWidget {
 
 AppBar offerAppBar(BuildContext context) {
   return AppBar(
+    backgroundColor: ColorManager.lightGrey,
     leading: LeadingButton(),
     actions: [
       InkWell(
@@ -68,7 +69,7 @@ AppBar offerAppBar(BuildContext context) {
           padding: const EdgeInsets.all(10),
           child: Row(
             children: [
-              Icon(Icons.filter_list, color: ColorManager.primary),
+              Icon(Icons.filter_list, color: ColorManager.lightPrimary),
               SizedBox(width: 5),
               Text(TextManager.filter, style: FontManager.s12w700()),
             ],

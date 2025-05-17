@@ -8,6 +8,7 @@ import 'package:osta_app/screen/Auth/cubit/auth_cubit.dart';
 import 'package:osta_app/screen/Auth/login_screen.dart';
 import 'package:osta_app/screen/Auth/profile_screen.dart';
 import 'package:osta_app/screen/chat/all_chats_screen.dart';
+import 'package:osta_app/screen/favorite_screen/favorite_screen.dart';
 import 'package:osta_app/screen/filter_screen/filter_screen.dart';
 import 'package:osta_app/screen/home_screen/home_client_screen.dart';
 import 'package:osta_app/screen/home_screen/widget/category_botton.dart';
@@ -453,6 +454,8 @@ class HomeCubit extends Cubit<HomeState> {
         categoriesMoreButton();
       case 2:
         getTo(OfferClaintScreen());
+      case 3:
+        getTo(FavoriteScreen());
       case 4:
         getTo(ProfileScreen());
     }

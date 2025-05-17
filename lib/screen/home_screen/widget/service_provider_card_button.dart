@@ -21,7 +21,7 @@ class ServiceProviderCardButton extends StatelessWidget {
       height: 27,
       width: 95,
       child: ElevatedButton(
-        onPressed: () => press,
+        onPressed: press,
         style: ButtonStyle(
           shape: WidgetStatePropertyAll(
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),

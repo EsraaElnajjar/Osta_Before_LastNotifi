@@ -63,7 +63,7 @@ class AuthCubit extends Cubit<AuthState> {
       String token = response.data['token'];
       storage.write('token', token.substring(2));
       storage.write('phone', otpModel.phone);
-      if (token.startsWith('c')) {
+      if (token.startsWith('u')) {
         storage.write('type', 'client');
       } else {
         storage.write('type', 'technical');
