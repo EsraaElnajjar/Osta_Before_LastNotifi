@@ -21,6 +21,7 @@ class ServiceProviderScreen extends StatelessWidget {
   final Technician? serverProvider;
   @override
   Widget build(BuildContext context) {
+    var a = MediaQuery.sizeOf(context).width / 2 - 45;
     return ScreenApp(
       body: SingleChildScrollView(
         child: Column(
@@ -107,7 +108,7 @@ class ServiceProviderScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   SizedBox(
-                    width: MediaQuery.sizeOf(context).width / 2 - 45,
+                    width: a < 140 ? 140 : a,
                     height: 36,
                     child: ElevatedButton(
                       style: ButtonStyle(),
@@ -122,7 +123,7 @@ class ServiceProviderScreen extends StatelessWidget {
                     ),
                   ),
                   SizedBox(
-                    width: MediaQuery.sizeOf(context).width / 2 - 45,
+                    width: a < 140 ? 140 : a,
                     height: 36,
                     child: ElevatedButton(
                       style: ButtonStyle(

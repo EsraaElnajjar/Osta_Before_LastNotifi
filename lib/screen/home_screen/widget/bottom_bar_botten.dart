@@ -22,7 +22,7 @@ class BottomBarBotten extends StatelessWidget {
       onPressed:
           () => BlocProvider.of<HomeCubit>(
             context,
-          ).bottomBarButton(order, isServiceProvider ?? false),
+          ).bottomBarButton(context, order, isServiceProvider ?? false),
       icon: BlocBuilder<HomeCubit, HomeState>(
         builder: (context, state) {
           bool check = order == BlocProvider.of<HomeCubit>(context).page;

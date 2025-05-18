@@ -1,3 +1,4 @@
+import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/model/categories_model/categories_model.dart';
 import 'package:osta_app/screen/home_screen/cubit/home_cubit.dart';
 import 'package:osta_app/screen/home_screen/widget/category_botton.dart';
@@ -11,12 +12,25 @@ class IconRow extends StatelessWidget {
   //ارسال قائمة بالعناصر مع تحديد اذا كانت القائمة الأولى أو الثانية
   @override
   Widget build(BuildContext context) {
-    bool even = list.length % 2 == 0;
-    int num = (list.length / 2).toInt();
+    List<CategoriesModel> listcat = [];
+    for (int i = 0; i < list.length; i++) {
+      if (isFirst) {
+        if (i % 2 == 0) {
+          listcat.add(list[i]);
+        }
+      } else {
+        if (i % 2 != 0) {
+          listcat.add(list[i]);
+        }
+      }
+    }
+    if (!isFirst && list.length % 2 != 0) {
+      listcat.add(list[0]);
+    }
     return SizedBox(
       height: 100,
       child: ListView.builder(
-        itemCount: isFirst ? (even ? num : num + 1) : num,
+        itemCount: listcat.length,
         shrinkWrap: true,
         scrollDirection: Axis.horizontal,
         itemBuilder: (context, index) {
@@ -25,12 +39,12 @@ class IconRow extends StatelessWidget {
               children: [
                 SizedBox(width: 10),
                 CategoryBotton(
-                  image: list[index].icon,
+                  image: Api.imagePath + listcat[index].icon,
                   press:
                       () => BlocProvider.of<HomeCubit>(
                         context,
-                      ).categoriesButton(list[index]),
-                  text: list[index].translations.firstOrNull?.name ?? "",
+                      ).categoriesButton(listcat[index], context),
+                  text: listcat[index].translations.firstOrNull?.name ?? "",
                 ),
               ],
             );
@@ -39,24 +53,24 @@ class IconRow extends StatelessWidget {
             return Row(
               children: [
                 CategoryBotton(
-                  image: list[index].icon,
+                  image: Api.imagePath + listcat[index].icon,
                   press:
                       () => BlocProvider.of<HomeCubit>(
                         context,
-                      ).categoriesButton(list[index]),
-                  text: list[index].translations.firstOrNull?.name ?? "",
+                      ).categoriesButton(listcat[index], context),
+                  text: listcat[index].translations.firstOrNull?.name ?? "",
                 ),
                 SizedBox(width: 10),
               ],
             );
           }
           return CategoryBotton(
-            image: list[index].icon,
+            image: Api.imagePath + listcat[index].icon,
             press:
                 () => BlocProvider.of<HomeCubit>(
                   context,
-                ).categoriesButton(list[index]),
-            text: list[index].translations.firstOrNull?.name ?? "",
+                ).categoriesButton(listcat[index], context),
+            text: listcat[index].translations.firstOrNull?.name ?? "",
           );
         },
       ),

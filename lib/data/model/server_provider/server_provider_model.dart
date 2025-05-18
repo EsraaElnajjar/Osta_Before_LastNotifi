@@ -205,6 +205,52 @@ class ServerProviderController {
     }
   }
 
+  Future<TechnicianResponse?> getServerProvederFilterByRegionAndCat(
+    int region,
+    int area,
+    int subCat,
+  ) async {
+    Map<String, dynamic> body = {
+      'subcategory_id': subCat,
+      'language_code': 'ar',
+      'governorate_id': region,
+      'area_id': area,
+    };
+    var responce = await Api.dioWithOutToken
+        .get(Api.techniciansbyfilters, data: body)
+        .catchError((error) {
+          return dio.Response(
+            requestOptions: dio.RequestOptions(path: Api.register),
+            statusCode: 500,
+            statusMessage: error.response.data['error'],
+          );
+        });
+    if (responce.statusCode == 200) {
+      return TechnicianResponse.fromJson(responce.data);
+    } else {
+      Get.snackbar('خطأ', responce.statusMessage ?? "");
+      return null;
+    }
+  }
+
+  Future<TechnicianResponse?> getServerProvederFilterByText(String text) async {
+    var responce = await Api.dioWithOutToken
+        .get(Api.techniciansbyfiltersByText(text))
+        .catchError((error) {
+          return dio.Response(
+            requestOptions: dio.RequestOptions(path: Api.register),
+            statusCode: 500,
+            statusMessage: error.response.data['error'],
+          );
+        });
+    if (responce.statusCode == 200) {
+      return TechnicianResponse.fromJson(responce.data);
+    } else {
+      Get.snackbar('خطأ', responce.statusMessage ?? "");
+      return null;
+    }
+  }
+
   Future<List<int>> getServerProvederFavorite() async {
     List<int> list = [];
     var response = await Api.dioWithToken.get(Api.getFavorite);

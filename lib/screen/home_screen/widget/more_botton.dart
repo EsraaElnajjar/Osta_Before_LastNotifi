@@ -25,7 +25,9 @@ class MoreBotton extends StatelessWidget {
           backgroundColor: WidgetStatePropertyAll(ColorManager.primary),
         ),
         onPressed:
-            () => BlocProvider.of<HomeCubit>(context).categoriesMoreButton(),
+            () => BlocProvider.of<HomeCubit>(
+              context,
+            ).categoriesMoreButton(context),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [

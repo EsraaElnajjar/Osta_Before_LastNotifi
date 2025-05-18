@@ -4,19 +4,19 @@ import 'package:osta_app/data/local/languages/text_manager.dart';
 import 'package:osta_app/screen/widget/leading_button.dart';
 import 'package:flutter/material.dart';
 
-AppBar filterAppbar(BuildContext context) {
+AppBar filterAppbar(BuildContext context, String category, String subGategory) {
   return AppBar(
     backgroundColor: ColorManager.white,
     title: Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        Text("سباكة", style: FontManager.s14w700()),
+        Text(category, style: FontManager.s14w700()),
         Text(
           " - - > ",
           style: FontManager.s14w700(color: ColorManager.primary),
         ),
         Text(
-          "فك انسداد",
+          subGategory,
           style: FontManager.s14w700(color: ColorManager.primary),
         ),
       ],

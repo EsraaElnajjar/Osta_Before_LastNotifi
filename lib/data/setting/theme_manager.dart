@@ -48,6 +48,9 @@ class ThemeManager {
       backgroundColor: ColorManager.white,
       shape: ContinuousRectangleBorder(borderRadius: BorderRadius.circular(15)),
     ),
+    splashColor: Colors.transparent,
+    highlightColor: Colors.transparent,
+    hoverColor: Colors.transparent,
   );
   static ThemeData light = ThemeData.light();
   static ThemeData dark = ThemeData.dark();

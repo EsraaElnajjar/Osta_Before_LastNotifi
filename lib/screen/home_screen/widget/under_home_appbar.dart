@@ -30,7 +30,8 @@ PreferredSize underHomeAppbar(BuildContext context, {String? hintSearchBox}) {
               borderRadius: BorderRadius.circular(8),
             ),
             child: TextField(
-              onChanged:
+              keyboardType: TextInputType.text,
+              onSubmitted:
                   (val) =>
                       BlocProvider.of<HomeCubit>(context).searchTextInput(val),
               controller: controller,

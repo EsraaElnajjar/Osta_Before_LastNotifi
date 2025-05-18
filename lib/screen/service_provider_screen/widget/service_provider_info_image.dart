@@ -1,3 +1,4 @@
+import 'package:osta_app/data/model/server_provider/server_provider_model.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/setting/image_manager.dart';
@@ -9,8 +10,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 
 class ServiceProviderInfoImage extends StatelessWidget {
-  const ServiceProviderInfoImage({super.key});
-
+  const ServiceProviderInfoImage({super.key, this.serviseProviderModel});
+  final Technician? serviseProviderModel;
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -33,25 +34,55 @@ class ServiceProviderInfoImage extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 LeadingButton(),
-                IconButton(
-                  onPressed:
-                      () =>
-                          BlocProvider.of<HomeCubit>(context).addTofavorite(0),
-                  icon: Container(
-                    width: 37,
-                    height: 37,
-                    decoration: BoxDecoration(
-                      color: ColorManager.white,
-                      borderRadius: BorderRadius.circular(50),
-                    ),
-                    child: Center(
-                      child: Icon(
-                        Icons.bookmark_outline_outlined,
-                        color: ColorManager.primary,
-                        size: 19,
+                Row(
+                  children: [
+                    IconButton(
+                      onPressed: () {},
+                      icon: Container(
+                        width: 37,
+                        height: 37,
+                        decoration: BoxDecoration(
+                          color: ColorManager.white,
+                          borderRadius: BorderRadius.circular(50),
+                        ),
+                        child: Center(
+                          child: Icon(
+                            Icons.share,
+                            color: ColorManager.primary,
+                            size: 19,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                    IconButton(
+                      onPressed:
+                          () => BlocProvider.of<HomeCubit>(
+                            context,
+                          ).addTofavorite(0),
+                      icon: Container(
+                        width: 37,
+                        height: 37,
+                        decoration: BoxDecoration(
+                          color: ColorManager.white,
+                          borderRadius: BorderRadius.circular(50),
+                        ),
+                        child: Center(
+                          child: Icon(
+                            BlocProvider.of<HomeCubit>(
+                                  context,
+                                ).listFavoritServerProvider.any(
+                                  (element) =>
+                                      element == serviseProviderModel?.id,
+                                )
+                                ? Icons.favorite
+                                : Icons.favorite_border,
+                            color: ColorManager.primary,
+                            size: 19,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

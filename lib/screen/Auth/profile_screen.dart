@@ -1,9 +1,11 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/setting/image_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
 import 'package:osta_app/screen/Auth/abut_us.dart';
+import 'package:osta_app/screen/Auth/cubit/auth_cubit.dart';
 import 'package:osta_app/screen/service_provider_screen/service_provider_setting.dart';
 import 'package:osta_app/screen/widget/transition_page.dart';
 import 'package:flutter/material.dart';
@@ -56,120 +58,148 @@ class ProfileScreen extends StatelessWidget {
                     topRight: Radius.circular(40),
                   ),
                 ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Container(
-                          padding: EdgeInsets.all(20),
-                          margin: EdgeInsets.only(top: 40, left: 20, right: 20),
-                          decoration: BoxDecoration(
-                            color: ColorManager.white,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Column(
-                            children: [
-                              ProfileOption(
-                                press: () {
-                                  var storage = GetStorage();
-                                  var type = storage.read('type');
-                                  type == 'clinet'
-                                      ? getTo(ProfileScreen())
-                                      : getTo(ServiceProviderSetting());
-                                },
-                                icon: Icons.person_outlined,
-                                text: TextManager.personalAccount,
+                        Column(
+                          children: [
+                            Container(
+                              padding: EdgeInsets.all(20),
+                              margin: EdgeInsets.only(
+                                top: 20,
+                                left: 20,
+                                right: 20,
                               ),
-                              ProfileOption(
-                                icon: Icons.stars_outlined,
-                                text: TextManager.evaluationApp,
+                              decoration: BoxDecoration(
+                                color: ColorManager.white,
+                                borderRadius: BorderRadius.circular(16),
                               ),
-                              ProfileOption(
-                                icon: Icons.join_full,
-                                text: TextManager.joinService,
-                                isEnd: true,
+                              child: Column(
+                                children: [
+                                  ProfileOption(
+                                    press: () {
+                                      var storage = GetStorage();
+                                      var type = storage.read('type');
+                                      type == 'clinet'
+                                          ? getTo(ProfileScreen())
+                                          : getTo(ServiceProviderSetting());
+                                    },
+                                    icon: Icons.person_outlined,
+                                    text: TextManager.personalAccount,
+                                  ),
+                                  ProfileOption(
+                                    icon: Icons.stars_outlined,
+                                    text: TextManager.evaluationApp,
+                                  ),
+                                  ProfileOption(
+                                    icon: Icons.join_full,
+                                    text: TextManager.joinService,
+                                    isEnd: true,
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
+                            ),
+                            Container(
+                              padding: EdgeInsets.all(20),
+                              margin: EdgeInsets.only(
+                                left: 20,
+                                right: 20,
+                                top: 40,
+                              ),
+                              decoration: BoxDecoration(
+                                color: ColorManager.white,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Column(
+                                children: [
+                                  ProfileOption(
+                                    icon: Icons.chat_bubble_outline,
+                                    text: TextManager.contactUs,
+                                  ),
+                                  ProfileOption(
+                                    icon: Icons.warning_amber_rounded,
+                                    text: 'إضافة شكوى',
+                                    press:
+                                        () =>
+                                            BlocProvider.of<AuthCubit>(
+                                              context,
+                                            ).sendReport(),
+                                  ),
+                                  ProfileOption(
+                                    press: () => getTo(AbutUs()),
+                                    icon: Icons.question_mark_sharp,
+                                    text: TextManager.aboutUs,
+                                  ),
+                                  ProfileOption(
+                                    icon: Icons.privacy_tip_outlined,
+                                    text: TextManager.privacyPolicy,
+                                    isEnd: true,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                        Container(
-                          padding: EdgeInsets.all(20),
-                          margin: EdgeInsets.only(left: 20, right: 20, top: 40),
-                          decoration: BoxDecoration(
-                            color: ColorManager.white,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Column(
-                            children: [
-                              ProfileOption(
-                                icon: Icons.chat_bubble_outline,
-                                text: TextManager.contactUs,
-                              ),
-                              ProfileOption(
-                                press: () => getTo(AbutUs()),
-                                icon: Icons.question_mark_sharp,
-                                text: TextManager.aboutUs,
-                              ),
-                              ProfileOption(
-                                icon: Icons.privacy_tip_outlined,
-                                text: TextManager.privacyPolicy,
-                                isEnd: true,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    Column(
-                      children: [
-                        SizedBox(
-                          width: MediaQuery.sizeOf(context).width - 80,
-                          height: 32,
-                          child: ElevatedButton(
-                            onPressed: () {},
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
+                        SizedBox(height: 20),
+                        Column(
+                          children: [
+                            SizedBox(
+                              width: MediaQuery.sizeOf(context).width - 80,
+                              height: 40,
+                              child: ElevatedButton(
+                                onPressed:
+                                    () =>
+                                        BlocProvider.of<AuthCubit>(
+                                          context,
+                                        ).logout(),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Icon(
-                                      Icons.logout,
-                                      color: ColorManager.white,
-                                    ),
-                                    SizedBox(width: 5),
+                                    // Row(
+                                    //   children: [
+                                    // Icon(
+                                    //   Icons.logout,
+                                    //   color: ColorManager.white,
+                                    // ),
+                                    // SizedBox(width: 5),
                                     Text(
                                       TextManager.logout,
-                                      style: FontManager.s12w400(
+                                      style: FontManager.s12w700(
                                         color: ColorManager.white,
+                                      ),
+                                    ),
+                                    //   ],
+                                    // ),
+                                    Container(
+                                      height: 26,
+                                      width: 26,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(50),
+                                        color: ColorManager.white,
+                                      ),
+                                      child: Center(
+                                        child: Icon(
+                                          Icons.arrow_forward_ios,
+                                          size: 15,
+                                        ),
                                       ),
                                     ),
                                   ],
                                 ),
-                                Container(
-                                  height: 26,
-                                  width: 26,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(50),
-                                    color: ColorManager.white,
-                                  ),
-                                  child: Center(
-                                    child: Icon(
-                                      Icons.arrow_forward_ios,
-                                      size: 15,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
-                          ),
+                            SizedBox(height: 30),
+                            Text(TextManager.version),
+                            SizedBox(height: 40),
+                          ],
                         ),
-                        SizedBox(height: 30),
-                        Text(TextManager.version),
-                        SizedBox(height: 40),
                       ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -224,7 +254,7 @@ class ProfileOption extends StatelessWidget {
             ),
             Visibility(
               visible: !(isEnd ?? false),
-              child: Divider(color: ColorManager.textHint2),
+              child: Divider(color: ColorManager.dividerLine),
             ),
           ],
         ),

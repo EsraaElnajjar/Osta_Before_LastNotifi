@@ -15,8 +15,9 @@ class CategoriesRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: InkWell(
         onTap:
-            () =>
-                BlocProvider.of<HomeCubit>(context).categoriesButton(category),
+            () => BlocProvider.of<HomeCubit>(
+              context,
+            ).categoriesButton(category, context),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [

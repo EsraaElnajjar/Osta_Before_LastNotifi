@@ -19,6 +19,7 @@ class ColorManager {
   static const Color darkGrey = Color(0xFF313131);
   static const Color textHint = Color(0xFF130F26);
   static const Color textHint2 = Color(0xFF83848B);
+  static const Color dividerLine = Color(0xFFE1E1E1);
   static const Color black = Color(0xFF000000);
   static const Color gold = Color(0xFFFAB642);
   static const Color orange = Color(0xFFFC9502);

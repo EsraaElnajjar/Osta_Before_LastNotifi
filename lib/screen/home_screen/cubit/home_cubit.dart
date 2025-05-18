@@ -1,3 +1,4 @@
+import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/model/categories_model/categories_model.dart';
 import 'package:osta_app/data/model/server_provider/server_provider_model.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
@@ -40,6 +41,7 @@ class HomeCubit extends Cubit<HomeState> {
   List<Technician> listServerProviderByLocation = [];
   List<Technician> listServerProviderByRate = [];
   List<int> listFavoritServerProvider = [];
+  int? categoryFilter;
   //appbar
   void alertButtom() {}
   void allMessageButtom() => getTo(AllChatsScreen());
@@ -89,7 +91,21 @@ class HomeCubit extends Cubit<HomeState> {
               var aa = rr.areas.singleWhere((element) => element.id == areaId);
               storeg.write("regionId", {'id': regionId, 'name': rr.name});
               storeg.write("areaId", {'id': areaId, 'name': aa.name});
-              getOff(FilterScreen());
+              getOff(
+                FilterScreen(
+                  category: rr.name,
+                  subCategory: aa.name,
+                  type: 'region',
+                  region:
+                      BlocProvider.of<ServiceProviderCubit>(
+                        context,
+                      ).serviseProviderModel.governorateId,
+                  area:
+                      BlocProvider.of<ServiceProviderCubit>(
+                        context,
+                      ).serviseProviderModel.areaId,
+                ),
+              );
               emit(ChangeArea());
             },
             style: ButtonStyle(
@@ -117,7 +133,10 @@ class HomeCubit extends Cubit<HomeState> {
     return "${rr['name']} - ${aa['name']}";
   }
 
-  void searchTextInput(String val) {}
+  void searchTextInput(String val) {
+    getTo(FilterScreen(category: val, type: 'text'));
+  }
+
   //ADS
   void adsButton() {}
   List<String> getAds() {
@@ -125,16 +144,47 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   //Category
-  void categoriesButton(CategoriesModel category) {
+  void categoriesButton(
+    CategoriesModel category,
+    BuildContext context, {
+    bool? isMoreButton,
+  }) {
     if (category.subcategories.isEmpty) {
-      getTo(FilterScreen());
+      getOff(
+        FilterScreen(
+          category: category.translations.firstOrNull?.name ?? "",
+          type: 'regionSubCAt',
+          region:
+              BlocProvider.of<ServiceProviderCubit>(
+                context,
+              ).serviseProviderModel.governorateId,
+          area:
+              BlocProvider.of<ServiceProviderCubit>(
+                context,
+              ).serviseProviderModel.areaId,
+          subCat: category.id,
+        ),
+      );
     } else {
       List<Widget> list = [];
       for (var element in category.subcategories) {
         list.add(
           CategoryBotton(
-            press: () => getTo(FilterScreen()),
-            image: element.icon,
+            press: () {
+              if (isMoreButton ?? false) {
+                categoryFilter = element.id;
+              } else {
+                getOff(
+                  FilterScreen(
+                    type: 'regionSubCAt',
+                    category: category.translations.firstOrNull?.name ?? "",
+                    subCategory: element.translations.firstOrNull?.name ?? "",
+                    subCat: element.id,
+                  ),
+                );
+              }
+            },
+            image: Api.imagePath + element.icon,
             text: element.translations.firstOrNull?.name ?? "",
           ),
         );
@@ -161,7 +211,10 @@ class HomeCubit extends Cubit<HomeState> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text('أدوات منزلية', style: FontManager.s16w700()),
+                        Text(
+                          category.translations.firstOrNull?.name ?? "",
+                          style: FontManager.s16w700(),
+                        ),
                       ],
                     ),
                   ),
@@ -186,7 +239,7 @@ class HomeCubit extends Cubit<HomeState> {
     }
   }
 
-  void categoriesMoreButton() {
+  void categoriesMoreButton(BuildContext context) {
     Get.dialog(
       Dialog(
         child: Container(
@@ -254,11 +307,17 @@ class HomeCubit extends Cubit<HomeState> {
                           crossAxisCount: 3,
                           childAspectRatio: 1,
                           mainAxisSpacing: 10,
+                          mainAxisExtent: 90,
                         ),
                         itemCount: CategoriesController.categories.length,
                         itemBuilder:
                             (context, index) => InkWell(
-                              onTap: () {},
+                              onTap:
+                                  () => categoriesButton(
+                                    CategoriesController.categories[index],
+                                    context,
+                                    isMoreButton: true,
+                                  ),
                               child: Column(
                                 children: [
                                   Container(
@@ -284,21 +343,21 @@ class HomeCubit extends Cubit<HomeState> {
                                       ),
                                     ),
                                   ),
-                                  // SizedBox(
-                                  //   width: 40,
-                                  //   child: Text(
-                                  //     CategoriesController
-                                  //             .categories[index]
-                                  //             .translations
-                                  //             .firstOrNull
-                                  //             ?.name ??
-                                  //         "",
-                                  //     overflow: TextOverflow.ellipsis,
-                                  //     style: FontManager.s11w400(
-                                  //       color: ColorManager.black,
-                                  //     ),
-                                  //   ),
-                                  // ),
+                                  SizedBox(
+                                    width: 60,
+                                    child: Text(
+                                      CategoriesController
+                                              .categories[index]
+                                              .translations
+                                              .firstOrNull
+                                              ?.name ??
+                                          "",
+                                      overflow: TextOverflow.ellipsis,
+                                      style: FontManager.s11w400(
+                                        color: ColorManager.black,
+                                      ),
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
@@ -310,7 +369,22 @@ class HomeCubit extends Cubit<HomeState> {
                     width: double.infinity,
                     height: 36,
                     child: ElevatedButton(
-                      onPressed: () => getOff(FilterScreen()),
+                      onPressed:
+                          () => getOff(
+                            FilterScreen(
+                              category: "",
+                              type: 'regionSubCAt',
+                              area:
+                                  BlocProvider.of<ServiceProviderCubit>(
+                                    context,
+                                  ).serviseProviderModel.areaId,
+                              region:
+                                  BlocProvider.of<ServiceProviderCubit>(
+                                    context,
+                                  ).serviseProviderModel.governorateId,
+                              subCat: categoryFilter,
+                            ),
+                          ),
                       child: Text(
                         TextManager.done,
                         style: FontManager.s12w700(color: ColorManager.white),
@@ -444,7 +518,7 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   //BottomBar
-  void bottomBarButton(int num, bool isServiceProvider) {
+  void bottomBarButton(BuildContext context, int num, bool isServiceProvider) {
     page = num;
     switch (num) {
       case 0:
@@ -456,7 +530,7 @@ class HomeCubit extends Cubit<HomeState> {
           getOffAll(HomeClientScreen());
         }
       case 1:
-        categoriesMoreButton();
+        categoriesMoreButton(context);
       case 2:
         getTo(OfferClaintScreen());
       case 3:
