@@ -132,9 +132,47 @@ class AddServiceScreen extends StatelessWidget {
                             ),
                           ),
                         ),
-                        Text(
-                          'ارفع 3 صور على الأكثر',
-                          style: FontManager.s12w400(),
+                        BlocBuilder<OfferCubit, OfferState>(
+                          builder: (context, state) {
+                            if (BlocProvider.of<OfferCubit>(
+                                  context,
+                                ).listImage?.isEmpty ??
+                                true) {
+                              return Text(
+                                'ارفع 3 صور على الأكثر',
+                                style: FontManager.s12w400(),
+                              );
+                            } else {
+                              return SizedBox(
+                                height: 30,
+                                width: MediaQuery.sizeOf(context).width - 40,
+                                child: ListView.builder(
+                                  itemCount:
+                                      BlocProvider.of<OfferCubit>(
+                                        context,
+                                      ).listImage!.length,
+                                  scrollDirection: Axis.horizontal,
+                                  itemBuilder:
+                                      (context, index) => TextButton(
+                                        style: ButtonStyle(
+                                          padding: WidgetStatePropertyAll(
+                                            EdgeInsets.symmetric(horizontal: 5),
+                                          ),
+                                        ),
+                                        onPressed:
+                                            () => BlocProvider.of<OfferCubit>(
+                                              context,
+                                            ).showImage(context, index),
+                                        child: Text(
+                                          BlocProvider.of<OfferCubit>(
+                                            context,
+                                          ).listImage![index].name,
+                                        ),
+                                      ),
+                                ),
+                              );
+                            }
+                          },
                         ),
                       ],
                     ),

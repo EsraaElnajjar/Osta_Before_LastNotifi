@@ -6,6 +6,7 @@ import 'package:osta_app/data/setting/image_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
 import 'package:osta_app/screen/Auth/abut_us.dart';
 import 'package:osta_app/screen/Auth/cubit/auth_cubit.dart';
+import 'package:osta_app/screen/Auth/update_profile.dart';
 import 'package:osta_app/screen/service_provider_screen/service_provider_setting.dart';
 import 'package:osta_app/screen/widget/transition_page.dart';
 import 'package:flutter/material.dart';
@@ -83,8 +84,8 @@ class ProfileScreen extends StatelessWidget {
                                     press: () {
                                       var storage = GetStorage();
                                       var type = storage.read('type');
-                                      type == 'clinet'
-                                          ? getTo(ProfileScreen())
+                                      type == "client"
+                                          ? getTo(UpdateProfile())
                                           : getTo(ServiceProviderSetting());
                                     },
                                     icon: Icons.person_outlined,

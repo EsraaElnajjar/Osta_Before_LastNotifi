@@ -1,4 +1,4 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:flutter/material.dart';
@@ -31,11 +31,11 @@ class CategoryBotton extends StatelessWidget {
             ),
             //صورة من api
             child: Center(
-              child: CachedNetworkImage(
-                imageUrl: image,
+              child: SvgPicture.network(
+                image,
                 width: 45,
                 height: 45,
-                errorWidget: (context, error, stackTrace) => Icon(Icons.error),
+                errorBuilder: (context, error, stackTrace) => Icon(Icons.error),
               ),
             ),
           ),

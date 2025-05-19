@@ -100,9 +100,9 @@ class ServiceProviderCard extends StatelessWidget {
                 visible: !(withOutAddOrder ?? false),
                 child: ServiceProviderCardButton(
                   press:
-                      () => BlocProvider.of<HomeCubit>(
-                        context,
-                      ).addRequst(AddServiceScreen()),
+                      () => BlocProvider.of<HomeCubit>(context).addRequst(
+                        AddServiceScreen(ticnecalId: serverProviderModel?.id),
+                      ),
                   text: TextManager.serviceRequest,
                   color: ColorManager.primary,
                   textColor: ColorManager.white,

@@ -21,7 +21,7 @@ class RegisterScreen extends StatelessWidget {
           height: MediaQuery.sizeOf(context).height,
           width: MediaQuery.sizeOf(context).width,
           child: Padding(
-            padding: EdgeInsets.symmetric(vertical: 70, horizontal: 20),
+            padding: EdgeInsets.symmetric(vertical: 25, horizontal: 20),
             child: Column(
               children: [
                 Row(
@@ -33,7 +33,7 @@ class RegisterScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                SizedBox(height: 150),
+                SizedBox(height: MediaQuery.sizeOf(context).height / 7),
                 SvgPicture.asset(ImageManager.im1, height: 143, width: 143),
                 SizedBox(height: 20),
                 Text(

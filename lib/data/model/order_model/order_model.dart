@@ -25,7 +25,13 @@ class OrderModelWithOutTechnician {
     this.log,
   });
 
-  dio.FormData toFormData() {
+  Future<dio.FormData> toFormData() async {
+    List<dio.MultipartFile> listImage = [];
+    for (XFile element in images ?? []) {
+      listImage.add(
+        await dio.MultipartFile.fromFile(element.path, filename: element.name),
+      );
+    }
     var data = dio.FormData.fromMap({
       'category_id': categoryId,
       'governorate_id': city,
@@ -39,8 +45,9 @@ class OrderModelWithOutTechnician {
         MapEntry('subcategories[$i]', subcategories![i].toString()),
       );
     }
-    for (var i = 0; i < images!.length; i++) {
-      data.fields.add(MapEntry('images[$i]', images![i].toString()));
+
+    for (var i = 0; i < listImage.length; i++) {
+      data.files.add(MapEntry('images[$i]', listImage[i]));
     }
     return data;
   }
@@ -69,7 +76,13 @@ class OrderModelWithTechnician {
     this.log,
   });
 
-  dio.FormData toFormData() {
+  Future<dio.FormData> toFormData() async {
+    List<dio.MultipartFile> listImage = [];
+    for (XFile element in images ?? []) {
+      listImage.add(
+        await dio.MultipartFile.fromFile(element.path, filename: element.name),
+      );
+    }
     var data = dio.FormData.fromMap({
       'category_id': categoryId,
       'governorate_id': city,
@@ -85,7 +98,7 @@ class OrderModelWithTechnician {
       );
     }
     for (var i = 0; i < images!.length; i++) {
-      data.fields.add(MapEntry('images[$i]', images![i].toString()));
+      data.files.add(MapEntry('images[$i]', listImage[i]));
     }
     return data;
   }
@@ -94,7 +107,10 @@ class OrderModelWithTechnician {
 class OrderController {
   Future<bool> addOrder(OrderModelWithOutTechnician orderModel) async {
     var responce = await Api.dioWithToken
-        .post(Api.addOrderWithOuTtechnician, data: orderModel.toFormData())
+        .post(
+          Api.addOrderWithOuTtechnician,
+          data: await orderModel.toFormData(),
+        )
         .catchError((error) {
           return dio.Response(
             requestOptions: dio.RequestOptions(path: Api.register),
@@ -102,7 +118,7 @@ class OrderController {
             statusMessage: error.response.data['error'],
           );
         });
-    if (responce.statusCode == 200) {
+    if (responce.statusCode == 201) {
       Get.back();
       Get.snackbar(
         'ملاحظة',
@@ -126,7 +142,7 @@ class OrderController {
     OrderModelWithTechnician orderModel,
   ) async {
     var responce = await Api.dioWithToken
-        .post(Api.addOrderWithTtechnician, data: orderModel.toFormData())
+        .post(Api.addOrderWithTtechnician, data: await orderModel.toFormData())
         .catchError((error) {
           return dio.Response(
             requestOptions: dio.RequestOptions(path: Api.register),
@@ -134,7 +150,7 @@ class OrderController {
             statusMessage: error.response.data['error'],
           );
         });
-    if (responce.statusCode == 200) {
+    if (responce.statusCode == 201) {
       Get.back();
       Get.snackbar(
         'ملاحظة',

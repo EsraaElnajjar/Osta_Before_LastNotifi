@@ -70,35 +70,33 @@ class LoginScreen extends StatelessWidget {
                                 color: ColorManager.primary,
                               ),
                             ),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  TextManager.noAccount,
-                                  style: FontManager.s12w500(),
-                                ),
-                                SizedBox(
-                                  height: 20,
-                                  child: TextButton(
-                                    onPressed:
-                                        () => BlocProvider.of<AuthCubit>(
-                                          context,
-                                        ).register(screen),
-                                    child: Text(
-                                      TextManager.createAccount,
-                                      style: FontManager.s12w700(
-                                        color: ColorManager.primary,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
                           ],
                         ),
                       ),
                     ],
                   ),
+                ),
+                SizedBox(height: 20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(TextManager.noAccount, style: FontManager.s12w500()),
+                    SizedBox(
+                      height: 20,
+                      child: TextButton(
+                        onPressed:
+                            () => BlocProvider.of<AuthCubit>(
+                              context,
+                            ).register(screen),
+                        child: Text(
+                          TextManager.createAccount,
+                          style: FontManager.s12w700(
+                            color: ColorManager.primary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 20, vertical: 40),

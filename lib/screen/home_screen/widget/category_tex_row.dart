@@ -1,4 +1,5 @@
 import 'package:osta_app/data/local/languages/text_manager.dart';
+import 'package:osta_app/data/model/help_category_model/help_category_model.dart';
 import 'package:osta_app/screen/home_screen/cubit/home_cubit.dart';
 import 'package:osta_app/screen/home_screen/widget/category_text.dart';
 import 'package:flutter/material.dart';
@@ -14,16 +15,8 @@ class CategoryTexRow extends StatelessWidget {
         SizedBox(
           width: MediaQuery.sizeOf(context).width,
           height: 40,
-          child: FutureBuilder(
-            initialData: [
-              'test test',
-              'test test',
-              'test test',
-              'test test',
-              'test test',
-              'test test',
-              'test test',
-            ],
+          child: FutureBuilder<List<HelpCategoryModel>>(
+            initialData: [],
             future: BlocProvider.of<HomeCubit>(context).getCategoryText(),
             builder: (context, snapshot) {
               return Skeletonizer(
@@ -39,8 +32,8 @@ class CategoryTexRow extends StatelessWidget {
                           SizedBox(width: 15),
                           CategoryText(text: TextManager.all, index: -1),
                           CategoryText(
-                            text: snapshot.data?[index] ?? "",
-                            index: index,
+                            text: snapshot.data?[index].name ?? "",
+                            index: snapshot.data?[index].id ?? -1,
                           ),
                         ],
                       );
@@ -49,16 +42,16 @@ class CategoryTexRow extends StatelessWidget {
                       return Row(
                         children: [
                           CategoryText(
-                            text: snapshot.data?[index] ?? "",
-                            index: index,
+                            text: snapshot.data?[index].name ?? "",
+                            index: snapshot.data?[index].id ?? -1,
                           ),
                           SizedBox(width: 15),
                         ],
                       );
                     }
                     return CategoryText(
-                      text: snapshot.data?[index] ?? "",
-                      index: index,
+                      text: snapshot.data?[index].name ?? "",
+                      index: snapshot.data?[index].id ?? -1,
                     );
                   },
                 ),

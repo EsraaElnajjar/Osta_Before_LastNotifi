@@ -1,5 +1,6 @@
 import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/model/categories_model/categories_model.dart';
+import 'package:osta_app/data/model/help_category_model/help_category_model.dart';
 import 'package:osta_app/data/model/server_provider/server_provider_model.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
@@ -36,9 +37,10 @@ class HomeCubit extends Cubit<HomeState> {
   int? regionId;
   int? areaId;
   int page = 0;
-  List<String> textCategory = [];
+  List<HelpCategoryModel> textCategory = [];
   int textCategoryChaice = -1;
   List<Technician> listServerProviderByLocation = [];
+  List<Technician> listServerProviderByLocationWithFilter = [];
   List<Technician> listServerProviderByRate = [];
   List<int> listFavoritServerProvider = [];
   int? categoryFilter;
@@ -331,15 +333,16 @@ class HomeCubit extends Cubit<HomeState> {
                                     ),
                                     //صورة من api
                                     child: Center(
-                                      child: SvgPicture.asset(
+                                      child: SvgPicture.network(
+                                        Api.imagePath +
+                                            CategoriesController
+                                                .categories[index]
+                                                .icon,
                                         height: 36,
                                         width: 36,
                                         errorBuilder:
                                             (context, error, stackTrace) =>
                                                 Icon(Icons.error),
-                                        CategoriesController
-                                            .categories[index]
-                                            .icon,
                                       ),
                                     ),
                                   ),
@@ -401,17 +404,34 @@ class HomeCubit extends Cubit<HomeState> {
     );
   }
 
-  Future<List<String>> getCategoryText() async {
+  Future<List<HelpCategoryModel>> getCategoryText() async {
     List<CategoriesModel> cat = await CategoriesController().getCategories();
     for (var element in cat) {
-      textCategory.add(element.translations.firstOrNull?.name ?? "");
+      textCategory.add(
+        HelpCategoryModel(
+          id: element.id,
+          name: element.translations.firstOrNull?.name ?? "",
+        ),
+      );
     }
     emit(HomeInitial());
     return textCategory;
   }
 
   void categoryTextButton(int id) {
-    textCategoryChaice = id;
+    if (id == -1) {
+      listServerProviderByLocationWithFilter = listServerProviderByLocation;
+    } else {
+      textCategoryChaice = id;
+      String s = textCategory.singleWhere((element) => element.id == id).name;
+      listServerProviderByLocationWithFilter =
+          listServerProviderByLocation
+              .where(
+                (element) =>
+                    element.services!.any((element) => element.category == s),
+              )
+              .toList();
+    }
     emit(HomeInitial());
   }
 
@@ -472,7 +492,9 @@ class HomeCubit extends Cubit<HomeState> {
   ];
   void showDetails() => getTo(ServiceProviderScreen());
   void addRequst(Widget screen) async {
-    if (await AuthCubit().checkToken()) {
+    var b = await AuthCubit().checkToken();
+    if (b) {
+      getTo(screen);
     } else {
       getTo(LoginScreen(screen: screen));
     }
@@ -509,11 +531,27 @@ class HomeCubit extends Cubit<HomeState> {
       return listServerProviderByRate;
     } else {
       if (listServerProviderByLocation.isNotEmpty) {
-        return listServerProviderByLocation;
+        listServerProviderByLocationWithFilter = listServerProviderByLocation;
+        return listServerProviderByLocationWithFilter;
       }
       var res = await ServerProviderController().getServerProvederByLocation();
       listServerProviderByLocation = res?.data ?? [];
-      return listServerProviderByLocation;
+      if (textCategoryChaice == -1) {
+        listServerProviderByLocationWithFilter = listServerProviderByLocation;
+      } else {
+        String s =
+            textCategory
+                .singleWhere((element) => element.id == textCategoryChaice)
+                .name;
+        listServerProviderByLocationWithFilter =
+            listServerProviderByLocation
+                .where(
+                  (element) =>
+                      element.services!.any((element) => element.category == s),
+                )
+                .toList();
+      }
+      return listServerProviderByLocationWithFilter;
     }
   }
 

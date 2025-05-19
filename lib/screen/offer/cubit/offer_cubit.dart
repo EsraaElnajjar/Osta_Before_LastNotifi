@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:osta_app/data/model/order_model/order_model.dart';
@@ -9,6 +11,7 @@ import 'package:osta_app/screen/offer/offer_ditals_screen.dart';
 import 'package:osta_app/screen/offer/widget/option_filter.dart';
 import 'package:osta_app/screen/offer/widget/rate_start_widget.dart';
 import 'package:osta_app/screen/service_provider_screen/cubit/service_provider_cubit.dart';
+import 'package:osta_app/screen/widget/progress_dialog.dart';
 import 'package:osta_app/screen/widget/transition_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -20,6 +23,55 @@ class OfferCubit extends Cubit<OfferState> {
   int? filterOption;
   List<XFile>? listImage;
   LatLng? location;
+  void showImage(BuildContext context, int i) async {
+    Get.dialog(
+      AlertDialog(
+        contentPadding: EdgeInsets.zero,
+        content: Stack(
+          children: [
+            SizedBox(
+              width: MediaQuery.sizeOf(context).width - 60,
+              child: Image.file(File(listImage![i].path)),
+            ),
+            Positioned(
+              top: 10,
+              left: 20,
+              child: Row(
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(50),
+                      color: ColorManager.white,
+                    ),
+                    child: IconButton(
+                      onPressed: () {
+                        Get.back();
+                        listImage!.remove(listImage![i]);
+                        emit(AddImage());
+                      },
+                      icon: Icon(Icons.delete, color: ColorManager.red),
+                    ),
+                  ),
+                  SizedBox(width: 10),
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(50),
+                      color: ColorManager.white,
+                    ),
+                    child: IconButton(
+                      onPressed: () => Get.back(),
+                      icon: Icon(Icons.check, color: ColorManager.primary),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   void addOrder({
     required BuildContext context,
     required bool withTicnical,
@@ -27,6 +79,7 @@ class OfferCubit extends Cubit<OfferState> {
     required LatLng location,
     int? technicianID,
   }) async {
+    progressDialog();
     if (withTicnical) {
       OrderModelWithTechnician order = OrderModelWithTechnician(
         area:
@@ -77,6 +130,7 @@ class OfferCubit extends Cubit<OfferState> {
       );
       await OrderController().addOrder(order);
     }
+    Get.back();
   }
 
   void offerFilter() {
