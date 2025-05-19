@@ -1,7 +1,10 @@
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/setting/image_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
+import 'package:osta_app/screen/map/map_permission.dart';
 import 'package:osta_app/screen/offer/cubit/offer_cubit.dart';
 import 'package:osta_app/screen/service_provider_screen/cubit/service_provider_cubit.dart';
 import 'package:osta_app/screen/widget/array_dropdown.dart';
@@ -9,12 +12,14 @@ import 'package:osta_app/screen/widget/leading_button.dart';
 import 'package:osta_app/screen/widget/region_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:osta_app/screen/widget/transition_page.dart';
 
 class AddServiceScreen extends StatelessWidget {
-  const AddServiceScreen({super.key});
-
+  const AddServiceScreen({super.key, this.ticnecalId});
+  final int? ticnecalId;
   @override
   Widget build(BuildContext context) {
+    TextEditingController details = TextEditingController();
     return Scaffold(
       body: SingleChildScrollView(
         child: Column(
@@ -54,6 +59,27 @@ class AddServiceScreen extends StatelessWidget {
                   SizedBox(height: 10),
                   TextRowSize12(text: 'اختر المنطقة'),
                   ArrayDropdown(),
+                  SizedBox(height: 10),
+                  SizedBox(
+                    height: 30,
+                    child: ElevatedButton(
+                      onPressed: () => getTo(MapPermission()),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'حدد المنطقة على الخريطة',
+                            style: FontManager.s10w700(
+                              color: ColorManager.white,
+                            ),
+                          ),
+                          SizedBox(width: 10),
+                          Icon(Icons.maps_home_work, color: ColorManager.white),
+                        ],
+                      ),
+                    ),
+                  ),
                   SizedBox(height: 20),
                   TextRowSize12(text: 'لماذا تحتاج هذه الخدمة'),
                   SizedBox(height: 5),
@@ -65,6 +91,7 @@ class AddServiceScreen extends StatelessWidget {
                     ),
                     height: 160,
                     child: TextFormField(
+                      controller: details,
                       maxLines: 6,
                       minLines: 6,
                       decoration: InputDecoration(
@@ -89,11 +116,20 @@ class AddServiceScreen extends StatelessWidget {
                     height: 160,
                     child: Stack(
                       children: [
-                        Center(
-                          child: Image.asset(
-                            ImageManager.imageShape,
-                            height: 60,
-                            width: 60,
+                        InkWell(
+                          onTap: () async {
+                            var image = ImagePicker();
+                            var images = await image.pickMultiImage(limit: 3);
+                            // ignore: use_build_context_synchronously
+                            BlocProvider.of<OfferCubit>(context).listImage =
+                                images;
+                          },
+                          child: Center(
+                            child: Image.asset(
+                              ImageManager.imageShape,
+                              height: 60,
+                              width: 60,
+                            ),
                           ),
                         ),
                         Text(
@@ -106,7 +142,13 @@ class AddServiceScreen extends StatelessWidget {
                   SizedBox(height: 20),
                   ElevatedButton(
                     onPressed:
-                        () => BlocProvider.of<OfferCubit>(context).addOrder(),
+                        () => BlocProvider.of<OfferCubit>(context).addOrder(
+                          context: context,
+                          detsils: details.text,
+                          withTicnical: ticnecalId != null,
+                          technicianID: ticnecalId,
+                          location: LatLng(0, 0),
+                        ),
                     style: ButtonStyle(
                       fixedSize: WidgetStatePropertyAll(
                         Size(MediaQuery.sizeOf(context).width - 40, 42),

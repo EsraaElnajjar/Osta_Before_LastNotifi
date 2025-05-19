@@ -1,30 +1,83 @@
 import 'package:dio/dio.dart' as dio;
+import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:osta_app/data/hostting/api.dart';
+import 'package:osta_app/data/setting/color_manager.dart';
 
-class OrderModel {
+class OrderModelWithOutTechnician {
   late int? categoryId;
-  late String? city;
-  late String? area;
+  late int? city;
+  late int? area;
   late String? details;
   late List<int>? subcategories;
   late List<XFile>? images;
+  late double? lat;
+  late double? log;
 
-  OrderModel({
+  OrderModelWithOutTechnician({
     this.area,
     this.categoryId,
     this.city,
     this.details,
     this.images,
     this.subcategories,
+    this.lat,
+    this.log,
   });
 
   dio.FormData toFormData() {
     var data = dio.FormData.fromMap({
       'category_id': categoryId,
-      'city': city,
-      'area': area,
+      'governorate_id': city,
+      'area_id': area,
       'details': details,
+      'lat': lat,
+      'long': log,
+    });
+    for (var i = 0; i < subcategories!.length; i++) {
+      data.fields.add(
+        MapEntry('subcategories[$i]', subcategories![i].toString()),
+      );
+    }
+    for (var i = 0; i < images!.length; i++) {
+      data.fields.add(MapEntry('images[$i]', images![i].toString()));
+    }
+    return data;
+  }
+}
+
+class OrderModelWithTechnician {
+  late int? categoryId;
+  late int? technicianID;
+  late int? city;
+  late int? area;
+  late String? details;
+  late List<int>? subcategories;
+  late List<XFile>? images;
+  late double? lat;
+  late double? log;
+
+  OrderModelWithTechnician({
+    this.area,
+    this.categoryId,
+    this.city,
+    this.details,
+    this.images,
+    this.subcategories,
+    this.technicianID,
+    this.lat,
+    this.log,
+  });
+
+  dio.FormData toFormData() {
+    var data = dio.FormData.fromMap({
+      'category_id': categoryId,
+      'governorate_id': city,
+      'area_id': area,
+      'details': details,
+      'technician_id': technicianID,
+      'lat': lat,
+      'long': log,
     });
     for (var i = 0; i < subcategories!.length; i++) {
       data.fields.add(
@@ -39,7 +92,7 @@ class OrderModel {
 }
 
 class OrderController {
-  Future<bool> addOrder(OrderModel orderModel) async {
+  Future<bool> addOrder(OrderModelWithOutTechnician orderModel) async {
     var responce = await Api.dioWithToken
         .post(Api.addOrderWithOuTtechnician, data: orderModel.toFormData())
         .catchError((error) {
@@ -50,8 +103,53 @@ class OrderController {
           );
         });
     if (responce.statusCode == 200) {
+      Get.back();
+      Get.snackbar(
+        'ملاحظة',
+        'تمت اضافة الطلب بنجاح',
+        backgroundColor: ColorManager.primary,
+        colorText: ColorManager.white,
+      );
       return true;
     } else {
+      Get.snackbar(
+        'خطأ',
+        'هناك خطأ ما الرجاء الاتصال بالمسؤول',
+        backgroundColor: ColorManager.red,
+        colorText: ColorManager.white,
+      );
+      return false;
+    }
+  }
+
+  Future<bool> addOrderWithTechnician(
+    OrderModelWithTechnician orderModel,
+  ) async {
+    var responce = await Api.dioWithToken
+        .post(Api.addOrderWithTtechnician, data: orderModel.toFormData())
+        .catchError((error) {
+          return dio.Response(
+            requestOptions: dio.RequestOptions(path: Api.register),
+            statusCode: 500,
+            statusMessage: error.response.data['error'],
+          );
+        });
+    if (responce.statusCode == 200) {
+      Get.back();
+      Get.snackbar(
+        'ملاحظة',
+        'تمت اضافة الطلب بنجاح',
+        backgroundColor: ColorManager.primary,
+        colorText: ColorManager.white,
+      );
+      return true;
+    } else {
+      Get.snackbar(
+        'خطأ',
+        'هناك خطأ ما الرجاء الاتصال بالمسؤول',
+        backgroundColor: ColorManager.red,
+        colorText: ColorManager.white,
+      );
       return false;
     }
   }

@@ -56,10 +56,8 @@ class Api {
   static String completeAdditionalInfo =
       "/api/technician/complete-additional-info";
   static String addOrderWithOuTtechnician = "/api/orders/without-technician";
+  static String addOrderWithTtechnician = "/api/orders/with-technician";
   static String techniciansbyfilters = "/api/techniciansbyfilters";
   static String techniciansbyfiltersByText(String text) =>
       "/api/search-technicians?query=$text&language_code=ar";
-  // static String testToken = "/api/check-token";
-  // static String testToken = "/api/check-token";
-  // static String testToken = "/api/check-token";
 }

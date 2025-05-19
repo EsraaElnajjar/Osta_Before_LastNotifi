@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
+import 'package:osta_app/screen/offer/cubit/offer_cubit.dart';
 import 'package:osta_app/screen/widget/leading_button.dart';
 import 'package:osta_app/screen/widget/progress_dialog.dart';
 import 'package:flutter/material.dart';
@@ -16,6 +18,7 @@ class MapScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final Completer<GoogleMapController> mapController =
         Completer<GoogleMapController>();
+    Set<Marker> marker = <Marker>{};
     return Scaffold(
       body: Stack(
         children: [
@@ -26,6 +29,13 @@ class MapScreen extends StatelessWidget {
                 return ProgressWidget();
               }
               return GoogleMap(
+                onTap: (location) {
+                  marker.clear();
+                  marker.add(
+                    Marker(markerId: MarkerId('my'), position: location),
+                  );
+                },
+                markers: marker,
                 initialCameraPosition: CameraPosition(
                   target: LatLng(
                     snapshot.data?.latitude ?? 36,
@@ -127,7 +137,15 @@ class MapScreen extends StatelessWidget {
                                 ],
                               ),
                             ),
-                        onClosing: () {},
+                        onClosing: () {
+                          if (marker.isNotEmpty) {
+                            BlocProvider.of<OfferCubit>(context).location =
+                                marker.first.position;
+                            Get.back();
+                          } else {
+                            Get.snackbar('خطأ', 'يجب تحديد موقع');
+                          }
+                        },
                       ),
                     );
                   },
