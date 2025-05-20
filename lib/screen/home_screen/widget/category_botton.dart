@@ -33,8 +33,8 @@ class CategoryBotton extends StatelessWidget {
             child: Center(
               child: SvgPicture.network(
                 image,
-                width: 45,
-                height: 45,
+                width: 33,
+                height: 33,
                 errorBuilder: (context, error, stackTrace) => Icon(Icons.error),
               ),
             ),

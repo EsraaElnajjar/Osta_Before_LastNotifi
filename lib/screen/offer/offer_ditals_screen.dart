@@ -1,9 +1,11 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/setting/image_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
 import 'package:osta_app/screen/chat/widget/chat_person_widget.dart';
 import 'package:osta_app/screen/home_screen/widget/service_provider_card.dart';
+import 'package:osta_app/screen/offer/cubit/offer_cubit.dart';
 import 'package:osta_app/screen/offer/widget/order_widget.dart';
 import 'package:osta_app/screen/widget/leading_button.dart';
 import 'package:osta_app/screen/widget/screen_app.dart';
@@ -22,7 +24,15 @@ class OfferDitalsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ScreenApp(
-      appbar: AppBar(leading: LeadingButton()),
+      appbar: AppBar(
+        leading: LeadingButton(),
+        actions: [
+          IconButton(
+            onPressed: () => BlocProvider.of<OfferCubit>(context).sendReport(1),
+            icon: Icon(Icons.report_outlined, color: ColorManager.primary),
+          ),
+        ],
+      ),
       withoutFloatingButton: true,
       body: SingleChildScrollView(
         child: Expanded(

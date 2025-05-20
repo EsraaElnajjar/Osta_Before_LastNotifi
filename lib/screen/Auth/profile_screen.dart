@@ -120,15 +120,15 @@ class ProfileScreen extends StatelessWidget {
                                     icon: Icons.chat_bubble_outline,
                                     text: TextManager.contactUs,
                                   ),
-                                  ProfileOption(
-                                    icon: Icons.warning_amber_rounded,
-                                    text: 'إضافة شكوى',
-                                    press:
-                                        () =>
-                                            BlocProvider.of<AuthCubit>(
-                                              context,
-                                            ).sendReport(),
-                                  ),
+                                  // ProfileOption(
+                                  //   icon: Icons.warning_amber_rounded,
+                                  //   text: 'إضافة شكوى',
+                                  //   press:
+                                  //       () =>
+                                  //           BlocProvider.of<AuthCubit>(
+                                  //             context,
+                                  //           ).sendReport(),
+                                  // ),
                                   ProfileOption(
                                     press: () => getTo(AbutUs()),
                                     icon: Icons.question_mark_sharp,

@@ -60,4 +60,5 @@ class Api {
   static String techniciansbyfilters = "/api/techniciansbyfilters";
   static String techniciansbyfiltersByText(String text) =>
       "/api/search-technicians?query=$text&language_code=ar";
+  static String complaints = "/api/complaints";
 }
