@@ -223,37 +223,28 @@ class RowOfferCategory extends StatelessWidget {
                 borderRadius: BorderRadius.circular(3),
               ),
               padding: EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    catygory,
-                    style: FontManager.s12w400(color: ColorManager.primary),
-                  ),
-                  SizedBox(width: 5),
-                ],
+              child: Text(
+                catygory,
+                overflow: TextOverflow.fade,
+                style: FontManager.s12w400(color: ColorManager.primary),
+              ),
+            ),
+            Visibility(
+              visible: subCategory.isNotEmpty,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: ColorManager.lightPrimary4,
+                  borderRadius: BorderRadius.circular(3),
+                ),
+                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                child: Text(
+                  subCategory,
+                  style: FontManager.s12w400(color: ColorManager.primary),
+                ),
               ),
             ),
             Container(
-              decoration: BoxDecoration(
-                color: ColorManager.lightPrimary4,
-                borderRadius: BorderRadius.circular(3),
-              ),
-              padding: EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    subCategory,
-                    style: FontManager.s12w400(color: ColorManager.primary),
-                  ),
-                  SizedBox(width: 5),
-                ],
-              ),
-            ),
-            Container(
-              height: 25,
-              margin: EdgeInsets.only(top: 10),
+              height: 22,
               padding: EdgeInsets.symmetric(horizontal: 10),
               decoration: BoxDecoration(
                 color: state ? ColorManager.primary : ColorManager.gold,
@@ -265,7 +256,7 @@ class RowOfferCategory extends StatelessWidget {
                     Icon(
                       state ? Icons.check : Icons.hourglass_top_outlined,
                       color: state ? ColorManager.white : null,
-                      size: 15,
+                      size: 12,
                     ),
                     Text(
                       state
@@ -330,9 +321,12 @@ class RowOfferServiesCategory extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    catygory,
-                    style: FontManager.s12w400(color: ColorManager.primary),
+                  SizedBox(
+                    width: (MediaQuery.sizeOf(context).width - 50) / 3,
+                    child: Text(
+                      catygory,
+                      style: FontManager.s12w400(color: ColorManager.primary),
+                    ),
                   ),
                   SizedBox(width: 5),
                 ],
@@ -347,9 +341,12 @@ class RowOfferServiesCategory extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    subCategory,
-                    style: FontManager.s12w400(color: ColorManager.primary),
+                  SizedBox(
+                    width: (MediaQuery.sizeOf(context).width - 50) / 3,
+                    child: Text(
+                      subCategory,
+                      style: FontManager.s12w400(color: ColorManager.primary),
+                    ),
                   ),
                   SizedBox(width: 5),
                 ],
@@ -366,10 +363,13 @@ class RowOfferServiesCategory extends StatelessWidget {
             borderRadius: BorderRadius.circular(5),
             color: ColorManager.white,
           ),
-          child: Text(
-            ditals,
-            style: FontManager.s10w400(),
-            overflow: TextOverflow.clip,
+          child: SizedBox(
+            width: (MediaQuery.sizeOf(context).width - 50) / 3,
+            child: Text(
+              ditals,
+              style: FontManager.s10w400(),
+              overflow: TextOverflow.clip,
+            ),
           ),
         ),
       ],

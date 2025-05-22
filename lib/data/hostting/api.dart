@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:get_storage/get_storage.dart';
 
 class Api {
-  static String imagePath = 'https://osta.salezeus.com/public/';
+  static String imagePath = 'https://osta.salezeus.com/storage/app/public/';
   static Dio get dioWithToken {
     var storage = GetStorage();
     var token = storage.read('token');
@@ -61,4 +61,5 @@ class Api {
   static String techniciansbyfiltersByText(String text) =>
       "/api/search-technicians?query=$text&language_code=ar";
   static String complaints = "/api/complaints";
+  static String clientOrder = "/api/client/my-orders";
 }

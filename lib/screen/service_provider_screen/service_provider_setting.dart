@@ -258,7 +258,9 @@ class CategorySettingScreen extends StatelessWidget {
           style: FontManager.s10w400(color: ColorManager.textHint2),
         ),
         FutureBuilder(
-          future: BlocProvider.of<ServiceProviderCubit>(context).getCategory(),
+          future: BlocProvider.of<ServiceProviderCubit>(
+            context,
+          ).getCategory(context),
           builder:
               (context, snapshot) =>
                   BlocBuilder<ServiceProviderCubit, ServiceProviderState>(

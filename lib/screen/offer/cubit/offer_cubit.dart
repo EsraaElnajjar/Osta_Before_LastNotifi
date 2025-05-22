@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:get_storage/get_storage.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:osta_app/data/model/order_model/order_model.dart';
 import 'package:osta_app/data/model/report_model/report_model.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
@@ -12,8 +11,6 @@ import 'package:osta_app/screen/home_screen/widget/dialog.dart';
 import 'package:osta_app/screen/offer/offer_ditals_screen.dart';
 import 'package:osta_app/screen/offer/widget/option_filter.dart';
 import 'package:osta_app/screen/offer/widget/rate_start_widget.dart';
-import 'package:osta_app/screen/service_provider_screen/cubit/service_provider_cubit.dart';
-import 'package:osta_app/screen/widget/progress_dialog.dart';
 import 'package:osta_app/screen/widget/transition_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -74,66 +71,69 @@ class OfferCubit extends Cubit<OfferState> {
     );
   }
 
-  void addOrder({
-    required BuildContext context,
-    required bool withTicnical,
-    required String detsils,
-    required LatLng location,
-    int? technicianID,
-  }) async {
-    progressDialog();
-    if (withTicnical) {
-      OrderModelWithTechnician order = OrderModelWithTechnician(
-        area:
-            BlocProvider.of<ServiceProviderCubit>(
-              context,
-            ).serviseProviderModel.areaId,
-        categoryId:
-            BlocProvider.of<ServiceProviderCubit>(
-              context,
-            ).serviseProviderModel.categoryId,
-        city:
-            BlocProvider.of<ServiceProviderCubit>(
-              context,
-            ).serviseProviderModel.governorateId,
-        details: detsils,
-        images: listImage,
-        subcategories:
-            BlocProvider.of<ServiceProviderCubit>(
-              context,
-            ).serviseProviderModel.subcategories,
-        lat: location.latitude,
-        log: location.longitude,
-        technicianID: technicianID,
-      );
-      await OrderController().addOrderWithTechnician(order);
-    } else {
-      OrderModelWithOutTechnician order = OrderModelWithOutTechnician(
-        area:
-            BlocProvider.of<ServiceProviderCubit>(
-              context,
-            ).serviseProviderModel.areaId,
-        categoryId:
-            BlocProvider.of<ServiceProviderCubit>(
-              context,
-            ).serviseProviderModel.categoryId,
-        city:
-            BlocProvider.of<ServiceProviderCubit>(
-              context,
-            ).serviseProviderModel.governorateId,
-        details: detsils,
-        images: listImage,
-        subcategories:
-            BlocProvider.of<ServiceProviderCubit>(
-              context,
-            ).serviseProviderModel.subcategories,
-        lat: location.latitude,
-        log: location.longitude,
-      );
-      await OrderController().addOrder(order);
-    }
-    Get.back();
-  }
+  // void addOrder({
+  //   required BuildContext context,
+  //   required bool withTicnical,
+  //   required String detsils,
+  //   required LatLng location,
+  //   required String textLocation,
+  //   int? technicianID,
+  // }) async {
+  //   progressDialog();
+  //   if (withTicnical) {
+  //     OrderModelWithTechnician order = OrderModelWithTechnician(
+  //       area:
+  //           BlocProvider.of<ServiceProviderCubit>(
+  //             context,
+  //           ).serviseProviderModel.areaId,
+  //       categoryId:
+  //           BlocProvider.of<ServiceProviderCubit>(
+  //             context,
+  //           ).serviseProviderModel.categoryId,
+  //       city:
+  //           BlocProvider.of<ServiceProviderCubit>(
+  //             context,
+  //           ).serviseProviderModel.governorateId,
+  //       details: detsils,
+  //       images: listImage,
+  //       subcategories:
+  //           BlocProvider.of<ServiceProviderCubit>(
+  //             context,
+  //           ).serviseProviderModel.subcategories,
+  //       lat: location.latitude,
+  //       log: location.longitude,
+  //       technicianID: technicianID,
+  //       address: textLocation,
+  //     );
+  //     await OrderController().addOrderWithTechnician(order);
+  //   } else {
+  //     OrderModelWithOutTechnician order = OrderModelWithOutTechnician(
+  //       area:
+  //           BlocProvider.of<ServiceProviderCubit>(
+  //             context,
+  //           ).serviseProviderModel.areaId,
+  //       categoryId:
+  //           BlocProvider.of<ServiceProviderCubit>(
+  //             context,
+  //           ).serviseProviderModel.categoryId,
+  //       city:
+  //           BlocProvider.of<ServiceProviderCubit>(
+  //             context,
+  //           ).serviseProviderModel.governorateId,
+  //       details: detsils,
+  //       images: listImage,
+  //       subcategories:
+  //           BlocProvider.of<ServiceProviderCubit>(
+  //             context,
+  //           ).serviseProviderModel.subcategories,
+  //       lat: location.latitude,
+  //       log: location.longitude,
+  //       address: textLocation,
+  //     );
+  //     await OrderController().addOrderWithOutTechnician(order);
+  //   }
+  //   Get.back();
+  // }
 
   void offerFilter() {
     dialog(

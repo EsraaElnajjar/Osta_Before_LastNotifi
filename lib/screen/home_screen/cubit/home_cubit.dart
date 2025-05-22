@@ -1,7 +1,9 @@
 import 'package:osta_app/data/hostting/api.dart';
-import 'package:osta_app/data/model/categories_model/categories_model.dart';
 import 'package:osta_app/data/model/help_category_model/help_category_model.dart';
 import 'package:osta_app/data/model/server_provider/server_provider_model.dart';
+import 'package:osta_app/data/models/categories/categories.dart';
+import 'package:osta_app/data/models/categories/cubit/categories_cubit.dart';
+import 'package:osta_app/data/models/governorates/cubit/governorates_cubit.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/setting/image_manager.dart';
@@ -87,9 +89,9 @@ class HomeCubit extends Cubit<HomeState> {
           ElevatedButton(
             onPressed: () {
               var storeg = GetStorage();
-              var rr = BlocProvider.of<ServiceProviderCubit>(
-                context,
-              ).region.singleWhere((element) => element.id == regionId);
+              var rr = BlocProvider.of<GovernoratesCubit>(context)
+                  .listGovernorate
+                  .singleWhere((element) => element.id == regionId);
               var aa = rr.areas.singleWhere((element) => element.id == areaId);
               storeg.write("regionId", {'id': regionId, 'name': rr.name});
               storeg.write("areaId", {'id': areaId, 'name': aa.name});
@@ -147,7 +149,7 @@ class HomeCubit extends Cubit<HomeState> {
 
   //Category
   void categoriesButton(
-    CategoriesModel category,
+    Category category,
     BuildContext context, {
     bool? isMoreButton,
   }) {
@@ -242,6 +244,7 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   void categoriesMoreButton(BuildContext context) {
+    var categoryCubit = BlocProvider.of<CategoriesCubit>(context);
     Get.dialog(
       Dialog(
         child: Container(
@@ -311,12 +314,12 @@ class HomeCubit extends Cubit<HomeState> {
                           mainAxisSpacing: 10,
                           mainAxisExtent: 90,
                         ),
-                        itemCount: CategoriesController.categories.length,
+                        itemCount: categoryCubit.categoryList.length,
                         itemBuilder:
                             (context, index) => InkWell(
                               onTap:
                                   () => categoriesButton(
-                                    CategoriesController.categories[index],
+                                    categoryCubit.categoryList[index],
                                     context,
                                     isMoreButton: true,
                                   ),
@@ -335,8 +338,8 @@ class HomeCubit extends Cubit<HomeState> {
                                     child: Center(
                                       child: SvgPicture.network(
                                         Api.imagePath +
-                                            CategoriesController
-                                                .categories[index]
+                                            categoryCubit
+                                                .categoryList[index]
                                                 .icon,
                                         height: 36,
                                         width: 36,
@@ -349,8 +352,8 @@ class HomeCubit extends Cubit<HomeState> {
                                   SizedBox(
                                     width: 60,
                                     child: Text(
-                                      CategoriesController
-                                              .categories[index]
+                                      categoryCubit
+                                              .categoryList[index]
                                               .translations
                                               .firstOrNull
                                               ?.name ??
@@ -404,8 +407,9 @@ class HomeCubit extends Cubit<HomeState> {
     );
   }
 
-  Future<List<HelpCategoryModel>> getCategoryText() async {
-    List<CategoriesModel> cat = await CategoriesController().getCategories();
+  Future<List<HelpCategoryModel>> getCategoryText(BuildContext context) async {
+    var categoryCubit = BlocProvider.of<CategoriesCubit>(context);
+    List<Category> cat = await categoryCubit.getcategoryList();
     for (var element in cat) {
       textCategory.add(
         HelpCategoryModel(

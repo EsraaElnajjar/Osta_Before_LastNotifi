@@ -17,7 +17,9 @@ class CategoryTexRow extends StatelessWidget {
           height: 40,
           child: FutureBuilder<List<HelpCategoryModel>>(
             initialData: [],
-            future: BlocProvider.of<HomeCubit>(context).getCategoryText(),
+            future: BlocProvider.of<HomeCubit>(
+              context,
+            ).getCategoryText(context),
             builder: (context, snapshot) {
               return Skeletonizer(
                 enabled: snapshot.connectionState == ConnectionState.waiting,

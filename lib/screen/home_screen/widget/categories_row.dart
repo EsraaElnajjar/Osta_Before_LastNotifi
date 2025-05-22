@@ -1,4 +1,4 @@
-import 'package:osta_app/data/model/categories_model/categories_model.dart';
+import 'package:osta_app/data/models/categories/categories.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
@@ -8,7 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 class CategoriesRow extends StatelessWidget {
   const CategoriesRow({super.key, required this.category});
-  final CategoriesModel category;
+  final Category category;
   @override
   Widget build(BuildContext context) {
     return Padding(

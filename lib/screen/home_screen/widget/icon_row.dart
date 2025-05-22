@@ -1,5 +1,5 @@
 import 'package:osta_app/data/hostting/api.dart';
-import 'package:osta_app/data/model/categories_model/categories_model.dart';
+import 'package:osta_app/data/models/categories/categories.dart';
 import 'package:osta_app/screen/home_screen/cubit/home_cubit.dart';
 import 'package:osta_app/screen/home_screen/widget/category_botton.dart';
 import 'package:flutter/material.dart';
@@ -8,11 +8,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class IconRow extends StatelessWidget {
   const IconRow({super.key, required this.isFirst, required this.list});
   final bool isFirst;
-  final List<CategoriesModel> list;
+  final List<Category> list;
   //ارسال قائمة بالعناصر مع تحديد اذا كانت القائمة الأولى أو الثانية
   @override
   Widget build(BuildContext context) {
-    List<CategoriesModel> listcat = [];
+    List<Category> listcat = [];
     for (int i = 0; i < list.length; i++) {
       if (isFirst) {
         if (i % 2 == 0) {

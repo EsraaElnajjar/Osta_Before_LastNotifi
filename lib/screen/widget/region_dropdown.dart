@@ -1,10 +1,10 @@
 import 'package:osta_app/data/local/languages/text_manager.dart';
-import 'package:osta_app/data/model/governorates_with_areas/governorates_with_areas.dart';
+import 'package:osta_app/data/models/governorates/cubit/governorates_cubit.dart';
 import 'package:osta_app/screen/home_screen/cubit/home_cubit.dart';
-import 'package:osta_app/screen/service_provider_screen/cubit/service_provider_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class RegionDropdown extends StatelessWidget {
   const RegionDropdown({super.key, this.color});
@@ -21,21 +21,28 @@ class RegionDropdown extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
           ),
           child: FutureBuilder(
-            future: BlocProvider.of<ServiceProviderCubit>(context).getRegion(),
+            future:
+                BlocProvider.of<GovernoratesCubit>(context).getGovernorate(),
             initialData: [],
-            builder: (BuildContext context, AsyncSnapshot snapshot) {
+            builder: (context, snapshot) {
               var storeg = GetStorage();
               var regionId = storeg.read("regionId");
-              return DropdownButtonFormField<int>(
-                value: regionId == null ? null : regionId['id'],
-                items: AreasController.regionDropDownList,
-                onChanged: (val) {
-                  BlocProvider.of<HomeCubit>(context).regionId = val;
-                  BlocProvider.of<ServiceProviderCubit>(
-                    context,
-                  ).changeRegion(val);
-                },
-                decoration: InputDecoration(hintText: TextManager.region),
+              return Skeletonizer(
+                enabled: snapshot.connectionState == ConnectionState.waiting,
+                child: DropdownButtonFormField<int>(
+                  value: regionId == null ? null : regionId['id'],
+                  items:
+                      BlocProvider.of<GovernoratesCubit>(
+                        context,
+                      ).regionDropDownList,
+                  onChanged: (val) {
+                    BlocProvider.of<HomeCubit>(context).regionId = val;
+                    BlocProvider.of<GovernoratesCubit>(
+                      context,
+                    ).changeGovernorate(val);
+                  },
+                  decoration: InputDecoration(hintText: TextManager.region),
+                ),
               );
             },
           ),

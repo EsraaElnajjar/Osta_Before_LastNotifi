@@ -1,4 +1,6 @@
-import 'package:osta_app/data/model/categories_model/categories_model.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:osta_app/data/models/categories/categories.dart';
+import 'package:osta_app/data/models/categories/cubit/categories_cubit.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/screen/home_screen/widget/category_botton.dart';
 import 'package:osta_app/screen/home_screen/widget/icon_row.dart';
@@ -17,8 +19,8 @@ class CategoryWidget extends StatelessWidget {
         color: ColorManager.white,
       ),
       child: FutureBuilder(
-        future: CategoriesController().getCategories(),
-        initialData: List<CategoriesModel>.empty(),
+        future: BlocProvider.of<CategoriesCubit>(context).getcategoryList(),
+        initialData: List<Category>.empty(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return Column(children: [LoadingWidget(), LoadingWidget()]);

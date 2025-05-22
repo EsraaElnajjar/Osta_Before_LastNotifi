@@ -1,9 +1,11 @@
 import 'dart:io';
 import 'package:osta_app/data/model/auth_model/servise_provider_model.dart';
-import 'package:osta_app/data/model/categories_model/categories_model.dart';
-import 'package:osta_app/data/model/governorates_with_areas/governorates_with_areas.dart';
 import 'package:osta_app/data/model/help_category_model/help_category_model.dart';
 import 'package:osta_app/data/model/server_provider/server_provider_model.dart';
+import 'package:osta_app/data/models/categories/categories.dart';
+import 'package:osta_app/data/models/categories/cubit/categories_cubit.dart';
+import 'package:osta_app/data/models/governorates/cubit/governorates_cubit.dart';
+import 'package:osta_app/data/models/governorates/governorates.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/screen/chat/chat_screen.dart';
 import 'package:osta_app/screen/home_screen/home_server_provider.dart';
@@ -21,8 +23,8 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
   ServiceProviderCubit() : super(ServiceProviderInitial());
   int qutionNumber = 1;
   bool type = true;
-  List<GovernoratesWithAreas> region = [];
-  List<Areas> areas = [];
+  List<Governorate> region = [];
+  List<Area> areas = [];
   //get from home
   List<HelpCategoryModel> getListCategory = [];
   List<HelpCategoryModel> getListSubCategory = [];
@@ -30,7 +32,7 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
   List<HelpCategoryModel> activeListSubCategory = [];
   List<HelpCategoryModel> getListFeatures = [];
   List<HelpCategoryModel> activeListfeatures = [];
-  List<CategoriesModel> category = [];
+  List<Category> category = [];
   List<XFile> mediaList = [];
   XFile? profileImage;
   ServiseProviderModel serviseProviderModel = ServiseProviderModel(
@@ -232,21 +234,23 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
     emit(AddQution());
   }
 
-  Future getRegion() async {
+  Future getRegion(BuildContext context) async {
     if (region.isEmpty) {
-      region = await AreasController().getAreas();
+      region =
+          await BlocProvider.of<GovernoratesCubit>(context).getGovernorate();
     }
   }
 
-  void changeRegion(int? id) {
-    AreasController().changeArea(id, region);
+  void changeRegion(BuildContext context, int id) {
+    BlocProvider.of<GovernoratesCubit>(context).changeGovernorate(id);
     serviseProviderModel.governorateId = id;
     emit(ChangeArea());
   }
 
-  Future getCategory() async {
+  Future getCategory(BuildContext context) async {
     getListCategory.clear();
-    category = await CategoriesController().getCategories();
+    category =
+        await BlocProvider.of<CategoriesCubit>(context).getcategoryList();
     for (var element in category) {
       getListCategory.add(
         HelpCategoryModel(

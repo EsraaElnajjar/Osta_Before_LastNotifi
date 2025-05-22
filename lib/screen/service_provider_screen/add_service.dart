@@ -1,4 +1,3 @@
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
@@ -20,6 +19,7 @@ class AddServiceScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     TextEditingController details = TextEditingController();
+    TextEditingController location = TextEditingController();
     return Scaffold(
       body: SingleChildScrollView(
         child: Column(
@@ -59,6 +59,13 @@ class AddServiceScreen extends StatelessWidget {
                   SizedBox(height: 10),
                   TextRowSize12(text: 'اختر المنطقة'),
                   ArrayDropdown(),
+                  SizedBox(height: 10),
+                  TextFormField(
+                    controller: location,
+                    decoration: InputDecoration(
+                      hintText: "ادخل العنوان بالتفصيل",
+                    ),
+                  ),
                   SizedBox(height: 10),
                   SizedBox(
                     height: 30,
@@ -180,13 +187,14 @@ class AddServiceScreen extends StatelessWidget {
                   SizedBox(height: 20),
                   ElevatedButton(
                     onPressed:
-                        () => BlocProvider.of<OfferCubit>(context).addOrder(
-                          context: context,
-                          detsils: details.text,
-                          withTicnical: ticnecalId != null,
-                          technicianID: ticnecalId,
-                          location: LatLng(0, 0),
-                        ),
+                        () {}, //BlocProvider.of<OfferCubit>(context).addOrder(
+                    //   context: context,
+                    //   detsils: details.text,
+                    //   withTicnical: ticnecalId != null,
+                    //   technicianID: ticnecalId,
+                    //   textLocation: location.text,
+                    //   location: LatLng(0, 0),
+                    // ),
                     style: ButtonStyle(
                       fixedSize: WidgetStatePropertyAll(
                         Size(MediaQuery.sizeOf(context).width - 40, 42),
@@ -214,7 +222,9 @@ class ServiceProviderCategory extends StatelessWidget {
   Widget build(BuildContext context) {
     BlocProvider.of<ServiceProviderCubit>(context).clearList();
     return FutureBuilder(
-      future: BlocProvider.of<ServiceProviderCubit>(context).getCategory(),
+      future: BlocProvider.of<ServiceProviderCubit>(
+        context,
+      ).getCategory(context),
       builder:
           (
             context,
