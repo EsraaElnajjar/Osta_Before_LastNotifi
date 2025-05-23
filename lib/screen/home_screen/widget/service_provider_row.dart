@@ -17,7 +17,7 @@ class ServiceProviderRow extends StatelessWidget {
           child: FutureBuilder(
             future: BlocProvider.of<HomeCubit>(
               context,
-            ).getServirProvider(byRate),
+            ).getServirProvider(context, byRate),
             initialData: [],
             builder: (BuildContext context, snapshot) {
               return Skeletonizer(

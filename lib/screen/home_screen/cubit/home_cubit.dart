@@ -3,6 +3,7 @@ import 'package:osta_app/data/model/help_category_model/help_category_model.dart
 import 'package:osta_app/data/model/server_provider/server_provider_model.dart';
 import 'package:osta_app/data/models/categories/categories.dart';
 import 'package:osta_app/data/models/categories/cubit/categories_cubit.dart';
+import 'package:osta_app/data/models/favorites/cubit/favorite_cubit.dart';
 import 'package:osta_app/data/models/governorates/cubit/governorates_cubit.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
@@ -44,7 +45,6 @@ class HomeCubit extends Cubit<HomeState> {
   List<Technician> listServerProviderByLocation = [];
   List<Technician> listServerProviderByLocationWithFilter = [];
   List<Technician> listServerProviderByRate = [];
-  List<int> listFavoritServerProvider = [];
   int? categoryFilter;
   //appbar
   void alertButtom() {}
@@ -504,28 +504,17 @@ class HomeCubit extends Cubit<HomeState> {
     }
   }
 
-  void addTofavorite(int id) async {
-    String? s = await ServerProviderController().addServerProvederToFavorite(
-      id,
-    );
-    if (s == null) {
-      Get.snackbar('خطأ', 'الرجاء تسجيل الدخول');
-    }
-    if (listFavoritServerProvider.any((element) => id == element)) {
-      listFavoritServerProvider.removeWhere((element) => id == element);
-    } else {
-      listFavoritServerProvider.add(id);
-    }
-    Get.snackbar('ملاحظة', s ?? "");
+  void addTofavorite(BuildContext context, int id) async {
+    BlocProvider.of<FavoriteCubit>(context).addToFavorite(id);
     emit(ChangeFavorait());
   }
 
   void showAllComment() {}
-  Future<List<Technician>> getServirProvider(bool byRate) async {
-    if (listFavoritServerProvider.isEmpty) {
-      listFavoritServerProvider =
-          await ServerProviderController().getServerProvederFavorite();
-    }
+  Future<List<Technician>> getServirProvider(
+    BuildContext context,
+    bool byRate,
+  ) async {
+    BlocProvider.of<FavoriteCubit>(context).getFavorite();
     if (byRate) {
       if (listServerProviderByRate.isNotEmpty) {
         return listServerProviderByRate;

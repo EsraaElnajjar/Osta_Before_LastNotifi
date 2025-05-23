@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:osta_app/data/models/favorites/cubit/favorite_cubit.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/screen/Auth/cubit/auth_cubit.dart';
 import 'package:osta_app/screen/Auth/login_screen.dart';
@@ -57,9 +58,9 @@ class FavoriteScreen extends StatelessWidget {
             var list =
                 BlocProvider.of<HomeCubit>(context).listServerProviderByRate
                     .where(
-                      (element) => BlocProvider.of<HomeCubit>(
+                      (element) => BlocProvider.of<FavoriteCubit>(
                         context,
-                      ).listFavoritServerProvider.any((el) => el == element.id),
+                      ).listFavorit.any((el) => el.id == element.id),
                     )
                     .toList();
             return ListView.builder(

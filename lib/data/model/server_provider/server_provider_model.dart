@@ -1,6 +1,7 @@
 import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/model/auth_model/servise_provider_model.dart';
 import 'package:osta_app/data/model/help_category_model/help_category_model.dart';
+import 'package:osta_app/data/models/favorites/favorites.dart';
 import 'package:osta_app/screen/Auth/login_screen.dart';
 import 'package:osta_app/screen/home_screen/cubit/home_cubit.dart';
 import 'package:osta_app/screen/home_screen/home_client_screen.dart';
@@ -251,12 +252,12 @@ class ServerProviderController {
     }
   }
 
-  Future<List<int>> getServerProvederFavorite() async {
-    List<int> list = [];
+  Future<List<Favorite>> getServerProvederFavorite() async {
+    List<Favorite> list = [];
     var response = await Api.dioWithToken.get(Api.getFavorite);
     if (response.statusCode == 200) {
       for (var element in response.data) {
-        list.add(element['id']);
+        list.add(Favorite.fromJson(element));
       }
     }
     return list;

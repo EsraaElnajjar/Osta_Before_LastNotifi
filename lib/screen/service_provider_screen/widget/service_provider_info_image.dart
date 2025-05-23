@@ -1,9 +1,9 @@
 import 'package:osta_app/data/model/server_provider/server_provider_model.dart';
+import 'package:osta_app/data/models/favorites/cubit/favorite_cubit.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/setting/image_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
-import 'package:osta_app/screen/home_screen/cubit/home_cubit.dart';
 import 'package:osta_app/screen/widget/leading_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -56,9 +56,9 @@ class ServiceProviderInfoImage extends StatelessWidget {
                     ),
                     IconButton(
                       onPressed:
-                          () => BlocProvider.of<HomeCubit>(
+                          () => BlocProvider.of<FavoriteCubit>(
                             context,
-                          ).addTofavorite(0),
+                          ).addToFavorite(0),
                       icon: Container(
                         width: 37,
                         height: 37,
@@ -68,11 +68,11 @@ class ServiceProviderInfoImage extends StatelessWidget {
                         ),
                         child: Center(
                           child: Icon(
-                            BlocProvider.of<HomeCubit>(
+                            BlocProvider.of<FavoriteCubit>(
                                   context,
-                                ).listFavoritServerProvider.any(
+                                ).listFavorit.any(
                                   (element) =>
-                                      element == serviseProviderModel?.id,
+                                      element.id == serviseProviderModel?.id,
                                 )
                                 ? Icons.favorite
                                 : Icons.favorite_border,

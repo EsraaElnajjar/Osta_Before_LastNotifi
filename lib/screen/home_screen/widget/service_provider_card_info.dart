@@ -1,4 +1,5 @@
 import 'package:osta_app/data/model/server_provider/server_provider_model.dart';
+import 'package:osta_app/data/models/favorites/cubit/favorite_cubit.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/setting/image_manager.dart';
@@ -52,14 +53,15 @@ class ServiceProviderCardInfo extends StatelessWidget {
                   builder: (context, state) {
                     return InkWell(
                       onTap:
-                          () => BlocProvider.of<HomeCubit>(
+                          () => BlocProvider.of<FavoriteCubit>(
                             context,
-                          ).addTofavorite(serverProviderModel?.id ?? 0),
+                          ).addToFavorite(serverProviderModel?.id ?? 0),
                       child:
-                          BlocProvider.of<HomeCubit>(
+                          BlocProvider.of<FavoriteCubit>(
                                 context,
-                              ).listFavoritServerProvider.any(
-                                (element) => serverProviderModel?.id == element,
+                              ).listFavorit.any(
+                                (element) =>
+                                    serverProviderModel?.id == element.id,
                               )
                               ? Icon(Icons.favorite, color: ColorManager.red)
                               : Icon(Icons.favorite_border),
