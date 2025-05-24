@@ -70,6 +70,8 @@ class TextManager {
   static String newestToOldest = "newestToOldest".tr;
   static String attachedFiles = "attachedFiles".tr;
   static String serviceDone = "serviceDone".tr;
+  static String serviceCansell = "serviceCansell".tr;
+  static String serviceConformed = "serviceConformed".tr;
   static String waitingForService = "waitingForService".tr;
   static String youHave = "youHave".tr;
   static String pendingOffer = "pendingOffer".tr;

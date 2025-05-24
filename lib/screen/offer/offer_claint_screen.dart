@@ -30,6 +30,7 @@ class OfferClaintScreen extends StatelessWidget {
                   itemCount: 5,
                   itemBuilder:
                       (context, index) => OrderWidget(
+                        id: -1,
                         catygory: "صيانة غسالة",
                         ditals:
                             'الغسالة لا تعمل أظن أنها تحتاج لتبديل قطعة معينة داخلية أحتاج لفني يستطيع فحصها الغسالة لا تعمل أظن أنها تحتاج لتبديل قطعة معينة داخلية أحتاج',
@@ -37,7 +38,7 @@ class OfferClaintScreen extends StatelessWidget {
                         media: 3,
                         nameOrNumOrder: "أحمد الأحمد",
                         offer: false,
-                        state: false,
+                        state: "",
                         subCategory: "صيانة غسالة",
                       ),
                 ),
@@ -50,6 +51,7 @@ class OfferClaintScreen extends StatelessWidget {
               itemCount: snapshot.data?.length ?? 0,
               itemBuilder: (context, index) {
                 return OrderWidget(
+                  id: snapshot.data![index].id,
                   isServiesProvider: isServiesProvider,
                   catygory: snapshot.data![index].categoryName,
                   ditals: snapshot.data![index].details,
@@ -60,7 +62,7 @@ class OfferClaintScreen extends StatelessWidget {
                           ? snapshot.data![index].offers.length.toString()
                           : snapshot.data![index].technicianName ?? "",
                   offer: snapshot.data![index].technicianId == null,
-                  state: !(snapshot.data![index].status == 'pending'),
+                  state: snapshot.data![index].status,
                   subCategory: snapshot.data![index].subCategoryName,
                 );
               },

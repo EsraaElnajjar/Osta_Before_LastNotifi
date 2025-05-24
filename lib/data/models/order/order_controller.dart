@@ -3,11 +3,13 @@ import 'package:get/get.dart';
 import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/models/order/order.dart';
 import 'package:dio/dio.dart' as dio;
+import 'package:osta_app/data/models/order/order_details.dart';
 import 'package:osta_app/data/models/status_message.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 
 class OrderController {
   final String _myOrderUrl = '/api/client/my-orders';
+  String _orderDetales(int id) => '/api/getalldetails?technician_id=$id';
   Future<List<Order>> getOrder(BuildContext context) async {
     var res = await Api.dioWithToken.get(_myOrderUrl).catchError((error) {
       return dio.Response(
@@ -41,5 +43,27 @@ class OrderController {
       );
     }
     return orders;
+  }
+
+  Future<OrderDetails?> getDetails(int id) async {
+    var resp = await Api.dioWithOutToken.get(_orderDetales(id)).catchError((
+      error,
+    ) {
+      return dio.Response(
+        requestOptions: dio.RequestOptions(path: _orderDetales(id)),
+        statusCode: 500,
+        statusMessage: error.response.data['error'],
+      );
+    });
+    if (resp.statusCode == 200) {
+      if (resp.data['status']) {
+        return OrderDetails.fromJson(resp.data['data']);
+      } else {
+        Get.snackbar('خطأ', resp.data['message']);
+      }
+    } else {
+      Get.snackbar('خطأ', resp.data['message']);
+    }
+    return null;
   }
 }

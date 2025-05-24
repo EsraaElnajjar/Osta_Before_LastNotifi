@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osta_app/data/models/order/order.dart';
 import 'package:osta_app/data/models/order/order_controller.dart';
+import 'package:osta_app/data/models/order/order_details.dart';
 import 'package:osta_app/screen/Auth/cubit/auth_cubit.dart';
 import 'package:osta_app/screen/Auth/login_screen.dart';
 import 'package:osta_app/screen/offer/offer_claint_screen.dart';
@@ -25,5 +26,9 @@ class OrderCubit extends Cubit<OrderState> {
       getOff(LoginScreen(screen: OfferClaintScreen()));
       return [];
     }
+  }
+
+  Future<OrderDetails?> getOrderDetails(int id) async {
+    return await OrderController().getDetails(id);
   }
 }

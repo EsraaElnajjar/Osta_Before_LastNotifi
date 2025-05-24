@@ -307,8 +307,16 @@ class OfferCubit extends Cubit<OfferState> {
     emit(OfferChangeFilter());
   }
 
-  void viewDetails({required bool withOrder, bool? isServerProveder}) => getTo(
-    OfferDitalsScreen(withOffer: withOrder, isServerProveder: isServerProveder),
+  void viewDetails({
+    required int id,
+    required bool withOrder,
+    bool? isServerProveder,
+  }) => getTo(
+    OfferDitalsScreen(
+      withOffer: withOrder,
+      isServerProveder: isServerProveder,
+      id: id,
+    ),
   );
 
   Future<void> sendReport(int id) async {

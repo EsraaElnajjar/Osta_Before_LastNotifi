@@ -1,4 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:osta_app/data/models/order/cubit/order_cubit.dart';
+import 'package:osta_app/data/models/order/order_details.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/setting/image_manager.dart';
@@ -12,15 +14,53 @@ import 'package:osta_app/screen/widget/screen_app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class OfferDitalsScreen extends StatelessWidget {
   const OfferDitalsScreen({
     super.key,
     required this.withOffer,
     this.isServerProveder,
+    required this.id,
   });
   final bool withOffer;
   final bool? isServerProveder;
+  final int id;
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder(
+      future: BlocProvider.of<OrderCubit>(context).getOrderDetails(id),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Skeletonizer(
+            enabled: true,
+            child: DitalsBody(
+              isServerProveder: isServerProveder,
+              withOffer: withOffer,
+            ),
+          );
+        }
+        return DitalsBody(
+          isServerProveder: isServerProveder,
+          withOffer: withOffer,
+          order: snapshot.data,
+        );
+      },
+    );
+  }
+}
+
+class DitalsBody extends StatelessWidget {
+  const DitalsBody({
+    super.key,
+    required this.isServerProveder,
+    required this.withOffer,
+    this.order,
+  });
+
+  final bool? isServerProveder;
+  final bool withOffer;
+  final OrderDetails? order;
   @override
   Widget build(BuildContext context) {
     return ScreenApp(
@@ -28,7 +68,10 @@ class OfferDitalsScreen extends StatelessWidget {
         leading: LeadingButton(),
         actions: [
           IconButton(
-            onPressed: () => BlocProvider.of<OfferCubit>(context).sendReport(1),
+            onPressed:
+                () => BlocProvider.of<OfferCubit>(
+                  context,
+                ).sendReport(order?.id ?? -1),
             icon: Icon(Icons.report_outlined, color: ColorManager.primary),
           ),
         ],
@@ -47,18 +90,44 @@ class OfferDitalsScreen extends StatelessWidget {
                       children: [
                         isServerProveder ?? false
                             ? RowOfferServiesCategory(
-                              catygory: "صيانة غسالة",
-                              subCategory: "صيانة غسالة",
-                              ditals:
-                                  'الغسالة لا تعمل أظن أنها تحتاج لتبديل قطعة معينة داخلية أحتاج لفني يستطيع فحصها الغسالة لا تعمل أظن أنها تحتاج لتبديل قطعة معينة داخلية أحتاج',
+                              catygory:
+                                  order
+                                      ?.category
+                                      .translations
+                                      .firstOrNull
+                                      ?.name ??
+                                  "",
+                              subCategory:
+                                  order
+                                      ?.orderSubservices
+                                      .firstOrNull
+                                      ?.subcategory
+                                      .translations
+                                      .firstOrNull
+                                      ?.name ??
+                                  "",
+                              ditals: order?.details ?? "",
                             )
                             : RowOfferCategory(
                               color: ColorManager.lightGrey,
-                              catygory: "صيانة غسالة",
-                              subCategory: "صيانة غسالة",
-                              state: false,
-                              ditals:
-                                  'الغسالة لا تعمل أظن أنها تحتاج لتبديل قطعة معينة داخلية أحتاج لفني يستطيع فحصها الغسالة لا تعمل أظن أنها تحتاج لتبديل قطعة معينة داخلية أحتاج',
+                              catygory:
+                                  order
+                                      ?.category
+                                      .translations
+                                      .firstOrNull
+                                      ?.name ??
+                                  "",
+                              subCategory:
+                                  order
+                                      ?.orderSubservices
+                                      .firstOrNull
+                                      ?.subcategory
+                                      .translations
+                                      .firstOrNull
+                                      ?.name ??
+                                  "",
+                              state: order?.status ?? "",
+                              ditals: order?.details ?? "",
                             ),
                         SizedBox(height: 10),
                         Row(

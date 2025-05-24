@@ -13,6 +13,7 @@ class OfferServiesScreen extends StatelessWidget {
         itemCount: 4,
         itemBuilder:
             (context, index) => OrderWidget(
+              id: 1,
               catygory: 'catygory',
               subCategory: 'subCategory',
               ditals: 'ditals',
@@ -20,7 +21,7 @@ class OfferServiesScreen extends StatelessWidget {
               media: 2,
               nameOrNumOrder: 'nameOrNumOrder',
               offer: true,
-              state: false,
+              state: "",
               isServiesProvider: true,
             ),
       ),

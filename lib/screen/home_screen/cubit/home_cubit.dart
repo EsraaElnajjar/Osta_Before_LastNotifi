@@ -177,6 +177,7 @@ class HomeCubit extends Cubit<HomeState> {
             press: () {
               if (isMoreButton ?? false) {
                 categoryFilter = element.id;
+                Get.back();
               } else {
                 getOff(
                   FilterScreen(
@@ -557,8 +558,9 @@ class HomeCubit extends Cubit<HomeState> {
           var storage = GetStorage();
           if (storage.read('type') == 'technical') {
             getOffAll(HomeServerProvider());
+          } else {
+            getOffAll(HomeClientScreen());
           }
-          getOffAll(HomeClientScreen());
         }
       case 1:
         categoriesMoreButton(context);

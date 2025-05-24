@@ -18,16 +18,18 @@ class OrderWidget extends StatelessWidget {
     required this.offer,
     required this.state,
     this.isServiesProvider,
+    required this.id,
   });
   final String catygory;
   final String subCategory;
-  final bool state;
+  final String state;
   final String ditals;
   final int media;
   final String location;
   final String nameOrNumOrder;
   final bool offer;
   final bool? isServiesProvider;
+  final int id;
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -88,6 +90,7 @@ class OrderWidget extends StatelessWidget {
                       () => BlocProvider.of<OfferCubit>(context).viewDetails(
                         withOrder: offer,
                         isServerProveder: isServiesProvider,
+                        id: id,
                       ),
                   style: ButtonStyle(
                     padding: WidgetStatePropertyAll(EdgeInsets.all(0)),
@@ -127,7 +130,7 @@ class OrderWidget extends StatelessWidget {
             ),
           ),
           Visibility(
-            visible: state,
+            visible: state == "completed",
             child: Column(
               children: [
                 SizedBox(height: 5),
@@ -207,11 +210,46 @@ class RowOfferCategory extends StatelessWidget {
 
   final String catygory;
   final String subCategory;
-  final bool state;
+  final String state;
   final String ditals;
   final Color? color;
   @override
   Widget build(BuildContext context) {
+    Color? background;
+    Color? iconColor;
+    String? textstate;
+    Color? textColor;
+    IconData? icon;
+    switch (state) {
+      case "completed":
+        {
+          background = ColorManager.primary;
+          iconColor = textColor = ColorManager.white;
+          textstate = TextManager.serviceDone;
+          icon = Icons.done_all;
+        }
+      case "canceled":
+        {
+          background = ColorManager.red;
+          iconColor = textColor = ColorManager.white;
+          textstate = TextManager.serviceCansell;
+          icon = Icons.cancel;
+        }
+      case "confirmed":
+        {
+          background = ColorManager.blue;
+          iconColor = textColor = ColorManager.white;
+          textstate = TextManager.serviceConformed;
+          icon = Icons.check;
+        }
+      default:
+        {
+          background = ColorManager.gold;
+          iconColor = textColor = ColorManager.black;
+          textstate = TextManager.waitingForService;
+          icon = Icons.hourglass_top_outlined;
+        }
+    }
     return Column(
       children: [
         Row(
@@ -247,24 +285,16 @@ class RowOfferCategory extends StatelessWidget {
               height: 22,
               padding: EdgeInsets.symmetric(horizontal: 10),
               decoration: BoxDecoration(
-                color: state ? ColorManager.primary : ColorManager.gold,
+                color: background,
                 borderRadius: BorderRadius.circular(5),
               ),
               child: Center(
                 child: Row(
                   children: [
-                    Icon(
-                      state ? Icons.check : Icons.hourglass_top_outlined,
-                      color: state ? ColorManager.white : null,
-                      size: 12,
-                    ),
+                    Icon(icon, color: iconColor, size: 12),
                     Text(
-                      state
-                          ? TextManager.serviceDone
-                          : TextManager.waitingForService,
-                      style: FontManager.s11w400(
-                        color: state ? ColorManager.white : null,
-                      ),
+                      textstate,
+                      style: FontManager.s11w400(color: textColor),
                     ),
                   ],
                 ),

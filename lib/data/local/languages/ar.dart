@@ -88,4 +88,6 @@ Map<String, String> ar = {
   "email": "البريد الإلكتروني",
   "save": "حفظ",
   "aboutOsta": "عن أوسطة",
+  "serviceCansell": "خدمة ملغاه",
+  "serviceConformed": "الخدمة مؤكدة",
 };

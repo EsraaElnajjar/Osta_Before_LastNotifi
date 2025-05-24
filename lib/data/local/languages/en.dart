@@ -78,4 +78,6 @@ Map<String, String> en = {
   "email": "Email",
   "save": "Save",
   "aboutOsta": "About Osta",
+  "serviceCansell": "Servic cansell",
+  "serviceConformed": "Service conformed",
 };
