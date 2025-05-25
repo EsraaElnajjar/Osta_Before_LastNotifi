@@ -142,7 +142,10 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   //ADS
-  void adsButton() {}
+  void adsButton(int? id) {
+    getTo(ServiceProviderScreen());
+  }
+
   List<String> getAds() {
     return [ImageManager.ads, ImageManager.ads, ImageManager.ads];
   }
