@@ -1,8 +1,5 @@
-import 'package:osta_app/data/model/chat_model/chat_model.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
-import 'package:osta_app/screen/chat/cubit/chat_cubit.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 class SentMessageWidget extends StatelessWidget {
   const SentMessageWidget({super.key, required this.userId});
@@ -19,8 +16,8 @@ class SentMessageWidget extends StatelessWidget {
         children: [
           IconButton(
             onPressed: () async {
-              var data = await ChatController.sendMessage(userId, message.text);
-              if (data.status) {}
+              //   var data = await ChatController.sendMessage(userId, message.text);
+              //    if (data.status) {}
             },
             icon: Icon(
               Icons.camera_enhance_outlined,
@@ -34,21 +31,21 @@ class SentMessageWidget extends StatelessWidget {
           ),
           IconButton(
             onPressed: () {
-              if (message.text.isNotEmpty) {
-                BlocProvider.of<ChatCubit>(
-                  context,
-                ).sendMessage(message.text, userId);
-                message.text = "";
-                WidgetsBinding.instance.addPostFrameCallback(
-                  (_) => BlocProvider.of<ChatCubit>(
-                    context,
-                  ).scrollController.jumpTo(
-                    BlocProvider.of<ChatCubit>(
-                      context,
-                    ).scrollController.position.maxScrollExtent,
-                  ),
-                );
-              }
+              // if (message.text.isNotEmpty) {
+              //   BlocProvider.of<ChatCubit>(
+              //     context,
+              //   ).sendMessage(message.text, userId);
+              //   message.text = "";
+              //   WidgetsBinding.instance.addPostFrameCallback(
+              //     (_) => BlocProvider.of<ChatCubit>(
+              //       context,
+              //     ).scrollController.jumpTo(
+              //       BlocProvider.of<ChatCubit>(
+              //         context,
+              //       ).scrollController.position.maxScrollExtent,
+              //     ),
+              //   );
+              // }
             },
             icon: Icon(Icons.send, color: ColorManager.primary),
           ),

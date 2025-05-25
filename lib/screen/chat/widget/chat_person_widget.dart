@@ -1,4 +1,4 @@
-import 'package:osta_app/data/model/chat_model/chat_model.dart';
+import 'package:osta_app/data/models/chats/chats.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/setting/image_manager.dart';
@@ -9,7 +9,7 @@ import 'package:intl/intl.dart';
 
 class ChatPersonWidget extends StatelessWidget {
   const ChatPersonWidget({super.key, this.chat});
-  final ParticipantModel? chat;
+  final Conversation? chat;
   @override
   Widget build(BuildContext context) {
     return InkWell(
@@ -17,9 +17,9 @@ class ChatPersonWidget extends StatelessWidget {
           () => BlocProvider.of<ServiceProviderCubit>(
             context,
           ).chatWithServiceProveder(
-            chat?.user.id ?? 0,
-            chat?.user.name ?? "",
-            chat?.user.profileImage ?? "",
+            chat?.participants.first.id ?? 0,
+            chat?.participants.first.user.name ?? "",
+            chat?.participants.first.user.profileImage ?? "",
           ),
       child: Column(
         children: [
@@ -32,7 +32,7 @@ class ChatPersonWidget extends StatelessWidget {
                   children: [
                     CircleAvatar(
                       backgroundImage: NetworkImage(
-                        chat?.user.profileImage ?? "",
+                        chat?.participants.first.user.profileImage ?? "",
                       ),
                       onBackgroundImageError:
                           (exception, stackTrace) =>
@@ -45,7 +45,7 @@ class ChatPersonWidget extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          chat?.user.name ?? "",
+                          chat?.participants.first.user.name ?? "",
                           style: FontManager.s14w400(),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -64,9 +64,12 @@ class ChatPersonWidget extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      DateFormat(
-                        'yyyy/MM/dd',
-                      ).format(chat?.updatedAt ?? DateTime.now()),
+                      DateFormat('yyyy/MM/dd').format(
+                        DateTime.parse(
+                          chat?.updatedAt.toString() ??
+                              DateTime.now().toString(),
+                        ),
+                      ),
                     ),
                     Icon(Icons.arrow_forward_ios, size: 15),
                   ],

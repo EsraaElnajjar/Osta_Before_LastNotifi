@@ -1,10 +1,20 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get/get.dart';
+import 'package:osta_app/data/models/categories/cubit/categories_cubit.dart';
+import 'package:osta_app/data/models/order/cubit/order_cubit.dart';
+import 'package:osta_app/data/models/order/cubit/review.dart';
+import 'package:osta_app/data/models/order/order_ticnical.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
+import 'package:osta_app/data/setting/image_manager.dart';
 import 'package:osta_app/screen/home_screen/widget/ads_widget.dart';
 import 'package:osta_app/screen/home_screen/widget/appbar_home.dart';
+import 'package:osta_app/screen/offer/offer_ditals_screen.dart';
 import 'package:osta_app/screen/widget/screen_app.dart';
 import 'package:flutter/material.dart';
+import 'package:osta_app/screen/widget/transition_page.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class HomeServerProvider extends StatelessWidget {
   const HomeServerProvider({super.key});
@@ -25,148 +35,46 @@ class HomeServerProvider extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 20, right: 20),
                 child: AdsWidget(),
               ),
-              SizedBox(height: 20),
-              Padding(
-                padding: const EdgeInsets.only(top: 20, right: 20),
-                child: Text('طلبات جديدة خاصة بك', style: FontManager.s18w700),
-              ),
-              SizedBox(height: 20),
-              SizedBox(
-                height: 185,
-                width: MediaQuery.sizeOf(context).width,
-                child: ListView.builder(
-                  itemCount: 5,
-                  scrollDirection: Axis.horizontal,
-                  itemBuilder: (context, index) {
-                    if (index == 0) {
-                      return ServesProviderOrder(isFirst: true);
-                    }
-                    if (index == 4) {
-                      return ServesProviderOrder(isLast: true);
-                    }
-                    return ServesProviderOrder();
-                  },
-                ),
-              ),
-              SizedBox(height: 15),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SizedBox(
-                    height: 28,
-                    width: 75,
-                    child: ElevatedButton(
-                      style: ButtonStyle(
-                        padding: WidgetStatePropertyAll(EdgeInsets.zero),
-                        shape: WidgetStatePropertyAll(
-                          RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            side: BorderSide(color: ColorManager.primary),
-                          ),
-                        ),
-                        backgroundColor: WidgetStatePropertyAll(
-                          ColorManager.primary,
-                        ),
-                      ),
-                      onPressed: () {},
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: [
-                          Text(
-                            TextManager.more,
-                            style: FontManager.s12w400Wc(ColorManager.white),
-                          ),
-                          Icon(
-                            Icons.keyboard_arrow_left,
-                            color: ColorManager.white,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 20, right: 20),
-                child: Text('طلبات عامة', style: FontManager.s18w700),
-              ),
-              SizedBox(height: 20),
-              SizedBox(
-                height: 185,
-                width: MediaQuery.sizeOf(context).width,
-                child: ListView.builder(
-                  itemCount: 5,
-                  scrollDirection: Axis.horizontal,
-                  itemBuilder: (context, index) {
-                    if (index == 0) {
-                      return ServesProviderOrder(isFirst: true);
-                    }
-                    if (index == 4) {
-                      return ServesProviderOrder(isLast: true);
-                    }
-                    return ServesProviderOrder();
-                  },
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 20, right: 20),
-                child: Text('أخر التقييمات', style: FontManager.s18w700),
-              ),
-              SizedBox(
-                height: 131,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: 5,
-                  itemBuilder: (context, index) {
-                    if (index == 0) {
-                      return CommentWidget(isFirst: true);
-                    }
-                    if (index == 4) {
-                      return CommentWidget(isLast: true);
-                    }
-                    return CommentWidget();
-                  },
-                ),
-              ),
-              SizedBox(height: 15),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SizedBox(
-                    height: 28,
-                    width: 75,
-                    child: ElevatedButton(
-                      style: ButtonStyle(
-                        padding: WidgetStatePropertyAll(EdgeInsets.zero),
-                        shape: WidgetStatePropertyAll(
-                          RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            side: BorderSide(color: ColorManager.primary),
-                          ),
-                        ),
-                        backgroundColor: WidgetStatePropertyAll(
-                          ColorManager.primary,
-                        ),
-                      ),
-                      onPressed: () {},
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: [
-                          Text(
-                            TextManager.more,
-                            style: FontManager.s12w400Wc(ColorManager.white),
-                          ),
-                          Icon(
-                            Icons.keyboard_arrow_left,
-                            color: ColorManager.white,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 20),
+              TicnicalOrder(),
+              // Row(
+              //   mainAxisAlignment: MainAxisAlignment.center,
+              //   children: [
+              //     SizedBox(
+              //       height: 28,
+              //       width: 75,
+              //       child: ElevatedButton(
+              //         style: ButtonStyle(
+              //           padding: WidgetStatePropertyAll(EdgeInsets.zero),
+              //           shape: WidgetStatePropertyAll(
+              //             RoundedRectangleBorder(
+              //               borderRadius: BorderRadius.circular(8),
+              //               side: BorderSide(color: ColorManager.primary),
+              //             ),
+              //           ),
+              //           backgroundColor: WidgetStatePropertyAll(
+              //             ColorManager.primary,
+              //           ),
+              //         ),
+              //         onPressed: () {},
+              //         child: Row(
+              //           mainAxisAlignment: MainAxisAlignment.spaceAround,
+              //           children: [
+              //             Text(
+              //               TextManager.more,
+              //               style: FontManager.s12w400Wc(ColorManager.white),
+              //             ),
+              //             Icon(
+              //               Icons.keyboard_arrow_left,
+              //               color: ColorManager.white,
+              //             ),
+              //           ],
+              //         ),
+              //       ),
+              //     ),
+              //   ],
+              // ),
+              TicnicalPublicOrder(),
+              RivewOrder(id: 0),
             ],
           ),
         ),
@@ -175,10 +83,193 @@ class HomeServerProvider extends StatelessWidget {
   }
 }
 
+class RivewOrder extends StatelessWidget {
+  const RivewOrder({super.key, required this.id});
+  final int id;
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 20, right: 20),
+          child: Text('أخر التقييمات', style: FontManager.s18w700),
+        ),
+        FutureBuilder(
+          future: BlocProvider.of<OrderCubit>(context).getReview(id),
+          builder:
+              (context, snapshot) => Skeletonizer(
+                enabled: snapshot.connectionState == ConnectionState.waiting,
+                child: SizedBox(
+                  height: 131,
+                  child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: snapshot.data?.length ?? 5,
+                    itemBuilder: (context, index) {
+                      if (index == 0) {
+                        return CommentWidget(
+                          isFirst: true,
+                          review: snapshot.data?[index],
+                        );
+                      }
+                      if (index == 4) {
+                        return CommentWidget(
+                          isLast: true,
+                          review: snapshot.data?[index],
+                        );
+                      }
+                      return CommentWidget(review: snapshot.data?[index]);
+                    },
+                  ),
+                ),
+              ),
+        ),
+        SizedBox(height: 15),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SizedBox(
+              height: 28,
+              width: 75,
+              child: ElevatedButton(
+                style: ButtonStyle(
+                  padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                  shape: WidgetStatePropertyAll(
+                    RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      side: BorderSide(color: ColorManager.primary),
+                    ),
+                  ),
+                  backgroundColor: WidgetStatePropertyAll(ColorManager.primary),
+                ),
+                onPressed: () {},
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    Text(
+                      TextManager.more,
+                      style: FontManager.s12w400Wc(ColorManager.white),
+                    ),
+                    Icon(Icons.keyboard_arrow_left, color: ColorManager.white),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 20),
+      ],
+    );
+  }
+}
+
+class TicnicalPublicOrder extends StatelessWidget {
+  const TicnicalPublicOrder({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 20, right: 20),
+          child: Text('طلبات عامة', style: FontManager.s18w700),
+        ),
+        SizedBox(height: 20),
+        FutureBuilder(
+          future: BlocProvider.of<OrderCubit>(context).getPublicOrder(context),
+          builder:
+              (context, snapshot) => SizedBox(
+                height: 190,
+                width: MediaQuery.sizeOf(context).width,
+                child: Skeletonizer(
+                  enabled: snapshot.connectionState == ConnectionState.waiting,
+                  child: ListView.builder(
+                    itemCount: snapshot.data?.length ?? 5,
+                    scrollDirection: Axis.horizontal,
+                    itemBuilder: (context, index) {
+                      if (index == 0) {
+                        return ServesProviderOrder(
+                          isFirst: true,
+                          order: snapshot.data?[index],
+                          withOffer: true,
+                        );
+                      }
+                      if (index == snapshot.data!.length - 1) {
+                        return ServesProviderOrder(
+                          isLast: true,
+                          order: snapshot.data?[index],
+                          withOffer: true,
+                        );
+                      }
+                      return ServesProviderOrder(
+                        order: snapshot.data?[index],
+                        withOffer: true,
+                      );
+                    },
+                  ),
+                ),
+              ),
+        ),
+      ],
+    );
+  }
+}
+
+class TicnicalOrder extends StatelessWidget {
+  const TicnicalOrder({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(height: 20),
+        Padding(
+          padding: const EdgeInsets.only(top: 20, right: 20),
+          child: Text('طلبات جديدة خاصة بك', style: FontManager.s18w700),
+        ),
+        SizedBox(height: 20),
+        SizedBox(
+          height: 190,
+          width: MediaQuery.sizeOf(context).width,
+          child: FutureBuilder(
+            future: BlocProvider.of<OrderCubit>(context).getMyOrder(context),
+            builder:
+                (context, snapshot) => Skeletonizer(
+                  enabled: snapshot.connectionState == ConnectionState.waiting,
+                  child: ListView.builder(
+                    itemCount: snapshot.data?.length ?? 5,
+                    scrollDirection: Axis.horizontal,
+                    itemBuilder: (context, index) {
+                      if (index == 0) {
+                        return ServesProviderOrder(
+                          isFirst: true,
+                          order: snapshot.data?[index],
+                        );
+                      }
+                      if (index == 4) {
+                        return ServesProviderOrder(
+                          isLast: true,
+                          order: snapshot.data?[index],
+                        );
+                      }
+                      return ServesProviderOrder(order: snapshot.data?[index]);
+                    },
+                  ),
+                ),
+          ),
+        ),
+        SizedBox(height: 15),
+      ],
+    );
+  }
+}
+
 class CommentWidget extends StatelessWidget {
-  const CommentWidget({super.key, this.isFirst, this.isLast});
+  const CommentWidget({super.key, this.isFirst, this.isLast, this.review});
   final bool? isFirst;
   final bool? isLast;
+  final Review? review;
 
   @override
   Widget build(BuildContext context) {
@@ -203,17 +294,26 @@ class CommentWidget extends StatelessWidget {
         children: [
           Row(
             children: [
-              CircleAvatar(radius: 20),
+              CircleAvatar(
+                foregroundImage: NetworkImage(
+                  review?.clientId.toString() ?? "",
+                ),
+                onForegroundImageError:
+                    (exception, stackTrace) =>
+                        AssetImage(ImageManager.profileEmpty),
+                backgroundImage: AssetImage(ImageManager.profileEmpty),
+                radius: 20,
+              ),
               SizedBox(width: 5),
               Text(
-                'أحمد الأحمد',
+                review?.id.toString() ?? "",
                 style: FontManager.s14w700(color: ColorManager.white),
               ),
             ],
           ),
           SizedBox(width: 30),
           Text(
-            'خدمة رائعة واستجابة سريعة وسعر معقول!',
+            review?.review ?? "",
             overflow: TextOverflow.fade,
             style: FontManager.s12w400(color: ColorManager.inputText),
           ),
@@ -224,9 +324,17 @@ class CommentWidget extends StatelessWidget {
 }
 
 class ServesProviderOrder extends StatelessWidget {
-  const ServesProviderOrder({super.key, this.isFirst, this.isLast});
+  const ServesProviderOrder({
+    super.key,
+    this.order,
+    this.isFirst,
+    this.isLast,
+    this.withOffer,
+  });
   final bool? isFirst;
   final bool? isLast;
+  final OrderTicnical? order;
+  final bool? withOffer;
   @override
   Widget build(BuildContext context) {
     var margin = EdgeInsets.only(right: 10);
@@ -236,6 +344,13 @@ class ServesProviderOrder extends StatelessWidget {
     if (isLast == true) {
       margin = EdgeInsets.only(right: 10, left: 20);
     }
+    var cat =
+        BlocProvider.of<CategoriesCubit>(context).categoryList
+            .firstWhereOrNull((element) => element.id == order?.category.id)
+            ?.translations
+            .firstOrNull
+            ?.name ??
+        "";
     return Container(
       margin: margin,
       padding: EdgeInsets.all(15),
@@ -258,7 +373,7 @@ class ServesProviderOrder extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  "صيانة غسالة",
+                  cat,
                   style: FontManager.s12w400(color: ColorManager.primary),
                 ),
                 SizedBox(width: 5),
@@ -273,10 +388,13 @@ class ServesProviderOrder extends StatelessWidget {
               color: ColorManager.white,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Text(
-              "الغسالة لا تعمل أظن أنها تحتاج لتبديل قطعة معينة داخلية أحتاج لفني يستطيع فحصها الغسالة لا تعمل أظن أنها تحتاج لتبديل قطعة معينة داخلية أحتاج",
-              overflow: TextOverflow.fade,
-              style: FontManager.s8w400,
+            child: SizedBox(
+              width: MediaQuery.sizeOf(context).width - 60,
+              child: Text(
+                order?.details ?? "",
+                overflow: TextOverflow.fade,
+                style: FontManager.s8w400,
+              ),
             ),
           ),
           Row(
@@ -287,7 +405,7 @@ class ServesProviderOrder extends StatelessWidget {
                 size: 10,
               ),
               Text(
-                "3 ${TextManager.attachedFiles}",
+                "${order?.orderImages.length ?? ""} ${TextManager.attachedFiles}",
                 style: FontManager.s8w400wC(color: ColorManager.primary),
               ),
             ],
@@ -300,17 +418,24 @@ class ServesProviderOrder extends StatelessWidget {
                 color: ColorManager.textHint2,
                 size: 10,
               ),
-              Text("اللاذقية-شارع 8 اذار", style: FontManager.s8w400),
+              Text(order?.address ?? "", style: FontManager.s8w400),
             ],
           ),
           SizedBox(height: 3),
-          Text("اسم العميل", style: FontManager.s12w700()),
+          Text(order?.client.name ?? "", style: FontManager.s12w700()),
           SizedBox(height: 5),
           SizedBox(
             width: 142,
             height: 27,
             child: ElevatedButton(
-              onPressed: () {},
+              onPressed:
+                  () => getTo(
+                    OfferDitalsScreen(
+                      withOffer: withOffer ?? false,
+                      id: order?.id ?? -1,
+                      isServerProveder: true,
+                    ),
+                  ),
               child: Text(
                 TextManager.viewDetails,
                 style: FontManager.s12w700(color: ColorManager.white),

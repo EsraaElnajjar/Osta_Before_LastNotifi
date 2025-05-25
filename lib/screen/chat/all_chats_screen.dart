@@ -1,4 +1,4 @@
-import 'package:osta_app/data/model/chat_model/chat_model.dart';
+import 'package:osta_app/data/models/chats/chats_controller.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
@@ -30,23 +30,14 @@ class AllChatsScreen extends StatelessWidget {
         ],
       ),
       body: FutureBuilder(
-        future: ChatController.getAllChat(),
+        future: ChatsController().getMyChats(),
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return Skeletonizer(
-              enabled: true,
-              child: ListView.builder(
-                itemCount: 10,
-                itemBuilder: (context, index) => ChatPersonWidget(),
-              ),
-            );
-          }
-          return ListView.builder(
-            itemCount: snapshot.data?.data.length ?? 0,
-            itemBuilder:
-                (context, index) => ChatPersonWidget(
-                  chat: snapshot.data?.data[index].participants.first,
-                ),
+          return Skeletonizer(
+            enabled: snapshot.connectionState == ConnectionState.waiting,
+            child: ListView.builder(
+              itemCount: snapshot.data?.length,
+              itemBuilder: (context, index) => ChatPersonWidget(),
+            ),
           );
         },
       ),
