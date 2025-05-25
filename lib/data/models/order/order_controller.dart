@@ -7,14 +7,14 @@ import 'package:osta_app/data/models/order/order_details.dart';
 import 'package:osta_app/data/models/order/order_ticnical.dart';
 import 'package:osta_app/data/models/status_message.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
-import 'cubit/review.dart';
+import 'review.dart';
 
 class OrderController {
   final String _myOrderUrl = '/api/client/my-orders';
   String _orderDetales(int id) => '/api/getalldetails?technician_id=$id';
   final String _getOrderUrl = "/api/technician/orders";
   final String _getPublicOrderUrl = "/api/technician/open-orders";
-  String _getReview(int id) => "/api/getTechnicianRatings?technician_id=$id";
+  final String _getReview = "/api/technician/latest_comments";
   Future<List<Order>> getOrder(BuildContext context) async {
     var res = await Api.dioWithToken.get(_myOrderUrl).catchError((error) {
       return dio.Response(
@@ -105,28 +105,30 @@ class OrderController {
     }
   }
 
-  Future<List<Review>> getReview(int id) async {
+  Future<Review?> getReview(String? url) async {
+    var urls = _getReview;
+    if (url != null) {
+      urls = url;
+    }
     var resp = await Api.dioWithToken
-        .get(_getReview(id))
+        .get(urls)
         .catchError(
           (error) => dio.Response(
-            requestOptions: dio.RequestOptions(path: _getReview(id)),
+            requestOptions: dio.RequestOptions(path: urls),
             statusCode: 500,
             statusMessage: error.response.data['error'],
           ),
         );
     if (resp.statusCode == 200) {
       if (resp.data['status']) {
-        return (resp.data['data'] as List)
-            .map((e) => Review.fromJson(e))
-            .toList();
+        return Review.fromJson(resp.data['data']);
       } else {
         Get.snackbar('خطأ', resp.data['message']);
-        return [];
+        return null;
       }
     } else {
       Get.snackbar('خطأ', resp.statusMessage ?? "");
-      return [];
+      return null;
     }
   }
 }

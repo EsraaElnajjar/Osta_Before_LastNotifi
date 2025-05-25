@@ -2,7 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
 import 'package:osta_app/data/models/categories/cubit/categories_cubit.dart';
 import 'package:osta_app/data/models/order/cubit/order_cubit.dart';
-import 'package:osta_app/data/models/order/cubit/review.dart';
+import 'package:osta_app/data/models/order/review.dart';
 import 'package:osta_app/data/models/order/order_ticnical.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
@@ -11,6 +11,7 @@ import 'package:osta_app/data/setting/image_manager.dart';
 import 'package:osta_app/screen/home_screen/widget/ads_widget.dart';
 import 'package:osta_app/screen/home_screen/widget/appbar_home.dart';
 import 'package:osta_app/screen/offer/offer_ditals_screen.dart';
+import 'package:osta_app/screen/review/review_screen.dart';
 import 'package:osta_app/screen/widget/screen_app.dart';
 import 'package:flutter/material.dart';
 import 'package:osta_app/screen/widget/transition_page.dart';
@@ -74,7 +75,7 @@ class HomeServerProvider extends StatelessWidget {
               //   ],
               // ),
               TicnicalPublicOrder(),
-              RivewOrder(id: 0),
+              RivewOrder(),
             ],
           ),
         ),
@@ -84,8 +85,7 @@ class HomeServerProvider extends StatelessWidget {
 }
 
 class RivewOrder extends StatelessWidget {
-  const RivewOrder({super.key, required this.id});
-  final int id;
+  const RivewOrder({super.key});
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -95,7 +95,7 @@ class RivewOrder extends StatelessWidget {
           child: Text('أخر التقييمات', style: FontManager.s18w700),
         ),
         FutureBuilder(
-          future: BlocProvider.of<OrderCubit>(context).getReview(id),
+          future: BlocProvider.of<OrderCubit>(context).getReview(),
           builder:
               (context, snapshot) => Skeletonizer(
                 enabled: snapshot.connectionState == ConnectionState.waiting,
@@ -103,21 +103,23 @@ class RivewOrder extends StatelessWidget {
                   height: 131,
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
-                    itemCount: snapshot.data?.length ?? 5,
+                    itemCount: snapshot.data?.data.comments.length ?? 5,
                     itemBuilder: (context, index) {
                       if (index == 0) {
                         return CommentWidget(
                           isFirst: true,
-                          review: snapshot.data?[index],
+                          review: snapshot.data,
+                          index: index,
                         );
                       }
                       if (index == 4) {
                         return CommentWidget(
                           isLast: true,
-                          review: snapshot.data?[index],
+                          review: snapshot.data,
+                          index: index,
                         );
                       }
-                      return CommentWidget(review: snapshot.data?[index]);
+                      return CommentWidget(review: snapshot.data, index: index);
                     },
                   ),
                 ),
@@ -141,7 +143,7 @@ class RivewOrder extends StatelessWidget {
                   ),
                   backgroundColor: WidgetStatePropertyAll(ColorManager.primary),
                 ),
-                onPressed: () {},
+                onPressed: () => getTo(ReviewScreen()),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
@@ -266,10 +268,17 @@ class TicnicalOrder extends StatelessWidget {
 }
 
 class CommentWidget extends StatelessWidget {
-  const CommentWidget({super.key, this.isFirst, this.isLast, this.review});
+  const CommentWidget({
+    super.key,
+    this.isFirst,
+    this.isLast,
+    this.review,
+    required this.index,
+  });
   final bool? isFirst;
   final bool? isLast;
   final Review? review;
+  final int? index;
 
   @override
   Widget build(BuildContext context) {
@@ -296,7 +305,7 @@ class CommentWidget extends StatelessWidget {
             children: [
               CircleAvatar(
                 foregroundImage: NetworkImage(
-                  review?.clientId.toString() ?? "",
+                  review?.data.comments[index ?? 0].client.profileImage ?? "",
                 ),
                 onForegroundImageError:
                     (exception, stackTrace) =>
@@ -306,14 +315,15 @@ class CommentWidget extends StatelessWidget {
               ),
               SizedBox(width: 5),
               Text(
-                review?.id.toString() ?? "",
+                review?.data.comments[index!].client.name ??
+                    "${review?.data.comments[index!].client.phone.substring(0, 7)}XXX",
                 style: FontManager.s14w700(color: ColorManager.white),
               ),
             ],
           ),
           SizedBox(width: 30),
           Text(
-            review?.review ?? "",
+            review?.data.comments[index!].review ?? "",
             overflow: TextOverflow.fade,
             style: FontManager.s12w400(color: ColorManager.inputText),
           ),

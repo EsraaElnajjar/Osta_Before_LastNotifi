@@ -10,7 +10,7 @@ import 'package:osta_app/screen/Auth/login_screen.dart';
 import 'package:osta_app/screen/offer/offer_claint_screen.dart';
 import 'package:osta_app/screen/widget/transition_page.dart';
 
-import 'review.dart';
+import '../review.dart';
 
 part 'order_state.dart';
 
@@ -49,7 +49,7 @@ class OrderCubit extends Cubit<OrderState> {
     return myOrder;
   }
 
-  Future<List<Review>> getReview(int id) async {
-    return await OrderController().getReview(id);
+  Future<Review?> getReview({String? url}) async {
+    return await OrderController().getReview(url);
   }
 }
