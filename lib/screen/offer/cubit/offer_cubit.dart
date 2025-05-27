@@ -22,7 +22,7 @@ class OfferCubit extends Cubit<OfferState> {
   int? filterOption;
   List<XFile>? listImage;
   LatLng? location;
-  void showImage(BuildContext context, int i) async {
+  void showImageWithFile(BuildContext context, int i) async {
     Get.dialog(
       AlertDialog(
         contentPadding: EdgeInsets.zero,
@@ -52,6 +52,43 @@ class OfferCubit extends Cubit<OfferState> {
                     ),
                   ),
                   SizedBox(width: 10),
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(50),
+                      color: ColorManager.white,
+                    ),
+                    child: IconButton(
+                      onPressed: () => Get.back(),
+                      icon: Icon(Icons.check, color: ColorManager.primary),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void showImageNetwork(BuildContext context, String url) async {
+    Get.dialog(
+      AlertDialog(
+        contentPadding: EdgeInsets.zero,
+        content: Stack(
+          children: [
+            SizedBox(
+              width: MediaQuery.sizeOf(context).width - 60,
+              child: Image.network(
+                url,
+                errorBuilder: (context, error, stackTrace) => Icon(Icons.error),
+              ),
+            ),
+            Positioned(
+              top: 10,
+              left: 20,
+              child: Row(
+                children: [
                   Container(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(50),

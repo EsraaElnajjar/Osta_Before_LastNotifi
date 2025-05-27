@@ -10,4 +10,8 @@ class ChatsCubit extends Cubit<ChatsState> {
   Future<List<Conversation>> getMyChats() async {
     return ChatsController().getMyChats();
   }
+
+  Future<ConversationData?> startNewChat(int id) async {
+    return ChatsController().startConversation(id, true);
+  }
 }

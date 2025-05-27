@@ -352,9 +352,10 @@ class RowOfferServiesCategory extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   SizedBox(
-                    width: (MediaQuery.sizeOf(context).width - 50) / 3,
+                    //  width: (MediaQuery.sizeOf(context).width - 50) / 3,
                     child: Text(
                       catygory,
+                      overflow: TextOverflow.fade,
                       style: FontManager.s12w400(color: ColorManager.primary),
                     ),
                   ),
@@ -372,9 +373,10 @@ class RowOfferServiesCategory extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   SizedBox(
-                    width: (MediaQuery.sizeOf(context).width - 50) / 3,
+                    //  width: (MediaQuery.sizeOf(context).width - 50) / 3,
                     child: Text(
                       subCategory,
+                      overflow: TextOverflow.fade,
                       style: FontManager.s12w400(color: ColorManager.primary),
                     ),
                   ),

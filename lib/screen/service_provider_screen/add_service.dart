@@ -169,7 +169,7 @@ class AddServiceScreen extends StatelessWidget {
                                         onPressed:
                                             () => BlocProvider.of<OfferCubit>(
                                               context,
-                                            ).showImage(context, index),
+                                            ).showImageWithFile(context, index),
                                         child: Text(
                                           BlocProvider.of<OfferCubit>(
                                             context,

@@ -1,3 +1,4 @@
+import 'package:osta_app/data/models/chats/chats.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/screen/chat/cubit/chat_cubit.dart';
@@ -7,8 +8,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 class ChatListBuilder extends StatefulWidget {
-  const ChatListBuilder({super.key, required this.userId});
+  const ChatListBuilder({
+    super.key,
+    required this.userId,
+    required this.conversationData,
+  });
   final int userId;
+  final ConversationData? conversationData;
   @override
   State<ChatListBuilder> createState() => _ChatListBuilderState();
 }
@@ -39,29 +45,42 @@ class _ChatListBuilderState extends State<ChatListBuilder> {
             itemBuilder: (context, index) {
               if (date.isEmpty) {
                 date = DateFormat("yyyy/MM/dd").format(
-                  BlocProvider.of<ChatCubit>(
-                        context,
-                      ).messageList[index].time?.add(Duration(days: -1)) ??
+                  DateTime.tryParse(
+                        widget
+                                .conversationData
+                                ?.chatMessages[index]
+                                .createdAt ??
+                            "",
+                      ) ??
                       DateTime.now(),
                 );
               } else {
                 if (index != 0) {
                   date = DateFormat("yyyy/MM/dd").format(
-                    BlocProvider.of<ChatCubit>(
-                          context,
-                        ).messageList[index - 1].time ??
+                    DateTime.tryParse(
+                          widget
+                                  .conversationData
+                                  ?.chatMessages[index - 1]
+                                  .createdAt ??
+                              "",
+                        ) ??
                         DateTime.now(),
                   );
-                } else {
-                  date = DateFormat(
-                    "yyyy/MM/dd",
-                  ).format(DateTime.now().add(Duration(days: -1)));
                 }
+                // else {
+                //   date = DateFormat(
+                //     "yyyy/MM/dd",
+                //   ).format(DateTime.now().add(Duration(days: -1)));
+                // }
               }
               if (DateFormat("yyyy/MM/dd").format(
-                    BlocProvider.of<ChatCubit>(
-                          context,
-                        ).messageList[index].time ??
+                    DateTime.tryParse(
+                          widget
+                                  .conversationData
+                                  ?.chatMessages[index]
+                                  .createdAt ??
+                              "",
+                        ) ??
                         DateTime.now(),
                   ) !=
                   date) {
@@ -80,9 +99,13 @@ class _ChatListBuilderState extends State<ChatListBuilder> {
                           child: Center(
                             child: Text(
                               DateFormat("yyyy/MM/dd").format(
-                                BlocProvider.of<ChatCubit>(
-                                      context,
-                                    ).messageList[index].time ??
+                                DateTime.tryParse(
+                                      widget
+                                              .conversationData
+                                              ?.chatMessages[index]
+                                              .createdAt ??
+                                          "",
+                                    ) ??
                                     DateTime.now(),
                               ),
                               style: FontManager.s12w400(
@@ -95,42 +118,52 @@ class _ChatListBuilderState extends State<ChatListBuilder> {
                     ),
                     ChatBubble(
                       isMe:
-                          BlocProvider.of<ChatCubit>(
-                            context,
-                          ).messageList[index].isMe,
+                          widget
+                              .conversationData
+                              ?.chatMessages[index]
+                              .senderId ==
+                          widget.userId,
                       isRead:
-                          BlocProvider.of<ChatCubit>(
-                            context,
-                          ).messageList[index].isRead,
+                          widget.conversationData?.chatMessages[index].readAt !=
+                          null,
                       message:
-                          BlocProvider.of<ChatCubit>(
-                            context,
-                          ).messageList[index].message,
+                          widget
+                              .conversationData
+                              ?.chatMessages[index]
+                              .message ??
+                          "",
                       time:
-                          BlocProvider.of<ChatCubit>(
-                            context,
-                          ).messageList[index].time,
+                          DateTime.tryParse(
+                            widget
+                                    .conversationData
+                                    ?.chatMessages[index]
+                                    .createdAt ??
+                                "",
+                          ) ??
+                          DateTime.now(),
                     ),
                   ],
                 );
               } else {
                 return ChatBubble(
                   isMe:
-                      BlocProvider.of<ChatCubit>(
-                        context,
-                      ).messageList[index].isMe,
+                      widget.conversationData?.chatMessages[index].senderId ==
+                      widget.userId,
                   isRead:
-                      BlocProvider.of<ChatCubit>(
-                        context,
-                      ).messageList[index].isRead,
+                      widget.conversationData?.chatMessages[index].readAt !=
+                      null,
                   message:
-                      BlocProvider.of<ChatCubit>(
-                        context,
-                      ).messageList[index].message,
+                      widget.conversationData?.chatMessages[index].message ??
+                      "",
                   time:
-                      BlocProvider.of<ChatCubit>(
-                        context,
-                      ).messageList[index].time,
+                      DateTime.tryParse(
+                        widget
+                                .conversationData
+                                ?.chatMessages[index]
+                                .createdAt ??
+                            "",
+                      ) ??
+                      DateTime.now(),
                 );
               }
             },

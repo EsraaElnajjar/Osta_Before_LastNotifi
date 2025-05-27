@@ -39,7 +39,7 @@ class ChatsController {
     return conv;
   }
 
-  Future<List<Conversation>> startConversation(int id, bool withUserId) async {
+  Future<ConversationData?> startConversation(int id, bool withUserId) async {
     String url =
         withUserId
             ? _startConversationUserId(id)
@@ -53,11 +53,10 @@ class ChatsController {
             statusMessage: error.response.data['error'],
           ),
         );
-    List<Conversation> conv = [];
+    ConversationData? conv;
     if (resp.statusCode == 200) {
       if (resp.data['status']) {
-        conv =
-            (resp.data as List).map((e) => Conversation.fromJson(e)).toList();
+        conv = ConversationData.fromJson(resp.data['data']);
       } else {
         Get.snackbar('خطأ', resp.data['message']);
       }

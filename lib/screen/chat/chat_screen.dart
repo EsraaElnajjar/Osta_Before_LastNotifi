@@ -1,4 +1,4 @@
-import 'package:osta_app/screen/chat/cubit/chat_cubit.dart';
+import 'package:osta_app/data/models/chats/cubit/chats_cubit.dart';
 import 'package:osta_app/screen/chat/widget/chat_appbar.dart';
 import 'package:osta_app/screen/chat/widget/chat_bubble.dart';
 import 'package:osta_app/screen/chat/widget/chat_list_builder.dart';
@@ -24,7 +24,7 @@ class ChatScreen extends StatelessWidget {
       withoutFloatingButton: true,
       appbar: chatAppbar(context, userName: userName, userImage: userImage),
       body: FutureBuilder(
-        future: BlocProvider.of<ChatCubit>(context).getMessage(userId),
+        future: BlocProvider.of<ChatsCubit>(context).startNewChat(userId),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return Skeletonizer(
@@ -47,7 +47,7 @@ class ChatScreen extends StatelessWidget {
           }
           return Column(
             children: [
-              ChatListBuilder(userId: userId),
+              ChatListBuilder(userId: userId, conversationData: snapshot.data),
               SentMessageWidget(userId: userId),
             ],
           );

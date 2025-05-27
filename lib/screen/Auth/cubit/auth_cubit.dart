@@ -8,6 +8,7 @@ import 'package:osta_app/data/local/languages/text_manager.dart';
 import 'package:osta_app/screen/Auth/login_screen.dart';
 import 'package:osta_app/screen/Auth/otp_screen.dart';
 import 'package:osta_app/screen/Auth/register_screen.dart';
+import 'package:osta_app/screen/service_provider_screen/service_provider_setting.dart';
 import 'package:osta_app/screen/start/start.dart';
 import 'package:osta_app/screen/widget/transition_page.dart';
 import 'package:dio/dio.dart' as dio;
@@ -79,6 +80,11 @@ class AuthCubit extends Cubit<AuthState> {
         storage.write('type', 'client');
       } else {
         storage.write('type', 'technical');
+        if (await checkToken()) {
+          getOffAll(screen);
+        } else {
+          getOff(ServiceProviderSetting());
+        }
       }
       getOff(screen);
     }

@@ -11,7 +11,7 @@ import 'review.dart';
 
 class OrderController {
   final String _myOrderUrl = '/api/client/my-orders';
-  String _orderDetales(int id) => '/api/getalldetails?technician_id=$id';
+  String _orderDetales(int id) => '/api/show_order_details?order_id=$id';
   final String _getOrderUrl = "/api/technician/orders";
   final String _getPublicOrderUrl = "/api/technician/open-orders";
   final String _getReview = "/api/technician/latest_comments";
@@ -51,7 +51,7 @@ class OrderController {
   }
 
   Future<OrderDetails?> getDetails(int id) async {
-    var resp = await Api.dioWithOutToken.get(_orderDetales(id)).catchError((
+    var resp = await Api.dioWithToken.get(_orderDetales(id)).catchError((
       error,
     ) {
       return dio.Response(

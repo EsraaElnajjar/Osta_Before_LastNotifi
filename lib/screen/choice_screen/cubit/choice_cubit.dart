@@ -1,6 +1,6 @@
 import 'package:osta_app/screen/Auth/login_screen.dart';
 import 'package:osta_app/screen/home_screen/home_client_screen.dart';
-import 'package:osta_app/screen/service_provider_screen/service_provider_setting.dart';
+import 'package:osta_app/screen/home_screen/home_server_provider.dart';
 import 'package:osta_app/screen/widget/transition_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,6 +18,6 @@ class ChoiceCubit extends Cubit<ChoiceState> {
   void serviceprovider() {
     var storeg = GetStorage();
     storeg.write('type', 'technician');
-    getOffAll(LoginScreen(screen: ServiceProviderSetting()));
+    getOffAll(LoginScreen(screen: HomeServerProvider()));
   }
 }

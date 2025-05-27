@@ -9,7 +9,7 @@ import 'package:intl/intl.dart';
 
 class ChatPersonWidget extends StatelessWidget {
   const ChatPersonWidget({super.key, this.chat});
-  final Conversation? chat;
+  final ConversationData? chat;
   @override
   Widget build(BuildContext context) {
     return InkWell(
@@ -17,9 +17,9 @@ class ChatPersonWidget extends StatelessWidget {
           () => BlocProvider.of<ServiceProviderCubit>(
             context,
           ).chatWithServiceProveder(
-            chat?.participants.first.id ?? 0,
-            chat?.participants.first.user.name ?? "",
-            chat?.participants.first.user.profileImage ?? "",
+            chat?.user1.id ?? 0,
+            chat?.user1.name ?? "",
+            chat?.user1.profileImage ?? "",
           ),
       child: Column(
         children: [
@@ -32,7 +32,7 @@ class ChatPersonWidget extends StatelessWidget {
                   children: [
                     CircleAvatar(
                       backgroundImage: NetworkImage(
-                        chat?.participants.first.user.profileImage ?? "",
+                        chat?.user1.profileImage ?? "",
                       ),
                       onBackgroundImageError:
                           (exception, stackTrace) =>
@@ -45,12 +45,12 @@ class ChatPersonWidget extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          chat?.participants.first.user.name ?? "",
+                          chat?.user1.name ?? "",
                           style: FontManager.s14w400(),
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          'عرض اخر رسالة في المحادثة',
+                          chat?.chatMessages.last.message ?? "",
                           style: FontManager.s12w400(
                             color: ColorManager.textHint2,
                           ),
@@ -66,7 +66,7 @@ class ChatPersonWidget extends StatelessWidget {
                     Text(
                       DateFormat('yyyy/MM/dd').format(
                         DateTime.parse(
-                          chat?.updatedAt.toString() ??
+                          chat?.conversation.updatedAt.toString() ??
                               DateTime.now().toString(),
                         ),
                       ),

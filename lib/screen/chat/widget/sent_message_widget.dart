@@ -16,8 +16,7 @@ class SentMessageWidget extends StatelessWidget {
         children: [
           IconButton(
             onPressed: () async {
-              //   var data = await ChatController.sendMessage(userId, message.text);
-              //    if (data.status) {}
+              // BlocProvider.of<ChatsCubit>(context).s
             },
             icon: Icon(
               Icons.camera_enhance_outlined,
