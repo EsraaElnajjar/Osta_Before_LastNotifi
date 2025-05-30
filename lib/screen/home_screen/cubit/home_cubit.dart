@@ -444,10 +444,13 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   //ServiceProviderCard
-  List<Widget> toDoList(Technician? serverProvider) {
+  List<Widget> toDoList(Technician? serverProvider, {bool? isCard}) {
     List<Widget> list = [];
     for (var element in serverProvider?.services ?? []) {
       list.add(TodoWidget(text: element.subCategory ?? ""));
+    }
+    if (isCard ?? false) {
+      return list.sublist(0, 3);
     }
     return list;
   }

@@ -60,13 +60,15 @@ class ServiceProviderCard extends StatelessWidget {
           ),
           SizedBox(
             height: 42,
-            child: Wrap(
-              direction: Axis.horizontal,
-              spacing: 5,
-              runSpacing: 5,
-              children: BlocProvider.of<HomeCubit>(
-                context,
-              ).toDoList(serverProviderModel),
+            child: SingleChildScrollView(
+              child: Wrap(
+                direction: Axis.horizontal,
+                spacing: 5,
+                runSpacing: 5,
+                children: BlocProvider.of<HomeCubit>(
+                  context,
+                ).toDoList(serverProviderModel, isCard: true),
+              ),
             ),
           ),
           SizedBox(

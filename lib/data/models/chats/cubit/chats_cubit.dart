@@ -7,7 +7,7 @@ part 'chats_state.dart';
 
 class ChatsCubit extends Cubit<ChatsState> {
   ChatsCubit() : super(ChatsInitial());
-  Future<List<Conversation>> getMyChats() async {
+  Future<List<ConversationData>?> getMyChats() async {
     return ChatsController().getMyChats();
   }
 

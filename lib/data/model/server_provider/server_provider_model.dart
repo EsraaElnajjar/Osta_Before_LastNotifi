@@ -319,7 +319,7 @@ class Technician {
       profileImage: json['profile_image'],
       avrRate: (json['avrRate'] as num?)?.toDouble(),
       numRate: json['numRate'],
-      location: "اللاذقية - دوار 8 اذار",
+      location: json['address'],
       services:
           (json['services'] as List).map((e) => Services.fromJson(e)).toList(),
       area: AreaLoccation.fromJson(json['area']),

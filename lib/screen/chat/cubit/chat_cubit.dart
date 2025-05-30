@@ -14,7 +14,7 @@ class ChatCubit extends Cubit<ChatState> {
   Future<void> getMessage(int id) async {
     var data = await ChatsController().getMyChats();
     messageList.clear();
-    for (var element in data) {
+    for (var element in data ?? []) {
       messageList.add(
         MessageChat(
           isMe: true,
