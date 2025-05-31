@@ -25,6 +25,7 @@ import 'package:osta_app/screen/offer/offer_claint_screen.dart';
 import 'package:osta_app/screen/service_provider_screen/cubit/service_provider_cubit.dart';
 import 'package:osta_app/screen/service_provider_screen/service_provider_screen.dart';
 import 'package:osta_app/screen/widget/array_dropdown.dart';
+import 'package:osta_app/screen/widget/progress_dialog.dart';
 import 'package:osta_app/screen/widget/region_dropdown.dart';
 import 'package:osta_app/screen/widget/transition_page.dart';
 import 'package:flutter/material.dart';
@@ -503,7 +504,9 @@ class HomeCubit extends Cubit<HomeState> {
   ];
   void showDetails() => getTo(ServiceProviderScreen());
   void addRequst(Widget screen) async {
+    progressDialog();
     var b = await AuthCubit().checkToken();
+    Get.back();
     if (b) {
       getTo(screen);
     } else {

@@ -147,15 +147,20 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
   List<Widget> buildListWidget(
     List<HelpCategoryModel> list,
     bool active,
-    String type,
-  ) {
+    String type, {
+    Technician? technician,
+  }) {
     List<Widget> l = [];
     switch (type) {
       case "addCategory":
         {
           l.add(SizedBox(height: 19));
           for (var element in list) {
-            l.add(
+            bool check =
+                technician == null ||
+                technician.services!.any((ele) => ele.category == element.name);
+            l.addIf(
+              check,
               ServiesTextWidget(
                 text: element.name,
                 active: active,
@@ -167,7 +172,11 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
       case "removeCategory":
         {
           for (var element in list) {
-            l.add(
+            bool check =
+                technician == null ||
+                technician.services!.any((ele) => ele.category == element.name);
+            l.addIf(
+              check,
               ServiesTextWidget(
                 text: element.name,
                 active: active,
@@ -180,7 +189,13 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
         {
           l.add(SizedBox(height: 19));
           for (var element in list) {
-            l.add(
+            bool check =
+                technician == null ||
+                technician.services!.any(
+                  (ele) => ele.subCategory == element.name,
+                );
+            l.addIf(
+              check,
               ServiesTextWidget(
                 text: element.name,
                 active: active,
@@ -192,7 +207,13 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
       case "removeSubCategory":
         {
           for (var element in list) {
-            l.add(
+            bool check =
+                technician == null ||
+                technician.services!.any(
+                  (ele) => ele.subCategory == element.name,
+                );
+            l.addIf(
+              check,
               ServiesTextWidget(
                 text: element.name,
                 active: active,
@@ -205,7 +226,11 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
         {
           l.add(SizedBox(height: 19));
           for (var element in list) {
-            l.add(
+            bool check =
+                technician == null ||
+                technician.services!.any((ele) => ele.category == element.name);
+            l.addIf(
+              check,
               ServiesTextWidget(
                 text: element.name,
                 active: active,
@@ -217,7 +242,11 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
       case "removeFeatures":
         {
           for (var element in list) {
-            l.add(
+            bool check =
+                technician == null ||
+                technician.services!.any((ele) => ele.category == element.name);
+            l.addIf(
+              check,
               ServiesTextWidget(
                 text: element.name,
                 active: active,

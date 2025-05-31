@@ -1,4 +1,5 @@
 import 'package:image_picker/image_picker.dart';
+import 'package:osta_app/data/model/server_provider/server_provider_model.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/setting/image_manager.dart';
@@ -14,8 +15,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osta_app/screen/widget/transition_page.dart';
 
 class AddServiceScreen extends StatelessWidget {
-  const AddServiceScreen({super.key, this.ticnecalId});
-  final int? ticnecalId;
+  const AddServiceScreen({super.key, this.ticnecal});
+  final Technician? ticnecal;
   @override
   Widget build(BuildContext context) {
     TextEditingController details = TextEditingController();
@@ -53,7 +54,7 @@ class AddServiceScreen extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: 20, vertical: 20),
               child: Column(
                 children: [
-                  ServiceProviderCategory(),
+                  ServiceProviderCategory(technician: ticnecal),
                   TextRowSize12(text: 'اختر المحافظة'),
                   RegionDropdown(),
                   SizedBox(height: 10),
@@ -216,8 +217,8 @@ class AddServiceScreen extends StatelessWidget {
 }
 
 class ServiceProviderCategory extends StatelessWidget {
-  const ServiceProviderCategory({super.key});
-
+  const ServiceProviderCategory({super.key, this.technician});
+  final Technician? technician;
   @override
   Widget build(BuildContext context) {
     BlocProvider.of<ServiceProviderCubit>(context).clearList();
@@ -243,6 +244,7 @@ class ServiceProviderCategory extends StatelessWidget {
                       color: ColorManager.lightGrey,
                     ),
                     child: Wrap(
+                      alignment: WrapAlignment.start,
                       spacing: 5,
                       runSpacing: 5,
                       children: BlocProvider.of<ServiceProviderCubit>(
@@ -253,12 +255,14 @@ class ServiceProviderCategory extends StatelessWidget {
                         ).activeListCategory,
                         true,
                         "addCategory",
+                        technician: technician,
                       ),
                     ),
                   ),
                   Wrap(
                     spacing: 5,
                     runSpacing: 5,
+                    alignment: WrapAlignment.start,
                     children: BlocProvider.of<ServiceProviderCubit>(
                       context,
                     ).buildListWidget(
@@ -267,6 +271,7 @@ class ServiceProviderCategory extends StatelessWidget {
                       ).getListCategory,
                       false,
                       "removeCategory",
+                      technician: technician,
                     ),
                   ),
                   SizedBox(height: 20),
@@ -282,6 +287,7 @@ class ServiceProviderCategory extends StatelessWidget {
                     child: Wrap(
                       spacing: 5,
                       runSpacing: 5,
+                      alignment: WrapAlignment.start,
                       children: BlocProvider.of<ServiceProviderCubit>(
                         context,
                       ).buildListWidget(
@@ -290,12 +296,14 @@ class ServiceProviderCategory extends StatelessWidget {
                         ).activeListSubCategory,
                         true,
                         "addSubCategory",
+                        technician: technician,
                       ),
                     ),
                   ),
                   Wrap(
                     spacing: 5,
                     runSpacing: 5,
+                    alignment: WrapAlignment.start,
                     children: BlocProvider.of<ServiceProviderCubit>(
                       context,
                     ).buildListWidget(
@@ -304,6 +312,7 @@ class ServiceProviderCategory extends StatelessWidget {
                       ).getListSubCategory,
                       false,
                       "removeSubCategory",
+                      technician: technician,
                     ),
                   ),
                   SizedBox(height: 20),
