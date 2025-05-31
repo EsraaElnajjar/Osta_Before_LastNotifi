@@ -1,39 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:osta_app/data/models/chats/chats_controller.dart';
 
 part 'chat_state.dart';
 
 class ChatCubit extends Cubit<ChatState> {
   ChatCubit() : super(ChatInitial());
-  ScrollController scrollController = ScrollController();
+
   List<MessageChat> messageList = [];
   void requestAccept() {}
   void requestRejected() {}
   void sendMudia() {}
-  Future<void> getMessage(int id) async {
-    var data = await ChatsController().getMyChats();
-    messageList.clear();
-    for (var element in data ?? []) {
-      messageList.add(
-        MessageChat(
-          isMe: true,
-          message: "",
-          time: DateTime.parse(element.updatedAt),
-          isRead: true,
-        ),
-      );
-    }
-    messageList.sort((b, a) => a.time!.compareTo(b.time!));
-    emit(ChatGetMessage());
-    scrollController.animateTo(
-      duration: Duration(milliseconds: 10),
-      curve: Curves.linear,
-      scrollController.position.maxScrollExtent,
-    );
-  }
+  // Future<void> getMessage(int id) async {
+  //   var data = await ChatsController().getMyChats();
+  //   messageList.clear();
+  //   for (var element in data!.data) {
+  //     messageList.add(
+  //       MessageChat(
+  //         isMe: true,
+  //         message: "",
+  //         time: element.createdAt,
+  //         isRead: true,
+  //       ),
+  //     );
+  //   }
+  //   messageList.sort((b, a) => a.time!.compareTo(b.time!));
+  //   emit(ChatGetMessage());
+  //   scrollController.animateTo(
+  //     duration: Duration(milliseconds: 10),
+  //     curve: Curves.linear,
+  //     scrollController.position.maxScrollExtent,
+  //   );
+  // }
 
-  //   Future<void> sendMessage(String text, int id) async {
+  // //   Future<void> sendMessage(String text, int id) async {
   //     var message = MessageChat(isMe: true, message: text);
   //     messageList.insert(0, message);
   //     emit(ChatSendMessage());

@@ -42,6 +42,7 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
       getTo(
         ChatScreen(userId: userId, userName: userName, userImage: userImage),
       );
+
   void addToActiveCategory(int id) async {
     if (activeListCategory.isEmpty) {
       getListCategory.removeWhere((element) => element.id == id);

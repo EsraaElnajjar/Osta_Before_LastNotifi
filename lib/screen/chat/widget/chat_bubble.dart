@@ -1,24 +1,27 @@
+import 'package:osta_app/data/models/chats/Conversation.dart';
+import 'package:osta_app/data/models/chats/cubit/chats_cubit.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
-import 'package:osta_app/data/setting/image_manager.dart';
-import 'package:osta_app/screen/chat/cubit/chat_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
 
 class ChatBubble extends StatelessWidget {
   const ChatBubble({
     super.key,
+    required this.chatMessage,
     required this.isMe,
-    required this.message,
-    this.time,
-    this.isRead,
+    // required this.message,
+    // this.time,
+    // this.isRead,
+    // this.stateMessage,
   });
+  final ChatMessage? chatMessage;
   final bool isMe;
-  final String message;
-  final DateTime? time;
-  final bool? isRead;
+  // final String message;
+  // final DateTime? time;
+  // final bool? isRead;
+  // final String? stateMessage;
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -42,30 +45,49 @@ class ChatBubble extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  message,
+                  chatMessage?.message ?? "",
                   overflow: TextOverflow.fade,
                   style: FontManager.s12w400(),
                 ),
-                BlocBuilder<ChatCubit, ChatState>(
+                BlocBuilder<ChatsCubit, ChatsState>(
                   builder: (context, state) {
+                    IconData icon = Icons.access_time;
+                    Color color = ColorManager.textHint2;
+                    if (chatMessage?.createdAt == null) {
+                      icon = Icons.access_time;
+                      color = ColorManager.textHint2;
+                    } else if (chatMessage?.readAt == null) {
+                      icon = Icons.check;
+                      color = ColorManager.textHint2;
+                    } else {
+                      icon = Icons.done_all;
+                      color = ColorManager.blue;
+                    }
+                    if (chatMessage?.state == 'error') {
+                      icon = Icons.error;
+                      color = ColorManager.red;
+                    }
                     return SizedBox(
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         mainAxisSize: MainAxisSize.max,
                         children: [
-                          time != null
+                          chatMessage?.createdAt != null
                               ? Text(
-                                DateFormat("hh:mm").format(time!),
+                                DateFormat(
+                                  "hh:mm",
+                                ).format(chatMessage!.createdAt!),
                                 style: FontManager.s11w400(
                                   color: ColorManager.textHint2,
                                 ),
                               )
-                              : Icon(Icons.av_timer_outlined, size: 12),
+                              : SizedBox(),
                           SizedBox(width: 5),
-                          Visibility(
-                            visible: isRead ?? false,
-                            child: SvgPicture.asset(ImageManager.read),
-                          ),
+                          Icon(icon, color: color),
+                          // Visibility(
+                          //   visible: isRead ?? false,
+                          //   child: SvgPicture.asset(ImageManager.read),
+                          // ),
                         ],
                       ),
                     );

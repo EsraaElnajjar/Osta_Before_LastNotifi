@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart' as dio;
 import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/models/favorites/favorites.dart';
 import 'package:get/get.dart';
@@ -15,11 +16,20 @@ class FavoritesController {
   }
 
   Future<bool> addToFavorit(int id) async {
-    var resp = await Api.dioWithToken.post(_addFavorit(id));
+    var resp = await Api.dioWithToken.post(_addFavorit(id)).catchError((error) {
+      return dio.Response(
+        requestOptions: dio.RequestOptions(),
+        statusCode: 500,
+        statusMessage: error.response.data['message'],
+      );
+    });
+    Get.back();
     if (resp.statusCode == 200) {
       Get.snackbar('ملاحظة', resp.data['message']);
       return true;
+    } else {
+      Get.snackbar('خطأ', resp.statusMessage.toString());
+      return false;
     }
-    return false;
   }
 }

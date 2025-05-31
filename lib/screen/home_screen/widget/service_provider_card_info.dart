@@ -1,10 +1,10 @@
+import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/model/server_provider/server_provider_model.dart';
 import 'package:osta_app/data/models/favorites/cubit/favorite_cubit.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/setting/image_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
-import 'package:osta_app/screen/home_screen/cubit/home_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -18,7 +18,7 @@ class ServiceProviderCardInfo extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Image.network(
-          serverProviderModel?.profileImage ?? "",
+          Api.imagePath + (serverProviderModel?.profileImage ?? ""),
           errorBuilder: (context, error, stackTrace) => Icon(Icons.error),
           height: 50,
           width: 50,
@@ -49,7 +49,7 @@ class ServiceProviderCardInfo extends StatelessWidget {
                   ),
                 ),
                 SizedBox(width: 5),
-                BlocBuilder<HomeCubit, HomeState>(
+                BlocBuilder<FavoriteCubit, FavoriteState>(
                   builder: (context, state) {
                     return InkWell(
                       onTap:

@@ -1,9 +1,11 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:osta_app/data/models/chats/cubit/chats_cubit.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:flutter/material.dart';
 
 class SentMessageWidget extends StatelessWidget {
-  const SentMessageWidget({super.key, required this.userId});
-  final int userId;
+  const SentMessageWidget({super.key, required this.conversationId});
+  final int conversationId;
 
   @override
   Widget build(BuildContext context) {
@@ -29,22 +31,13 @@ class SentMessageWidget extends StatelessWidget {
             child: TextFormField(controller: message),
           ),
           IconButton(
-            onPressed: () {
-              // if (message.text.isNotEmpty) {
-              //   BlocProvider.of<ChatCubit>(
-              //     context,
-              //   ).sendMessage(message.text, userId);
-              //   message.text = "";
-              //   WidgetsBinding.instance.addPostFrameCallback(
-              //     (_) => BlocProvider.of<ChatCubit>(
-              //       context,
-              //     ).scrollController.jumpTo(
-              //       BlocProvider.of<ChatCubit>(
-              //         context,
-              //       ).scrollController.position.maxScrollExtent,
-              //     ),
-              //   );
-              // }
+            onPressed: () async {
+              if (message.text.isNotEmpty) {
+                await BlocProvider.of<ChatsCubit>(
+                  context,
+                ).sendMessage(conversationId, message.text);
+                message.text = "";
+              }
             },
             icon: Icon(Icons.send, color: ColorManager.primary),
           ),

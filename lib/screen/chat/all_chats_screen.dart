@@ -40,7 +40,7 @@ class AllChatsScreen extends StatelessWidget {
               itemCount:
                   snapshot.connectionState == ConnectionState.waiting
                       ? null
-                      : snapshot.data?.length ?? 1,
+                      : snapshot.data?.data.length ?? 1,
               itemBuilder: (context, index) {
                 if (snapshot.data == null &&
                     snapshot.connectionState != ConnectionState.waiting) {
@@ -56,7 +56,7 @@ class AllChatsScreen extends StatelessWidget {
                     ),
                   );
                 }
-                return ChatPersonWidget();
+                return ChatPersonWidget(chat: snapshot.data!.data[index]);
               },
             ),
           );

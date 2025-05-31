@@ -1,5 +1,6 @@
 import 'package:osta_app/data/local/localizations_manager.dart';
 import 'package:osta_app/data/models/categories/cubit/categories_cubit.dart';
+import 'package:osta_app/data/models/chats/cubit/chats_cubit.dart';
 import 'package:osta_app/data/models/favorites/cubit/favorite_cubit.dart';
 import 'package:osta_app/data/models/governorates/cubit/governorates_cubit.dart';
 import 'package:osta_app/data/models/order/cubit/order_cubit.dart';
@@ -36,6 +37,7 @@ void main() async {
         BlocProvider(create: (context) => GovernoratesCubit(), lazy: true),
         BlocProvider(create: (context) => OrderCubit(), lazy: true),
         BlocProvider(create: (context) => FavoriteCubit(), lazy: true),
+        BlocProvider(create: (context) => ChatsCubit(), lazy: true),
       ],
       child: const MyApp(),
     ),

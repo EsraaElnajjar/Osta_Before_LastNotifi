@@ -1,3 +1,4 @@
+import 'package:osta_app/data/models/chats/Conversation.dart';
 import 'package:osta_app/data/models/chats/cubit/chats_cubit.dart';
 import 'package:osta_app/screen/chat/widget/chat_appbar.dart';
 import 'package:osta_app/screen/chat/widget/chat_bubble.dart';
@@ -30,15 +31,22 @@ class ChatScreen extends StatelessWidget {
             return Skeletonizer(
               enabled: true,
               child: ListView.builder(
-                itemCount: 10,
+                itemCount: snapshot.data?.chatMessages.length,
                 itemBuilder:
                     (context, index) => Column(
                       children: [
                         ChatBubble(
                           isMe: index % 2 == 0,
-                          isRead: false,
-                          message: 'safdghhdasdsfgnadsfdghnggfd',
-                          time: DateTime.now(),
+                          chatMessage: ChatMessage(
+                            id: -1,
+                            conversationId: -1,
+                            senderId: -1,
+                            message: 'test test test',
+                            image: null,
+                            readAt: null,
+                            createdAt: null,
+                            updatedAt: null,
+                          ),
                         ),
                       ],
                     ),
@@ -47,8 +55,8 @@ class ChatScreen extends StatelessWidget {
           }
           return Column(
             children: [
-              ChatListBuilder(userId: userId, conversationData: snapshot.data),
-              SentMessageWidget(userId: userId),
+              ChatListBuilder(userId: userId),
+              SentMessageWidget(conversationId: snapshot.data!.id),
             ],
           );
         },

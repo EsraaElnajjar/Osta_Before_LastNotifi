@@ -1,15 +1,15 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osta_app/data/models/chats/chats.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/setting/image_manager.dart';
-import 'package:osta_app/screen/service_provider_screen/cubit/service_provider_cubit.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:osta_app/screen/service_provider_screen/cubit/service_provider_cubit.dart';
 
 class ChatPersonWidget extends StatelessWidget {
   const ChatPersonWidget({super.key, this.chat});
-  final ConversationData? chat;
+  final Conversation? chat;
   @override
   Widget build(BuildContext context) {
     return InkWell(
@@ -17,9 +17,9 @@ class ChatPersonWidget extends StatelessWidget {
           () => BlocProvider.of<ServiceProviderCubit>(
             context,
           ).chatWithServiceProveder(
-            chat?.user1.id ?? 0,
-            chat?.user1.name ?? "",
-            chat?.user1.profileImage ?? "",
+            chat?.participants.first.id ?? 0,
+            chat?.participants.first.user.name ?? "",
+            chat?.participants.first.user.profileImage ?? "",
           ),
       child: Column(
         children: [
@@ -32,7 +32,7 @@ class ChatPersonWidget extends StatelessWidget {
                   children: [
                     CircleAvatar(
                       backgroundImage: NetworkImage(
-                        chat?.user1.profileImage ?? "",
+                        chat?.participants.first.user.profileImage ?? "",
                       ),
                       onBackgroundImageError:
                           (exception, stackTrace) =>
@@ -45,12 +45,13 @@ class ChatPersonWidget extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          chat?.user1.name ?? "",
+                          chat?.participants.first.user.name ??
+                              "مستخدم بدون اسم",
                           style: FontManager.s14w400(),
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          chat?.chatMessages.last.message ?? "",
+                          "",
                           style: FontManager.s12w400(
                             color: ColorManager.textHint2,
                           ),
@@ -66,7 +67,7 @@ class ChatPersonWidget extends StatelessWidget {
                     Text(
                       DateFormat('yyyy/MM/dd').format(
                         DateTime.parse(
-                          chat?.conversation.updatedAt.toString() ??
+                          chat?.updatedAt.toString() ??
                               DateTime.now().toString(),
                         ),
                       ),
