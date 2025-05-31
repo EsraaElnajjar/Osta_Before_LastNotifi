@@ -1,3 +1,4 @@
+import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:osta_app/data/local/localizations_manager.dart';
 import 'package:osta_app/data/models/categories/cubit/categories_cubit.dart';
 import 'package:osta_app/data/models/chats/cubit/chats_cubit.dart';
@@ -22,6 +23,16 @@ import 'package:osta_app/screen/start/start.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await GetStorage.init();
+  InternetConnection().onStatusChange.listen((InternetStatus status) {
+    switch (status) {
+      case InternetStatus.connected:
+        Get.snackbar('ملاحظة', 'تم استعادة الاتصال');
+        break;
+      case InternetStatus.disconnected:
+        Get.snackbar('خطأ', 'تم فقدان الاتصال');
+        break;
+    }
+  });
   runApp(
     MultiBlocProvider(
       providers: [
@@ -39,6 +50,7 @@ void main() async {
         BlocProvider(create: (context) => FavoriteCubit(), lazy: true),
         BlocProvider(create: (context) => ChatsCubit(), lazy: true),
       ],
+
       child: const MyApp(),
     ),
   );

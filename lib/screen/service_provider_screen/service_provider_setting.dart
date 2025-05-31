@@ -81,7 +81,12 @@ class UplodeImage extends StatelessWidget {
                       top: 50,
                       right: 15,
                       child: Text(
-                        'ارفع ما يثبت انك تملك شركة رسمية',
+                        BlocProvider.of<ServiceProviderCubit>(
+                                  context,
+                                ).serviseProviderModel.providerType ==
+                                'company'
+                            ? 'ارفع ما يثبت انك تملك شركة رسمية'
+                            : 'ارفع ما يثبت شخصيتك(هوية شخصية - جواز سفر ...)',
                         style: FontManager.s8w400,
                       ),
                     );

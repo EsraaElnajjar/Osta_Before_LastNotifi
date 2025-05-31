@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
+import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/models/categories/cubit/categories_cubit.dart';
 import 'package:osta_app/data/models/order/cubit/order_cubit.dart';
 import 'package:osta_app/data/models/order/review.dart';
@@ -89,6 +90,7 @@ class RivewOrder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 20, right: 20),
@@ -105,6 +107,9 @@ class RivewOrder extends StatelessWidget {
                     scrollDirection: Axis.horizontal,
                     itemCount: snapshot.data?.data.comments.length ?? 5,
                     itemBuilder: (context, index) {
+                      if (snapshot.data?.data.comments.isEmpty ?? false) {
+                        return Center(child: Text('لا يوجد تقييمات لعرضها!'));
+                      }
                       if (index == 0) {
                         return CommentWidget(
                           isFirst: true,
@@ -305,7 +310,9 @@ class CommentWidget extends StatelessWidget {
             children: [
               CircleAvatar(
                 foregroundImage: NetworkImage(
-                  review?.data.comments[index ?? 0].client.profileImage ?? "",
+                  Api.imagePath +
+                      (review?.data.comments[index ?? 0].client.profileImage ??
+                          ""),
                 ),
                 onForegroundImageError:
                     (exception, stackTrace) =>
