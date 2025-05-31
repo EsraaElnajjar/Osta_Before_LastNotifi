@@ -44,28 +44,34 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
       );
 
   void addToActiveCategory(int id) async {
-    if (activeListCategory.isEmpty) {
-      getListCategory.removeWhere((element) => element.id == id);
-      var cat = category.firstWhere((element) => element.id == id);
-      activeListCategory.add(
+    // if (activeListCategory.isEmpty) {
+    if (activeListCategory.isNotEmpty) {
+      getListCategory.add(activeListCategory.first);
+      activeListCategory.clear();
+      getListSubCategory.clear();
+      activeListSubCategory.clear();
+    }
+    getListCategory.removeWhere((element) => element.id == id);
+    var cat = category.firstWhere((element) => element.id == id);
+    activeListCategory.add(
+      HelpCategoryModel(
+        id: cat.id,
+        name: cat.translations.firstOrNull?.name ?? "",
+      ),
+    );
+    serviseProviderModel.categoryId = cat.id;
+    for (var element in cat.subcategories) {
+      getListSubCategory.add(
         HelpCategoryModel(
-          id: cat.id,
-          name: cat.translations.firstOrNull?.name ?? "",
+          id: element.id,
+          name: element.translations.firstOrNull?.name ?? "",
         ),
       );
-      serviseProviderModel.categoryId = cat.id;
-      for (var element in cat.subcategories) {
-        getListSubCategory.add(
-          HelpCategoryModel(
-            id: element.id,
-            name: element.translations.firstOrNull?.name ?? "",
-          ),
-        );
-      }
-      emit(ChangeCategory());
-    } else {
-      Get.snackbar('ملاحظة', 'لا يمكن اضافة اكثر من صنف واحد');
     }
+    emit(ChangeCategory());
+    // } else {
+    //   Get.snackbar('ملاحظة', 'لا يمكن اضافة اكثر من صنف واحد');
+    // }
   }
 
   void removeFromActiveCategory(int id) {
