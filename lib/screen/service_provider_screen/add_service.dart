@@ -21,6 +21,14 @@ class AddServiceScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     TextEditingController details = TextEditingController();
     TextEditingController location = TextEditingController();
+    if (ticnecal != null) {
+      BlocProvider.of<ServiceProviderCubit>(context)
+          .serviseProviderModel
+          .governorateId = ticnecal!.region!.id;
+      BlocProvider.of<ServiceProviderCubit>(context)
+          .serviseProviderModel
+          .areaId = ticnecal!.area!.id;
+    }
     return Scaffold(
       body: SingleChildScrollView(
         child: Column(
@@ -55,12 +63,19 @@ class AddServiceScreen extends StatelessWidget {
               child: Column(
                 children: [
                   ServiceProviderCategory(technician: ticnecal),
-                  TextRowSize12(text: 'اختر المحافظة'),
-                  RegionDropdown(),
-                  SizedBox(height: 10),
-                  TextRowSize12(text: 'اختر المنطقة'),
-                  ArrayDropdown(),
-                  SizedBox(height: 10),
+                  Visibility(
+                    visible: ticnecal == null,
+                    child: Column(
+                      children: [
+                        TextRowSize12(text: 'اختر المحافظة'),
+                        RegionDropdown(),
+                        SizedBox(height: 10),
+                        TextRowSize12(text: 'اختر المنطقة'),
+                        ArrayDropdown(),
+                        SizedBox(height: 10),
+                      ],
+                    ),
+                  ),
                   TextFormField(
                     controller: location,
                     decoration: InputDecoration(
@@ -233,6 +248,7 @@ class ServiceProviderCategory extends StatelessWidget {
           ) => BlocBuilder<ServiceProviderCubit, ServiceProviderState>(
             builder: (context, state) {
               return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   TextRowSize12(text: TextManager.whatServices),
                   Container(
