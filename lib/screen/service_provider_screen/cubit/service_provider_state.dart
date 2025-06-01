@@ -16,3 +16,5 @@ final class ChangeType extends ServiceProviderState {}
 final class AddImage extends ServiceProviderState {}
 
 final class AddFeatures extends ServiceProviderState {}
+
+final class ChangeLoction extends ServiceProviderState {}

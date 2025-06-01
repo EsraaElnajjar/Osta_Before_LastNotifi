@@ -1,9 +1,7 @@
 import 'dart:async';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
-import 'package:osta_app/screen/offer/cubit/offer_cubit.dart';
 import 'package:osta_app/screen/widget/leading_button.dart';
 import 'package:osta_app/screen/widget/progress_dialog.dart';
 import 'package:flutter/material.dart';
@@ -138,13 +136,13 @@ class MapScreen extends StatelessWidget {
                               ),
                             ),
                         onClosing: () {
-                          if (marker.isNotEmpty) {
-                            BlocProvider.of<OfferCubit>(context).location =
-                                marker.first.position;
-                            Get.back();
-                          } else {
-                            Get.snackbar('خطأ', 'يجب تحديد موقع');
-                          }
+                          // if (marker.isNotEmpty) {
+                          //   BlocProvider.of<OfferCubit>(context).location =
+                          //       marker.first.position;
+                          //   Get.back();
+                          // } else {
+                          //   Get.snackbar('خطأ', 'يجب تحديد موقع');
+                          // }
                         },
                       ),
                     );

@@ -1,18 +1,19 @@
-import 'package:image_picker/image_picker.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:osta_app/data/model/server_provider/server_provider_model.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/setting/image_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
-import 'package:osta_app/screen/map/map_permission.dart';
+import 'package:osta_app/screen/home_screen/cubit/home_cubit.dart';
 import 'package:osta_app/screen/offer/cubit/offer_cubit.dart';
 import 'package:osta_app/screen/service_provider_screen/cubit/service_provider_cubit.dart';
 import 'package:osta_app/screen/widget/array_dropdown.dart';
 import 'package:osta_app/screen/widget/leading_button.dart';
+import 'package:osta_app/screen/widget/progress_dialog.dart';
 import 'package:osta_app/screen/widget/region_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:osta_app/screen/widget/transition_page.dart';
 
 class AddServiceScreen extends StatelessWidget {
   const AddServiceScreen({super.key, this.ticnecal});
@@ -20,14 +21,12 @@ class AddServiceScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     TextEditingController details = TextEditingController();
-    TextEditingController location = TextEditingController();
+    TextEditingController adress = TextEditingController();
+
+    LatLng? location;
     if (ticnecal != null) {
-      BlocProvider.of<ServiceProviderCubit>(context)
-          .serviseProviderModel
-          .governorateId = ticnecal!.region!.id;
-      BlocProvider.of<ServiceProviderCubit>(context)
-          .serviseProviderModel
-          .areaId = ticnecal!.area!.id;
+      BlocProvider.of<HomeCubit>(context).regionId = ticnecal!.region!.id;
+      BlocProvider.of<HomeCubit>(context).areaId = ticnecal!.area!.id;
     }
     return Scaffold(
       body: SingleChildScrollView(
@@ -77,29 +76,67 @@ class AddServiceScreen extends StatelessWidget {
                     ),
                   ),
                   TextFormField(
-                    controller: location,
+                    controller: adress,
                     decoration: InputDecoration(
                       hintText: "ادخل العنوان بالتفصيل",
                     ),
                   ),
                   SizedBox(height: 10),
-                  SizedBox(
-                    height: 30,
-                    child: ElevatedButton(
-                      onPressed: () => getTo(MapPermission()),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            'حدد المنطقة على الخريطة',
-                            style: FontManager.s10w700(
-                              color: ColorManager.white,
+                  Container(
+                    decoration: BoxDecoration(
+                      color: ColorManager.primary,
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                    padding: EdgeInsets.all(3),
+                    height: 200,
+                    child: Container(
+                      color: ColorManager.white2,
+                      child: FutureBuilder(
+                        future: Geolocator.getCurrentPosition(),
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState ==
+                              ConnectionState.waiting) {
+                            return ProgressWidget();
+                          }
+                          BlocProvider.of<ServiceProviderCubit>(
+                            context,
+                          ).markers.add(
+                            Marker(
+                              markerId: MarkerId('my'),
+                              position: LatLng(
+                                snapshot.data?.latitude ?? 0,
+                                snapshot.data?.longitude ?? 0,
+                              ),
                             ),
-                          ),
-                          SizedBox(width: 10),
-                          Icon(Icons.maps_home_work, color: ColorManager.white),
-                        ],
+                          );
+                          return BlocBuilder<
+                            ServiceProviderCubit,
+                            ServiceProviderState
+                          >(
+                            builder: (context, state) {
+                              return GoogleMap(
+                                markers:
+                                    BlocProvider.of<ServiceProviderCubit>(
+                                      context,
+                                    ).markers,
+                                myLocationButtonEnabled: true,
+                                onCameraMove: (position) {
+                                  BlocProvider.of<ServiceProviderCubit>(
+                                    context,
+                                  ).changeLocation(position.target);
+                                  location = position.target;
+                                },
+                                initialCameraPosition: CameraPosition(
+                                  zoom: 8,
+                                  target: LatLng(
+                                    snapshot.data?.latitude ?? 0,
+                                    snapshot.data?.longitude ?? 0,
+                                  ),
+                                ),
+                              );
+                            },
+                          );
+                        },
                       ),
                     ),
                   ),
@@ -141,11 +178,9 @@ class AddServiceScreen extends StatelessWidget {
                       children: [
                         InkWell(
                           onTap: () async {
-                            var image = ImagePicker();
-                            var images = await image.pickMultiImage(limit: 3);
-                            // ignore: use_build_context_synchronously
-                            BlocProvider.of<OfferCubit>(context).listImage =
-                                images;
+                            BlocProvider.of<OfferCubit>(
+                              context,
+                            ).addImageToOrder();
                           },
                           child: Center(
                             child: Image.asset(
@@ -173,7 +208,7 @@ class AddServiceScreen extends StatelessWidget {
                                   itemCount:
                                       BlocProvider.of<OfferCubit>(
                                         context,
-                                      ).listImage!.length,
+                                      ).listImage?.length,
                                   scrollDirection: Axis.horizontal,
                                   itemBuilder:
                                       (context, index) => TextButton(
@@ -188,8 +223,9 @@ class AddServiceScreen extends StatelessWidget {
                                             ).showImageWithFile(context, index),
                                         child: Text(
                                           BlocProvider.of<OfferCubit>(
-                                            context,
-                                          ).listImage![index].name,
+                                                context,
+                                              ).listImage?[index].name ??
+                                              "",
                                         ),
                                       ),
                                 ),
@@ -202,15 +238,15 @@ class AddServiceScreen extends StatelessWidget {
                   ),
                   SizedBox(height: 20),
                   ElevatedButton(
-                    onPressed:
-                        () {}, //BlocProvider.of<OfferCubit>(context).addOrder(
-                    //   context: context,
-                    //   detsils: details.text,
-                    //   withTicnical: ticnecalId != null,
-                    //   technicianID: ticnecalId,
-                    //   textLocation: location.text,
-                    //   location: LatLng(0, 0),
-                    // ),
+                    onPressed: () {
+                      BlocProvider.of<OfferCubit>(context).addOrder(
+                        context,
+                        adress.text,
+                        details.text,
+                        location ?? LatLng(0, 0),
+                        tId: ticnecal?.id,
+                      );
+                    },
                     style: ButtonStyle(
                       fixedSize: WidgetStatePropertyAll(
                         Size(MediaQuery.sizeOf(context).width - 40, 42),

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:osta_app/data/hostting/api.dart';
+import 'package:osta_app/data/models/order/add_order.dart';
 import 'package:osta_app/data/models/order/order.dart';
 import 'package:dio/dio.dart' as dio;
 import 'package:osta_app/data/models/order/order_details.dart';
@@ -15,6 +16,8 @@ class OrderController {
   final String _getOrderUrl = "/api/technician/orders";
   final String _getPublicOrderUrl = "/api/technician/open-orders";
   final String _getReview = "/api/technician/latest_comments";
+  final String _addOrderWithTechnician = '/api/orders/with-technician';
+  final String _addOrderWithOutTechnician = '/api/orders/without-technician';
   Future<List<Order>> getOrder(BuildContext context) async {
     var res = await Api.dioWithToken.get(_myOrderUrl).catchError((error) {
       return dio.Response(
@@ -130,5 +133,25 @@ class OrderController {
       Get.snackbar('خطأ', resp.statusMessage ?? "");
       return null;
     }
+  }
+
+  Future<bool> addOrder(AddOrder order) async {
+    String url = _addOrderWithOutTechnician;
+    var data = await order.getFormDataWithOutTechnician();
+    if (order.technicianId != null) {
+      url = _addOrderWithTechnician;
+      data = await order.getFormDataWithTechnician();
+    }
+    var resp = await Api.dioWithToken.post(url, data: data).catchError((error) {
+      return dio.Response(
+        requestOptions: dio.RequestOptions(),
+        statusCode: error.statusCode,
+        statusMessage: error.response.data['error'],
+      );
+    });
+    if (resp.statusCode == 201) {
+      return true;
+    }
+    return false;
   }
 }

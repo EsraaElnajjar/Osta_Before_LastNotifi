@@ -1,16 +1,20 @@
 import 'dart:io';
-
 import 'package:get_storage/get_storage.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:osta_app/data/model/report_model/report_model.dart';
+import 'package:osta_app/data/models/order/add_order.dart';
+import 'package:osta_app/data/models/order/order_controller.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
+import 'package:osta_app/screen/home_screen/cubit/home_cubit.dart';
 import 'package:osta_app/screen/home_screen/widget/dialog.dart';
 import 'package:osta_app/screen/offer/offer_ditals_screen.dart';
 import 'package:osta_app/screen/offer/widget/option_filter.dart';
 import 'package:osta_app/screen/offer/widget/rate_start_widget.dart';
+import 'package:osta_app/screen/service_provider_screen/cubit/service_provider_cubit.dart';
+import 'package:osta_app/screen/widget/progress_dialog.dart';
 import 'package:osta_app/screen/widget/transition_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -20,8 +24,9 @@ part 'offer_state.dart';
 class OfferCubit extends Cubit<OfferState> {
   OfferCubit() : super(OfferInitial());
   int? filterOption;
+  AddOrder? order;
   List<XFile>? listImage;
-  LatLng? location;
+  // LatLng? location;
   void showImageWithFile(BuildContext context, int i) async {
     Get.dialog(
       AlertDialog(
@@ -30,7 +35,7 @@ class OfferCubit extends Cubit<OfferState> {
           children: [
             SizedBox(
               width: MediaQuery.sizeOf(context).width - 60,
-              child: Image.file(File(listImage![i].path)),
+              child: Image.file(File(listImage?[i].path ?? "")),
             ),
             Positioned(
               top: 10,
@@ -45,7 +50,7 @@ class OfferCubit extends Cubit<OfferState> {
                     child: IconButton(
                       onPressed: () {
                         Get.back();
-                        listImage!.remove(listImage![i]);
+                        order!.images.remove(order!.images[i]);
                         emit(AddImage());
                       },
                       icon: Icon(Icons.delete, color: ColorManager.red),
@@ -356,6 +361,51 @@ class OfferCubit extends Cubit<OfferState> {
     ),
   );
 
+  Future<bool> addOrder(
+    BuildContext context,
+    String adress,
+    String details,
+    LatLng location, {
+    int? tId,
+  }) async {
+    List<int> subIds = [];
+    for (var element
+        in BlocProvider.of<ServiceProviderCubit>(
+          context,
+        ).activeListSubCategory) {
+      subIds.add(element.id);
+    }
+    BlocProvider.of<OfferCubit>(context).order = AddOrder(
+      address: adress,
+      areaId: BlocProvider.of<HomeCubit>(context).areaId ?? -1,
+      categoryId:
+          BlocProvider.of<ServiceProviderCubit>(
+            context,
+          ).activeListCategory.first.id,
+      details: details,
+      governorateId: BlocProvider.of<HomeCubit>(context).regionId ?? -1,
+      images: BlocProvider.of<OfferCubit>(context).listImage ?? [],
+      lat: location.latitude,
+      long: location.longitude,
+      subcategories: subIds,
+      technicianId: tId,
+    );
+    progressDialog();
+    var check = await OrderController().addOrder(order!);
+    Get.back();
+    if (check) {
+      Get.back();
+      Get.snackbar(
+        'ملاحظة',
+        'تمت اضافة الطلب بنجاح',
+        backgroundColor: ColorManager.primary,
+        colorText: ColorManager.white,
+      );
+      return true;
+    }
+    return false;
+  }
+
   Future<void> sendReport(int id) async {
     // ignore: unused_local_variable
     String? choise;
@@ -449,5 +499,11 @@ class OfferCubit extends Cubit<OfferState> {
         ),
       ),
     );
+  }
+
+  Future<void> addImageToOrder() async {
+    var image = ImagePicker();
+    listImage = await image.pickMultiImage(limit: 3);
+    emit(AddImage());
   }
 }

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:osta_app/data/model/auth_model/servise_provider_model.dart';
 import 'package:osta_app/data/model/help_category_model/help_category_model.dart';
 import 'package:osta_app/data/model/server_provider/server_provider_model.dart';
@@ -21,6 +22,7 @@ part 'service_provider_state.dart';
 
 class ServiceProviderCubit extends Cubit<ServiceProviderState> {
   ServiceProviderCubit() : super(ServiceProviderInitial());
+  Set<Marker> markers = {};
   int qutionNumber = 1;
   bool type = true;
   List<Governorate> region = [];
@@ -142,6 +144,12 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
       ),
     );
     emit(ChangeCategory());
+  }
+
+  void changeLocation(LatLng latLng) {
+    markers.clear();
+    markers.add(Marker(markerId: MarkerId('my'), position: latLng));
+    emit(ChangeLoction());
   }
 
   List<Widget> buildListWidget(
