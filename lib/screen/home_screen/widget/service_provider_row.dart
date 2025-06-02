@@ -32,7 +32,7 @@ class ServiceProviderRow extends StatelessWidget {
                         serverProviderModel: snapshot.data?[index],
                       );
                     }
-                    if (index == 2) {
+                    if (index == (snapshot.data?.length ?? 0)) {
                       return ServiceProviderCard(
                         isEnd: true,
                         serverProviderModel: snapshot.data?[index],
