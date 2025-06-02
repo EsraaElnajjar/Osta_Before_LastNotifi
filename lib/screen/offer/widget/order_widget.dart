@@ -255,34 +255,54 @@ class RowOfferCategory extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Container(
-              decoration: BoxDecoration(
-                color: ColorManager.lightPrimary4,
-                borderRadius: BorderRadius.circular(3),
-              ),
-              padding: EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-              child: Text(
-                catygory,
-                overflow: TextOverflow.fade,
-                style: FontManager.s12w400(color: ColorManager.primary),
-              ),
-            ),
-            Visibility(
-              visible: subCategory.isNotEmpty,
+            Expanded(
+              flex: 1,
               child: Container(
+                margin: EdgeInsets.symmetric(horizontal: 5),
+                height: 22,
+                // width: (MediaQuery.sizeOf(context).width - 55) / 3,
                 decoration: BoxDecoration(
                   color: ColorManager.lightPrimary4,
                   borderRadius: BorderRadius.circular(3),
                 ),
                 padding: EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                child: Text(
-                  subCategory,
-                  style: FontManager.s12w400(color: ColorManager.primary),
+                child: Center(
+                  child: Text(
+                    catygory,
+                    overflow: TextOverflow.fade,
+                    style: FontManager.s12w400(color: ColorManager.primary),
+                  ),
+                ),
+              ),
+            ),
+            Visibility(
+              replacement: Expanded(flex: 1, child: SizedBox()),
+              visible: subCategory.isNotEmpty,
+              child: Expanded(
+                flex: 1,
+                child: Container(
+                  height: 22,
+                  //  width: (MediaQuery.sizeOf(context).width - 55) / 3,
+                  decoration: BoxDecoration(
+                    color: ColorManager.lightPrimary4,
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                  child: Center(
+                    child: Text(
+                      subCategory,
+                      overflow: TextOverflow.fade,
+                      style: FontManager.s12w400(color: ColorManager.primary),
+                    ),
+                  ),
                 ),
               ),
             ),
             Container(
+              margin: EdgeInsets.symmetric(horizontal: 5),
               height: 22,
+              width: 100,
+              // width: (MediaQuery.sizeOf(context).width - 55) / 3,
               padding: EdgeInsets.symmetric(horizontal: 10),
               decoration: BoxDecoration(
                 color: background,
@@ -290,10 +310,12 @@ class RowOfferCategory extends StatelessWidget {
               ),
               child: Center(
                 child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Icon(icon, color: iconColor, size: 12),
                     Text(
                       textstate,
+                      overflow: TextOverflow.fade,
                       style: FontManager.s11w400(color: textColor),
                     ),
                   ],
@@ -306,7 +328,7 @@ class RowOfferCategory extends StatelessWidget {
           margin: EdgeInsets.symmetric(vertical: 5),
           padding: EdgeInsets.all(3),
           height: 40,
-          width: MediaQuery.sizeOf(context).width - 40,
+          width: (MediaQuery.sizeOf(context).width - 40),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(5),
             color: color ?? ColorManager.white,
@@ -314,7 +336,7 @@ class RowOfferCategory extends StatelessWidget {
           child: Text(
             ditals,
             style: FontManager.s10w400(),
-            overflow: TextOverflow.clip,
+            overflow: TextOverflow.fade,
           ),
         ),
       ],

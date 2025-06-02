@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:osta_app/data/hostting/api.dart';
+import 'package:osta_app/data/models/ads/ads.dart';
 import 'package:osta_app/data/models/ads/ads_controller.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/screen/home_screen/cubit/home_cubit.dart';
@@ -10,8 +11,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class AdsWidget extends StatefulWidget {
-  const AdsWidget({super.key});
-  //final String imagePath;
+  const AdsWidget({super.key, required this.type});
+  final String type;
 
   @override
   State<AdsWidget> createState() => _AdsWidgetState();
@@ -22,11 +23,11 @@ class _AdsWidgetState extends State<AdsWidget> {
   // ignore: unused_field
   Timer? _timer;
   int _currentPage = 0;
-  final int _numPages = 3;
-  List<String> _imagePath = [];
+  int? _numPages;
+  //List<String> _imagePath = [];
   @override
   void initState() {
-    _imagePath = BlocProvider.of<HomeCubit>(context).getAds();
+    //  _imagePath = BlocProvider.of<HomeCubit>(context).getAds();
     super.initState();
     _startAutoScroll();
   }
@@ -40,7 +41,7 @@ class _AdsWidgetState extends State<AdsWidget> {
 
   void _startAutoScroll() {
     _timer = Timer.periodic(const Duration(seconds: 3), (Timer timer) {
-      if (_currentPage < _numPages - 1) {
+      if (_currentPage < (_numPages ?? 0) - 1) {
         _currentPage++;
       } else {
         _currentPage = 0;
@@ -56,15 +57,31 @@ class _AdsWidgetState extends State<AdsWidget> {
 
   @override
   Widget build(BuildContext context) {
+    int? count;
     return SizedBox(
       height: 150,
       child: FutureBuilder(
         future: AdsController().getAds(),
         builder:
             (context, snapshot) => PageView.builder(
-              itemCount: snapshot.data?.length,
+              itemCount:
+                  widget.type == 'all'
+                      ? snapshot.data?.length
+                      : snapshot.data
+                          ?.where((element) => element.type == widget.type)
+                          .toList()
+                          .length,
               controller: _pageController,
               itemBuilder: (context, index) {
+                List<Advertisement>? list;
+                widget.type == 'all'
+                    ? list = snapshot.data
+                    : list =
+                        snapshot.data
+                            ?.where((element) => element.type == widget.type)
+                            .toList();
+                count = list?.length ?? 0;
+                _numPages = list?.length ?? 0;
                 return Skeletonizer(
                   enabled: snapshot.connectionState == ConnectionState.waiting,
                   child: Stack(
@@ -73,7 +90,7 @@ class _AdsWidgetState extends State<AdsWidget> {
                         onTap:
                             () => BlocProvider.of<HomeCubit>(
                               context,
-                            ).adsButton(snapshot.data?[index].technicianId),
+                            ).adsButton(list?[index].technicianId),
                         child: Container(
                           height: 150,
                           margin: EdgeInsets.symmetric(
@@ -87,8 +104,7 @@ class _AdsWidgetState extends State<AdsWidget> {
                               fit: BoxFit.fill,
                               //صورة من api
                               image: NetworkImage(
-                                Api.imagePath +
-                                    (snapshot.data?[index].image ?? ""),
+                                Api.imagePath + (list?[index].image ?? ""),
                               ),
                             ),
                           ),
@@ -99,7 +115,7 @@ class _AdsWidgetState extends State<AdsWidget> {
                         left: 0,
                         right: 0,
                         child: DotsIndicator(
-                          dotsCount: _imagePath.length,
+                          dotsCount: (count ?? 0) == 0 ? 1 : count ?? 1,
                           position: _currentPage.toDouble(),
                           decorator: DotsDecorator(
                             activeColor: ColorManager.primary,

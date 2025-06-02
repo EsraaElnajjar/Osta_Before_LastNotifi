@@ -15,14 +15,14 @@ class HomeBody extends StatelessWidget {
     return SingleChildScrollView(
       child: Column(
         children: [
-          AdsWidget(),
+          AdsWidget(type: 'important'),
           TextRowSize18(text: TextManager.categories),
           CategoryWidget(),
           MoreBotton(),
           TextRowSize18(text: TextManager.closeToYou),
           CategoryTexRow(),
           ServiceProviderRow(byRate: false),
-          AdsWidget(),
+          AdsWidget(type: 'normal'),
           TextRowSize18(text: TextManager.highestRated),
           ServiceProviderRow(byRate: true),
           SizedBox(height: 50),

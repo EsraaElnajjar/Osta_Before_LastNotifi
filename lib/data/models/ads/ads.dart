@@ -6,6 +6,7 @@ class Advertisement {
   final DateTime createdAt;
   final DateTime updatedAt;
   final Technician technician;
+  final String type;
 
   Advertisement({
     required this.id,
@@ -15,6 +16,7 @@ class Advertisement {
     required this.createdAt,
     required this.updatedAt,
     required this.technician,
+    required this.type,
   });
 
   factory Advertisement.fromJson(Map<String, dynamic> json) {
@@ -26,6 +28,7 @@ class Advertisement {
       createdAt: DateTime.parse(json['created_at']),
       updatedAt: DateTime.parse(json['updated_at']),
       technician: Technician.fromJson(json['technician']),
+      type: json['type'],
     );
   }
 }

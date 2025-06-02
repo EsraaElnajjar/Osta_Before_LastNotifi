@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get/get.dart';
 import 'package:osta_app/data/models/categories/cubit/categories_cubit.dart';
 
 class OrderList {
@@ -38,8 +39,8 @@ class Order {
   final OrderCategory category;
   final List<OrderSubservice> orderSubservices;
   final String subCategoryName;
-  final List<String> orderImages;
-  final List<String> offers;
+  final List<OrderImage> orderImages;
+  final List<Offer> offers;
 
   Order({
     required this.id,
@@ -74,11 +75,9 @@ class Order {
     String catName = categ.translations.firstOrNull?.name ?? "";
     String subCategoryName =
         categ.subcategories
-            .where(
+            .firstWhereOrNull(
               (element) => element.id == subcat.firstOrNull?.subcategory.id,
             )
-            .toList()
-            .singleOrNull
             ?.translations
             .firstOrNull
             ?.name ??
@@ -100,8 +99,11 @@ class Order {
       updatedAt: json['updated_at'],
       category: OrderCategory.fromJson(json['category']),
       orderSubservices: subcat,
-      orderImages: List<String>.from(json['order_images']),
-      offers: List<String>.from(json['offers']),
+      orderImages:
+          (json['order_images'] as List)
+              .map((e) => OrderImage.fromJson(e))
+              .toList(),
+      offers: (json['offers'] as List).map((e) => Offer.fromJson(e)).toList(),
       subCategoryName: subCategoryName,
       technicianName: json['technician']?['user']['name'],
     );
@@ -164,5 +166,60 @@ class Subcategory {
   }
 }
 
-///api/client/my-orders
-///with token
+class Offer {
+  final int id;
+  final int orderId;
+  final int technicianId;
+  final String status;
+  final String? note;
+  final String createdAt;
+  final String updatedAt;
+
+  Offer({
+    required this.id,
+    required this.orderId,
+    required this.technicianId,
+    required this.status,
+    this.note,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  factory Offer.fromJson(Map<String, dynamic> json) {
+    return Offer(
+      id: json['id'],
+      orderId: json['order_id'],
+      technicianId: json['technician_id'],
+      status: json['status'],
+      note: json['note'],
+      createdAt: json['created_at'],
+      updatedAt: json['updated_at'],
+    );
+  }
+}
+
+class OrderImage {
+  final int id;
+  final int orderId;
+  final String imagePath;
+  final String createdAt;
+  final String updatedAt;
+
+  OrderImage({
+    required this.id,
+    required this.orderId,
+    required this.imagePath,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  factory OrderImage.fromJson(Map<String, dynamic> json) {
+    return OrderImage(
+      id: json['id'],
+      orderId: json['order_id'],
+      imagePath: json['image_path'],
+      createdAt: json['created_at'],
+      updatedAt: json['updated_at'],
+    );
+  }
+}

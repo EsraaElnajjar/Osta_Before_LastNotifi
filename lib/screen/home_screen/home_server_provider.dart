@@ -35,7 +35,7 @@ class HomeServerProvider extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: 20, right: 20),
-                child: AdsWidget(),
+                child: AdsWidget(type: 'all'),
               ),
               TicnicalOrder(),
               // Row(
