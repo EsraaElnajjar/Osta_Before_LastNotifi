@@ -98,37 +98,42 @@ class RivewOrder extends StatelessWidget {
         ),
         FutureBuilder(
           future: BlocProvider.of<OrderCubit>(context).getReview(),
-          builder:
-              (context, snapshot) => Skeletonizer(
-                enabled: snapshot.connectionState == ConnectionState.waiting,
-                child: SizedBox(
-                  height: 131,
-                  child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: snapshot.data?.data.comments.length ?? 5,
-                    itemBuilder: (context, index) {
-                      if (snapshot.data?.data.comments.isEmpty ?? false) {
-                        return Center(child: Text('لا يوجد تقييمات لعرضها!'));
-                      }
-                      if (index == 0) {
-                        return CommentWidget(
-                          isFirst: true,
-                          review: snapshot.data,
-                          index: index,
-                        );
-                      }
-                      if (index == 4) {
-                        return CommentWidget(
-                          isLast: true,
-                          review: snapshot.data,
-                          index: index,
-                        );
-                      }
-                      return CommentWidget(review: snapshot.data, index: index);
-                    },
-                  ),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.done &&
+                (snapshot.data?.data.comments.isEmpty ?? true)) {
+              return Center(child: Text('لا يوجد مراجعات لعرضها'));
+            }
+            return Skeletonizer(
+              enabled: snapshot.connectionState == ConnectionState.waiting,
+              child: SizedBox(
+                height: 131,
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: snapshot.data?.data.comments.length ?? 5,
+                  itemBuilder: (context, index) {
+                    if (snapshot.data?.data.comments.isEmpty ?? false) {
+                      return Center(child: Text('لا يوجد تقييمات لعرضها!'));
+                    }
+                    if (index == 0) {
+                      return CommentWidget(
+                        isFirst: true,
+                        review: snapshot.data,
+                        index: index,
+                      );
+                    }
+                    if (index == 4) {
+                      return CommentWidget(
+                        isLast: true,
+                        review: snapshot.data,
+                        index: index,
+                      );
+                    }
+                    return CommentWidget(review: snapshot.data, index: index);
+                  },
                 ),
               ),
+            );
+          },
         ),
         SizedBox(height: 15),
         Row(
@@ -184,38 +189,43 @@ class TicnicalPublicOrder extends StatelessWidget {
         SizedBox(height: 20),
         FutureBuilder(
           future: BlocProvider.of<OrderCubit>(context).getPublicOrder(context),
-          builder:
-              (context, snapshot) => SizedBox(
-                height: 190,
-                width: MediaQuery.sizeOf(context).width,
-                child: Skeletonizer(
-                  enabled: snapshot.connectionState == ConnectionState.waiting,
-                  child: ListView.builder(
-                    itemCount: snapshot.data?.length ?? 5,
-                    scrollDirection: Axis.horizontal,
-                    itemBuilder: (context, index) {
-                      if (index == 0) {
-                        return ServesProviderOrder(
-                          isFirst: true,
-                          order: snapshot.data?[index],
-                          withOffer: true,
-                        );
-                      }
-                      if (index == snapshot.data!.length - 1) {
-                        return ServesProviderOrder(
-                          isLast: true,
-                          order: snapshot.data?[index],
-                          withOffer: true,
-                        );
-                      }
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.done &&
+                snapshot.data!.isEmpty) {
+              return Center(child: Text('لا يوجد طلبات لعرضها'));
+            }
+            return SizedBox(
+              height: 190,
+              width: MediaQuery.sizeOf(context).width,
+              child: Skeletonizer(
+                enabled: snapshot.connectionState == ConnectionState.waiting,
+                child: ListView.builder(
+                  itemCount: snapshot.data?.length ?? 5,
+                  scrollDirection: Axis.horizontal,
+                  itemBuilder: (context, index) {
+                    if (index == 0) {
                       return ServesProviderOrder(
+                        isFirst: true,
                         order: snapshot.data?[index],
                         withOffer: true,
                       );
-                    },
-                  ),
+                    }
+                    if (index == snapshot.data!.length - 1) {
+                      return ServesProviderOrder(
+                        isLast: true,
+                        order: snapshot.data?[index],
+                        withOffer: true,
+                      );
+                    }
+                    return ServesProviderOrder(
+                      order: snapshot.data?[index],
+                      withOffer: true,
+                    );
+                  },
                 ),
               ),
+            );
+          },
         ),
       ],
     );
@@ -241,29 +251,34 @@ class TicnicalOrder extends StatelessWidget {
           width: MediaQuery.sizeOf(context).width,
           child: FutureBuilder(
             future: BlocProvider.of<OrderCubit>(context).getMyOrder(context),
-            builder:
-                (context, snapshot) => Skeletonizer(
-                  enabled: snapshot.connectionState == ConnectionState.waiting,
-                  child: ListView.builder(
-                    itemCount: snapshot.data?.length ?? 5,
-                    scrollDirection: Axis.horizontal,
-                    itemBuilder: (context, index) {
-                      if (index == 0) {
-                        return ServesProviderOrder(
-                          isFirst: true,
-                          order: snapshot.data?[index],
-                        );
-                      }
-                      if (index == 4) {
-                        return ServesProviderOrder(
-                          isLast: true,
-                          order: snapshot.data?[index],
-                        );
-                      }
-                      return ServesProviderOrder(order: snapshot.data?[index]);
-                    },
-                  ),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.done &&
+                  snapshot.data!.isEmpty) {
+                return Center(child: Text('لا يوجد طلبات لعرضها'));
+              }
+              return Skeletonizer(
+                enabled: snapshot.connectionState == ConnectionState.waiting,
+                child: ListView.builder(
+                  itemCount: snapshot.data?.length ?? 5,
+                  scrollDirection: Axis.horizontal,
+                  itemBuilder: (context, index) {
+                    if (index == 0) {
+                      return ServesProviderOrder(
+                        isFirst: true,
+                        order: snapshot.data?[index],
+                      );
+                    }
+                    if (index == 4) {
+                      return ServesProviderOrder(
+                        isLast: true,
+                        order: snapshot.data?[index],
+                      );
+                    }
+                    return ServesProviderOrder(order: snapshot.data?[index]);
+                  },
                 ),
+              );
+            },
           ),
         ),
         SizedBox(height: 15),

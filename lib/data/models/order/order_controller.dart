@@ -2,12 +2,14 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/models/order/add_order.dart';
+import 'package:osta_app/data/models/order/add_review.dart';
 import 'package:osta_app/data/models/order/order.dart';
 import 'package:dio/dio.dart' as dio;
 import 'package:osta_app/data/models/order/order_details.dart';
 import 'package:osta_app/data/models/order/order_ticnical.dart';
 import 'package:osta_app/data/models/status_message.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
+import 'package:osta_app/screen/widget/progress_dialog.dart';
 import 'review.dart';
 
 class OrderController {
@@ -18,6 +20,7 @@ class OrderController {
   final String _getReview = "/api/technician/latest_comments";
   final String _addOrderWithTechnician = '/api/orders/with-technician';
   final String _addOrderWithOutTechnician = '/api/orders/without-technician';
+  final String _addReview = "/api/client/rate-order";
   Future<List<Order>> getOrder(BuildContext context) async {
     var res = await Api.dioWithToken.get(_myOrderUrl).catchError((error) {
       return dio.Response(
@@ -150,6 +153,24 @@ class OrderController {
       );
     });
     if (resp.statusCode == 201) {
+      return true;
+    }
+    return false;
+  }
+
+  Future<bool> addReview(AddReview review) async {
+    progressDialog();
+    var resp = await Api.dioWithToken
+        .post(_addReview, data: review.toData())
+        .catchError((error) {
+          return dio.Response(
+            requestOptions: dio.RequestOptions(),
+            statusCode: error.statusCode,
+            statusMessage: error.response.data['error'],
+          );
+        });
+    Get.back();
+    if (resp.statusCode == 200) {
       return true;
     }
     return false;

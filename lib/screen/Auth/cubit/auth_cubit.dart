@@ -2,6 +2,7 @@ import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/model/auth_model/auth_login_model.dart';
 import 'package:osta_app/data/model/auth_model/auth_register_model.dart';
 import 'package:osta_app/data/model/auth_model/auth_verify_otp_model.dart';
+import 'package:osta_app/data/model/server_provider/server_provider_model.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
@@ -78,15 +79,15 @@ class AuthCubit extends Cubit<AuthState> {
       storage.write('phone', otpModel.phone);
       if (token.startsWith('u')) {
         storage.write('type', 'client');
+        getOffAll(screen);
       } else {
         storage.write('type', 'technical');
-        if (await checkToken()) {
+        if (await ServerProviderController().checkProfile()) {
           getOffAll(screen);
         } else {
-          getOff(ServiceProviderSetting());
+          getOffAll(ServiceProviderSetting());
         }
       }
-      getOff(screen);
     }
   }
 

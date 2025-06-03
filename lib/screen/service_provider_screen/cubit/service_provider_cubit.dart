@@ -9,6 +9,7 @@ import 'package:osta_app/data/models/governorates/cubit/governorates_cubit.dart'
 import 'package:osta_app/data/models/governorates/governorates.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/screen/chat/chat_screen.dart';
+import 'package:osta_app/screen/home_screen/cubit/home_cubit.dart';
 import 'package:osta_app/screen/home_screen/home_server_provider.dart';
 import 'package:osta_app/screen/service_provider_screen/add_service.dart';
 import 'package:osta_app/screen/service_provider_screen/service_provider_setting_2.dart';
@@ -388,7 +389,10 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
     );
   }
 
-  void contenueBotton() {
+  void contenueBotton(BuildContext context) {
+    serviseProviderModel.governorateId =
+        BlocProvider.of<HomeCubit>(context).regionId;
+    serviseProviderModel.areaId = BlocProvider.of<HomeCubit>(context).areaId;
     if (serviseProviderModel.categoryId == null) {
       Get.snackbar(
         'خطأ',

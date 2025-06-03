@@ -31,10 +31,9 @@ class ServiceProviderSetting extends StatelessWidget {
                 height: 40,
                 child: ElevatedButton(
                   onPressed:
-                      () =>
-                          BlocProvider.of<ServiceProviderCubit>(
-                            context,
-                          ).contenueBotton(),
+                      () => BlocProvider.of<ServiceProviderCubit>(
+                        context,
+                      ).contenueBotton(context),
                   child: Text(
                     'استمرار',
                     style: FontManager.s12w700(color: ColorManager.white),
