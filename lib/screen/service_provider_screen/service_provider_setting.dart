@@ -1,3 +1,4 @@
+import 'package:osta_app/data/models/technicians/technicians_controller.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
@@ -6,6 +7,7 @@ import 'package:osta_app/screen/widget/array_dropdown.dart';
 import 'package:osta_app/screen/widget/region_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class ServiceProviderSetting extends StatelessWidget {
   const ServiceProviderSetting({super.key});
@@ -15,33 +17,42 @@ class ServiceProviderSetting extends StatelessWidget {
     BlocProvider.of<ServiceProviderCubit>(context).clearList();
     return Scaffold(
       body: SingleChildScrollView(
-        child: Container(
-          padding: const EdgeInsets.all(30),
-          width: MediaQuery.sizeOf(context).width,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CategorySettingScreen(),
-              RegionSettingScreen(),
-              ServiceProviderType(),
-              UplodeImage(),
-              SizedBox(height: 30),
-              SizedBox(
-                width: MediaQuery.sizeOf(context).width - 60,
-                height: 40,
-                child: ElevatedButton(
-                  onPressed:
-                      () => BlocProvider.of<ServiceProviderCubit>(
-                        context,
-                      ).contenueBotton(context),
-                  child: Text(
-                    'استمرار',
-                    style: FontManager.s12w700(color: ColorManager.white),
-                  ),
+        child: FutureBuilder(
+          future: TechniciansController().getProfileById(1),
+          initialData: null,
+          builder: (BuildContext context, AsyncSnapshot snapshot) {
+            return Container(
+              padding: const EdgeInsets.all(30),
+              width: MediaQuery.sizeOf(context).width,
+              child: Skeletonizer(
+                enabled: snapshot.connectionState == ConnectionState.waiting,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CategorySettingScreen(),
+                    RegionSettingScreen(),
+                    ServiceProviderType(),
+                    UplodeImage(),
+                    SizedBox(height: 30),
+                    SizedBox(
+                      width: MediaQuery.sizeOf(context).width - 60,
+                      height: 40,
+                      child: ElevatedButton(
+                        onPressed:
+                            () => BlocProvider.of<ServiceProviderCubit>(
+                              context,
+                            ).contenueBotton(context),
+                        child: Text(
+                          'استمرار',
+                          style: FontManager.s12w700(color: ColorManager.white),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );

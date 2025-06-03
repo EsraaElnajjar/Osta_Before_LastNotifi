@@ -7,6 +7,7 @@ import 'package:osta_app/data/models/categories/categories.dart';
 import 'package:osta_app/data/models/categories/cubit/categories_cubit.dart';
 import 'package:osta_app/data/models/governorates/cubit/governorates_cubit.dart';
 import 'package:osta_app/data/models/governorates/governorates.dart';
+import 'package:osta_app/data/models/technicians/technicians_profile.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/screen/chat/chat_screen.dart';
 import 'package:osta_app/screen/home_screen/cubit/home_cubit.dart';
@@ -389,6 +390,48 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
     );
   }
 
+  Future<void> getFeatures() async {
+    if (getListFeatures.isEmpty && activeListfeatures.isEmpty) {
+      getListFeatures =
+          await ServerProviderController().getServerProviderfeatures();
+    }
+    emit(AddFeatures());
+  }
+
+  void addFeatures(int id) async {
+    activeListfeatures.add(
+      getListFeatures.singleWhere((element) => element.id == id),
+    );
+    getListFeatures.removeWhere((element) => element.id == id);
+    serviseProviderModel.features ??= [];
+    serviseProviderModel.features!.add(id);
+    emit(AddFeatures());
+  }
+
+  void deleteFeatures(int id) async {
+    getListFeatures.add(
+      activeListfeatures.singleWhere((element) => element.id == id),
+    );
+    activeListfeatures.removeWhere((element) => element.id == id);
+    serviseProviderModel.features!.removeWhere((element) => element == id);
+    emit(AddFeatures());
+  }
+
+  void addQution(int index, String qution, String answer) async {
+    serviseProviderModel.questions ??= [];
+    if (index == 0 && serviseProviderModel.questions!.isEmpty) {
+      serviseProviderModel.questions!.add({
+        'question': qution,
+        'answer': answer,
+      });
+    } else {
+      serviseProviderModel.questions![index] = {
+        'question': qution,
+        'answer': answer,
+      };
+    }
+  }
+
   void contenueBotton(BuildContext context) {
     serviseProviderModel.governorateId =
         BlocProvider.of<HomeCubit>(context).regionId;
@@ -430,48 +473,6 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
       );
     } else {
       getTo(ServiceProviderSetting2());
-    }
-  }
-
-  Future<void> getFeatures() async {
-    if (getListFeatures.isEmpty && activeListfeatures.isEmpty) {
-      getListFeatures =
-          await ServerProviderController().getServerProviderfeatures();
-    }
-    emit(AddFeatures());
-  }
-
-  void addFeatures(int id) async {
-    activeListfeatures.add(
-      getListFeatures.singleWhere((element) => element.id == id),
-    );
-    getListFeatures.removeWhere((element) => element.id == id);
-    serviseProviderModel.features ??= [];
-    serviseProviderModel.features!.add(id);
-    emit(AddFeatures());
-  }
-
-  void deleteFeatures(int id) async {
-    getListFeatures.add(
-      activeListfeatures.singleWhere((element) => element.id == id),
-    );
-    activeListfeatures.removeWhere((element) => element.id == id);
-    serviseProviderModel.features!.removeWhere((element) => element == id);
-    emit(AddFeatures());
-  }
-
-  void addQution(int index, String qution, String answer) async {
-    serviseProviderModel.questions ??= [];
-    if (index == 0 && serviseProviderModel.questions!.isEmpty) {
-      serviseProviderModel.questions!.add({
-        'question': qution,
-        'answer': answer,
-      });
-    } else {
-      serviseProviderModel.questions![index] = {
-        'question': qution,
-        'answer': answer,
-      };
     }
   }
 
@@ -541,5 +542,11 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
         );
       }
     }
+  }
+
+  void autoFill(BuildContext context, TechnicianProfile profile) {
+    //  serviseProviderModel.governorateId =
+    //     BlocProvider.of<HomeCubit>(context).regionId;
+    // serviseProviderModel.areaId = BlocProvider.of<HomeCubit>(context).areaId;
   }
 }

@@ -295,21 +295,31 @@ class ServiceProviderCategory extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8),
                       color: ColorManager.lightGrey,
                     ),
-                    child: Wrap(
-                      alignment: WrapAlignment.start,
-                      spacing: 5,
-                      runSpacing: 5,
-                      children: BlocProvider.of<ServiceProviderCubit>(
-                        context,
-                      ).buildListWidget(
+                    child:
                         BlocProvider.of<ServiceProviderCubit>(
-                          context,
-                        ).activeListCategory,
-                        true,
-                        "addCategory",
-                        technician: technician,
-                      ),
-                    ),
+                              context,
+                            ).activeListCategory.isEmpty
+                            ? Text(
+                              'الرجاء اختيار فئة',
+                              style: FontManager.s11w400(
+                                color: ColorManager.textHint2,
+                              ),
+                            )
+                            : Wrap(
+                              alignment: WrapAlignment.start,
+                              spacing: 5,
+                              runSpacing: 5,
+                              children: BlocProvider.of<ServiceProviderCubit>(
+                                context,
+                              ).buildListWidget(
+                                BlocProvider.of<ServiceProviderCubit>(
+                                  context,
+                                ).activeListCategory,
+                                true,
+                                "addCategory",
+                                technician: technician,
+                              ),
+                            ),
                   ),
                   Wrap(
                     spacing: 5,
@@ -336,21 +346,31 @@ class ServiceProviderCategory extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: ColorManager.darkGrey),
                     ),
-                    child: Wrap(
-                      spacing: 5,
-                      runSpacing: 5,
-                      alignment: WrapAlignment.start,
-                      children: BlocProvider.of<ServiceProviderCubit>(
-                        context,
-                      ).buildListWidget(
+                    child:
                         BlocProvider.of<ServiceProviderCubit>(
-                          context,
-                        ).activeListSubCategory,
-                        true,
-                        "addSubCategory",
-                        technician: technician,
-                      ),
-                    ),
+                              context,
+                            ).activeListSubCategory.isEmpty
+                            ? Text(
+                              'الرجاء اختيار فئة فرعية',
+                              style: FontManager.s11w400(
+                                color: ColorManager.textHint2,
+                              ),
+                            )
+                            : Wrap(
+                              spacing: 5,
+                              runSpacing: 5,
+                              alignment: WrapAlignment.start,
+                              children: BlocProvider.of<ServiceProviderCubit>(
+                                context,
+                              ).buildListWidget(
+                                BlocProvider.of<ServiceProviderCubit>(
+                                  context,
+                                ).activeListSubCategory,
+                                true,
+                                "addSubCategory",
+                                technician: technician,
+                              ),
+                            ),
                   ),
                   Wrap(
                     spacing: 5,
