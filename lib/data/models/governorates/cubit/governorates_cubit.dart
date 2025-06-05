@@ -11,7 +11,7 @@ class GovernoratesCubit extends Cubit<GovernoratesState> {
   List<DropdownMenuItem<int>> areaDropDownList = [];
   int? governorateChoise;
   List<Governorate> listGovernorate = [];
-  List<Area> listArea = [];
+  List<AreaRegion> listArea = [];
 
   Future<List<Governorate>> getGovernorate() async {
     if (listGovernorate.isEmpty) {
@@ -22,7 +22,7 @@ class GovernoratesCubit extends Cubit<GovernoratesState> {
     return listGovernorate;
   }
 
-  List<Area> changeGovernorate(int? governorateId) {
+  List<AreaRegion> changeGovernorate(int? governorateId) {
     listArea = [];
     if (governorateId != null) {
       governorateChoise = governorateId;

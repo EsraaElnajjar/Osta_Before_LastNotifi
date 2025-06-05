@@ -1,4 +1,4 @@
-import 'package:osta_app/data/model/server_provider/server_provider_model.dart';
+import 'package:osta_app/data/models/technicians/server_provider_controller.dart';
 import 'package:osta_app/screen/home_screen/widget/service_provider_card.dart';
 import 'package:flutter/material.dart';
 

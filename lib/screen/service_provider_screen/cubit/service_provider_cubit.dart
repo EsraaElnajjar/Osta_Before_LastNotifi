@@ -1,8 +1,9 @@
 import 'dart:io';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/model/auth_model/servise_provider_model.dart';
 import 'package:osta_app/data/model/help_category_model/help_category_model.dart';
-import 'package:osta_app/data/model/server_provider/server_provider_model.dart';
+import 'package:osta_app/data/models/technicians/server_provider_controller.dart';
 import 'package:osta_app/data/models/categories/categories.dart';
 import 'package:osta_app/data/models/categories/cubit/categories_cubit.dart';
 import 'package:osta_app/data/models/governorates/cubit/governorates_cubit.dart';
@@ -20,6 +21,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:http/http.dart' as http;
 part 'service_provider_state.dart';
 
 class ServiceProviderCubit extends Cubit<ServiceProviderState> {
@@ -28,7 +30,7 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
   int qutionNumber = 1;
   bool type = true;
   List<Governorate> region = [];
-  List<Area> areas = [];
+  List<AreaRegion> areas = [];
   //get from home
   List<HelpCategoryModel> getListCategory = [];
   List<HelpCategoryModel> getListSubCategory = [];
@@ -37,7 +39,7 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
   List<HelpCategoryModel> getListFeatures = [];
   List<HelpCategoryModel> activeListfeatures = [];
   List<Category> category = [];
-  List<XFile> mediaList = [];
+  XFile? mediaList;
   XFile? profileImage;
   ServiseProviderModel serviseProviderModel = ServiseProviderModel(
     providerType: 'company',
@@ -158,7 +160,7 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
     List<HelpCategoryModel> list,
     bool active,
     String type, {
-    Technician? technician,
+    TechnicianProfile? technician,
   }) {
     List<Widget> l = [];
     switch (type) {
@@ -168,7 +170,9 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
           for (var element in list) {
             bool check =
                 technician == null ||
-                technician.services!.any((ele) => ele.category == element.name);
+                technician.services.any(
+                  (ele) => ele.categoryName == element.name,
+                );
             l.addIf(
               check,
               ServiesTextWidget(
@@ -184,7 +188,9 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
           for (var element in list) {
             bool check =
                 technician == null ||
-                technician.services!.any((ele) => ele.category == element.name);
+                technician.services.any(
+                  (ele) => ele.categoryName == element.name,
+                );
             l.addIf(
               check,
               ServiesTextWidget(
@@ -201,8 +207,8 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
           for (var element in list) {
             bool check =
                 technician == null ||
-                technician.services!.any(
-                  (ele) => ele.subCategory == element.name,
+                technician.services.any(
+                  (ele) => ele.subcategoryName == element.name,
                 );
             l.addIf(
               check,
@@ -219,8 +225,8 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
           for (var element in list) {
             bool check =
                 technician == null ||
-                technician.services!.any(
-                  (ele) => ele.subCategory == element.name,
+                technician.services.any(
+                  (ele) => ele.subcategoryName == element.name,
                 );
             l.addIf(
               check,
@@ -238,7 +244,9 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
           for (var element in list) {
             bool check =
                 technician == null ||
-                technician.services!.any((ele) => ele.category == element.name);
+                technician.services.any(
+                  (ele) => ele.categoryName == element.name,
+                );
             l.addIf(
               check,
               ServiesTextWidget(
@@ -254,7 +262,9 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
           for (var element in list) {
             bool check =
                 technician == null ||
-                technician.services!.any((ele) => ele.category == element.name);
+                technician.services.any(
+                  (ele) => ele.categoryName == element.name,
+                );
             l.addIf(
               check,
               ServiesTextWidget(
@@ -326,7 +336,7 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
 
   void uplodeImage() async {
     var image = ImagePicker();
-    var list = await image.pickMultiImage();
+    var list = await image.pickImage(source: ImageSource.gallery);
     mediaList = list;
     serviseProviderModel.document = mediaList;
     emit(AddImage());
@@ -340,7 +350,7 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
     emit(AddImage());
   }
 
-  void showImage(BuildContext context, int i) async {
+  void showImage(BuildContext context) async {
     Get.dialog(
       AlertDialog(
         contentPadding: EdgeInsets.zero,
@@ -348,7 +358,7 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
           children: [
             SizedBox(
               width: MediaQuery.sizeOf(context).width - 60,
-              child: Image.file(File(mediaList[i].path)),
+              child: Image.file(File(mediaList?.path ?? "")),
             ),
             Positioned(
               top: 10,
@@ -363,7 +373,7 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
                     child: IconButton(
                       onPressed: () {
                         Get.back();
-                        mediaList.remove(mediaList[i]);
+                        mediaList = null;
                         serviseProviderModel.document = mediaList;
                         emit(AddImage());
                       },
@@ -432,7 +442,7 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
     }
   }
 
-  void contenueBotton(BuildContext context) {
+  void contenueBotton(BuildContext context, TechnicianProfile? technician) {
     serviseProviderModel.governorateId =
         BlocProvider.of<HomeCubit>(context).regionId;
     serviseProviderModel.areaId = BlocProvider.of<HomeCubit>(context).areaId;
@@ -464,7 +474,7 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
         colorText: ColorManager.white,
         backgroundColor: ColorManager.red,
       );
-    } else if (serviseProviderModel.document?.isEmpty ?? true) {
+    } else if (serviseProviderModel.document == null) {
       Get.snackbar(
         'خطأ',
         'الرجاء تحميل مرفق واحد على الاٌقل',
@@ -472,7 +482,7 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
         backgroundColor: ColorManager.red,
       );
     } else {
-      getTo(ServiceProviderSetting2());
+      getTo(ServiceProviderSetting2(technician: technician));
     }
   }
 
@@ -544,9 +554,81 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
     }
   }
 
-  void autoFill(BuildContext context, TechnicianProfile profile) {
-    //  serviseProviderModel.governorateId =
-    //     BlocProvider.of<HomeCubit>(context).regionId;
-    // serviseProviderModel.areaId = BlocProvider.of<HomeCubit>(context).areaId;
+  Future<XFile?> getFile(String url) async {
+    http.Response resp = await http.get(Uri.parse(Api.imagePath + url));
+    if (resp.statusCode == 200) {
+      return XFile.fromData(resp.bodyBytes);
+    }
+    return null;
+  }
+
+  void autoFull(BuildContext context, TechnicianProfile? technician) async {
+    //delete evry info add
+    serviseProviderModel = ServiseProviderModel();
+    if (technician != null) {
+      List<int> features = [];
+      List<int> subcategories = [];
+      List<Map<String, String>> qutions = [];
+      var category = BlocProvider.of<CategoriesCubit>(
+        context,
+      ).categoryList.firstWhereOrNull(
+        (element) =>
+            element.translations.first.name ==
+            technician.services.firstOrNull?.categoryName,
+      );
+      addToActiveCategory(category!.id);
+      for (var element in technician.features) {
+        features.add(element.id);
+        addFeatures(element.id);
+      }
+      for (var ele in technician.services) {
+        var s = category.subcategories.firstWhereOrNull(
+          (element) =>
+              element.translations.firstOrNull?.name == ele.subcategoryName,
+        );
+        if (s != null) {
+          subcategories.add(s.id);
+          addToSubActiveCategory(s.id);
+        }
+      }
+      for (int i = 0; i < (technician.faqs?.length ?? 0); i++) {
+        qutions.add({
+          'question': technician.faqs![i].question,
+          'answer': technician.faqs![i].answer,
+        });
+        if (i == 0) {
+          addQution(
+            i,
+            technician.faqs![i].question,
+            technician.faqs![i].answer,
+          );
+        } else {
+          addNewQution();
+          addQution(
+            i,
+            technician.faqs![i].question,
+            technician.faqs![i].answer,
+          );
+        }
+      }
+      serviseProviderModel.governorateId =
+          BlocProvider.of<HomeCubit>(context).regionId = technician.region.id;
+      serviseProviderModel.areaId =
+          BlocProvider.of<HomeCubit>(context).areaId = technician.area.id;
+      serviseProviderModel = ServiseProviderModel(
+        areaId: technician.area.id,
+        categoryId: category.id,
+        description: technician.description,
+        governorateId: technician.region.id,
+        name: technician.name,
+        profileImage: await getFile(technician.profileImage),
+        document: await getFile(technician.documents ?? ""),
+        features: features,
+        subcategories: subcategories,
+        questions: qutions,
+        providerType: technician.type,
+      );
+    }
+    emit(DataReady());
   }
 }

@@ -2,7 +2,7 @@ import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/model/auth_model/auth_login_model.dart';
 import 'package:osta_app/data/model/auth_model/auth_register_model.dart';
 import 'package:osta_app/data/model/auth_model/auth_verify_otp_model.dart';
-import 'package:osta_app/data/model/server_provider/server_provider_model.dart';
+import 'package:osta_app/data/models/technicians/server_provider_controller.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';

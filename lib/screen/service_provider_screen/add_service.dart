@@ -1,6 +1,6 @@
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:osta_app/data/model/server_provider/server_provider_model.dart';
+import 'package:osta_app/data/models/technicians/technicians_profile.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/setting/image_manager.dart';
@@ -17,7 +17,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AddServiceScreen extends StatelessWidget {
   const AddServiceScreen({super.key, this.ticnecal});
-  final Technician? ticnecal;
+  final TechnicianProfile? ticnecal;
   @override
   Widget build(BuildContext context) {
     TextEditingController details = TextEditingController();
@@ -25,8 +25,8 @@ class AddServiceScreen extends StatelessWidget {
 
     LatLng? location;
     if (ticnecal != null) {
-      BlocProvider.of<HomeCubit>(context).regionId = ticnecal!.region!.id;
-      BlocProvider.of<HomeCubit>(context).areaId = ticnecal!.area!.id;
+      BlocProvider.of<HomeCubit>(context).regionId = ticnecal!.region.id;
+      BlocProvider.of<HomeCubit>(context).areaId = ticnecal!.area.id;
     }
     return Scaffold(
       body: SingleChildScrollView(
@@ -269,7 +269,7 @@ class AddServiceScreen extends StatelessWidget {
 
 class ServiceProviderCategory extends StatelessWidget {
   const ServiceProviderCategory({super.key, this.technician});
-  final Technician? technician;
+  final TechnicianProfile? technician;
   @override
   Widget build(BuildContext context) {
     BlocProvider.of<ServiceProviderCubit>(context).clearList();

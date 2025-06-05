@@ -1,6 +1,6 @@
 import 'package:osta_app/data/hostting/api.dart';
-import 'package:osta_app/data/model/server_provider/server_provider_model.dart';
 import 'package:osta_app/data/models/favorites/cubit/favorite_cubit.dart';
+import 'package:osta_app/data/models/technicians/technicians_profile.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/setting/image_manager.dart';
@@ -11,7 +11,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 class ServiceProviderCardInfo extends StatelessWidget {
   const ServiceProviderCardInfo({super.key, this.serverProviderModel});
-  final Technician? serverProviderModel;
+  final TechnicianProfile? serverProviderModel;
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -73,7 +73,7 @@ class ServiceProviderCardInfo extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  '( ${serverProviderModel?.numRate ?? 0} ${TextManager.evaluation} )',
+                  '( ${serverProviderModel?.ratingsCount ?? 0} ${TextManager.evaluation} )',
                   style: FontManager.s8w400,
                 ),
                 SizedBox(width: 3),
@@ -91,7 +91,7 @@ class ServiceProviderCardInfo extends StatelessWidget {
                 scrollDirection: Axis.horizontal,
                 itemBuilder:
                     (context, index) =>
-                        (serverProviderModel?.avrRate ?? 0) > index
+                        (serverProviderModel?.rating ?? 0) > index
                             ? Icon(
                               Icons.star,
                               size: 12,

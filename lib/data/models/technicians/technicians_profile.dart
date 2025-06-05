@@ -1,101 +1,140 @@
 class TechnicianProfile {
-  final bool status;
-  final TechnicianData data;
-
-  TechnicianProfile({required this.status, required this.data});
-
-  factory TechnicianProfile.fromJson(Map<String, dynamic> json) {
-    return TechnicianProfile(
-      status: json['status'],
-      data: TechnicianData.fromJson(json['data']),
-    );
-  }
-}
-
-class TechnicianData {
+  final int id;
   final String name;
   final String profileImage;
   final String description;
   final String address;
+  final Region region;
+  final Area area;
+  final List<Service> services;
   final int rating;
   final int ratingsCount;
   final bool isFastResponder;
   final List<Feature> features;
-  final List<FAQ> faqs;
-  final List<Review> topReviews;
+  final List<FAQ>? faqs;
+  final List<Review>? topReviews;
+  final String? documents;
+  final String type;
 
-  TechnicianData({
+  TechnicianProfile({
+    required this.id,
     required this.name,
     required this.profileImage,
     required this.description,
     required this.address,
+    required this.region,
+    required this.area,
+    required this.services,
     required this.rating,
     required this.ratingsCount,
     required this.isFastResponder,
     required this.features,
     required this.faqs,
     required this.topReviews,
+    required this.documents,
+    required this.type,
   });
 
-  factory TechnicianData.fromJson(Map<String, dynamic> json) {
-    return TechnicianData(
+  factory TechnicianProfile.fromJson(Map<String, dynamic> json) {
+    return TechnicianProfile(
+      id: json['id'],
       name: json['name'],
       profileImage: json['profile_image'],
       description: json['description'],
-      address: json['address'],
-      rating: json['rating'],
+      documents: json['documents'],
+      type: json['type'],
       ratingsCount: json['ratings_count'],
+      rating: json['rating'],
       isFastResponder: json['is_fast_responder'],
+      region: Region.fromJson(json['region']),
+      area: Area.fromJson(json['area']),
+      address: json['address'],
+      services:
+          (json['services'] as List).map((e) => Service.fromJson(e)).toList(),
       features:
           (json['features'] as List).map((e) => Feature.fromJson(e)).toList(),
-      faqs: (json['faqs'] as List).map((e) => FAQ.fromJson(e)).toList(),
+      faqs:
+          json.containsKey('faqs')
+              ? (json['faqs'] as List).map((e) => FAQ.fromJson(e)).toList()
+              : null,
       topReviews:
-          (json['top_reviews'] as List).map((e) => Review.fromJson(e)).toList(),
+          json.containsKey('top_reviews')
+              ? (json['top_reviews'] as List)
+                  .map((e) => Review.fromJson(e))
+                  .toList()
+              : null,
+    );
+  }
+}
+
+class Region {
+  final int id;
+  final String name;
+
+  Region({required this.id, required this.name});
+
+  factory Region.fromJson(Map<String, dynamic> json) {
+    return Region(id: json['id'], name: json['name']);
+  }
+}
+
+class Area {
+  final int id;
+  final String name;
+
+  Area({required this.id, required this.name});
+
+  factory Area.fromJson(Map<String, dynamic> json) {
+    return Area(id: json['id'], name: json['name']);
+  }
+}
+
+class Service {
+  final String subcategoryName;
+  final String categoryName;
+
+  Service({required this.subcategoryName, required this.categoryName});
+
+  factory Service.fromJson(Map<String, dynamic> json) {
+    return Service(
+      subcategoryName: json['subcategory_name'],
+      categoryName: json['category_name'],
     );
   }
 }
 
 class Feature {
   final int id;
-  final String createdAt;
-  final String updatedAt;
-  final List<Translation> translations;
+  final List<FeatureTranslation> translations;
 
-  Feature({
-    required this.id,
-    required this.createdAt,
-    required this.updatedAt,
-    required this.translations,
-  });
+  Feature({required this.id, required this.translations});
 
   factory Feature.fromJson(Map<String, dynamic> json) {
     return Feature(
       id: json['id'],
-      createdAt: json['created_at'],
-      updatedAt: json['updated_at'],
       translations:
           (json['translations'] as List)
-              .map((e) => Translation.fromJson(e))
+              .map((e) => FeatureTranslation.fromJson(e))
               .toList(),
     );
   }
 }
 
-class Translation {
+class FeatureTranslation {
   final int id;
   final int featureId;
   final String languageCode;
   final String name;
 
-  Translation({
+  FeatureTranslation({
     required this.id,
     required this.featureId,
     required this.languageCode,
     required this.name,
   });
 
-  factory Translation.fromJson(Map<String, dynamic> json) {
-    return Translation(
+  factory FeatureTranslation.fromJson(Map<String, dynamic> json) {
+    return FeatureTranslation(
       id: json['id'],
       featureId: json['feature_id'],
       languageCode: json['language_code'],
@@ -126,7 +165,7 @@ class Review {
   Review({
     required this.id,
     required this.rating,
-    required this.name,
+    this.name,
     required this.date,
     required this.profileImage,
     required this.review,
@@ -143,7 +182,3 @@ class Review {
     );
   }
 }
-
-
-///api/getalldetails?technician_id=1
-///without token

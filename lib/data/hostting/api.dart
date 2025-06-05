@@ -43,7 +43,7 @@ class Api {
   static String sendMessage = "/api/messages/send";
   static String topRatedTechnicians = "/api/top-rated-technicians";
   static String loctionTechnicians(double lati, double long) =>
-      "/api/nearby-or-by-governorate?latitude=$lati&longitude=$long";
+      "/api/nearby-or-by-governorate?latitude=$lati&longitude=$long&language_code=ar";
   static String regionTechnicians(int region, int area) =>
       "/api/nearby-or-by-governorate?governorate_id=$region&area_id=$area";
   static String addToFavorite(int id) =>

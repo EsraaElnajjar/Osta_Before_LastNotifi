@@ -109,7 +109,7 @@ class RivewOrder extends StatelessWidget {
                 height: 131,
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
-                  itemCount: snapshot.data?.data.comments.length ?? 5,
+                  itemCount: snapshot.data?.data.comments.length ?? 1,
                   itemBuilder: (context, index) {
                     if (snapshot.data?.data.comments.isEmpty ?? false) {
                       return Center(child: Text('لا يوجد تقييمات لعرضها!'));
@@ -191,7 +191,7 @@ class TicnicalPublicOrder extends StatelessWidget {
           future: BlocProvider.of<OrderCubit>(context).getPublicOrder(context),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.done &&
-                snapshot.data!.isEmpty) {
+                (snapshot.data?.isEmpty ?? true)) {
               return Center(child: Text('لا يوجد طلبات لعرضها'));
             }
             return SizedBox(
@@ -200,7 +200,7 @@ class TicnicalPublicOrder extends StatelessWidget {
               child: Skeletonizer(
                 enabled: snapshot.connectionState == ConnectionState.waiting,
                 child: ListView.builder(
-                  itemCount: snapshot.data?.length ?? 5,
+                  itemCount: snapshot.data?.length,
                   scrollDirection: Axis.horizontal,
                   itemBuilder: (context, index) {
                     if (index == 0) {
@@ -210,7 +210,7 @@ class TicnicalPublicOrder extends StatelessWidget {
                         withOffer: true,
                       );
                     }
-                    if (index == snapshot.data!.length - 1) {
+                    if (index == (snapshot.data?.length ?? 0 - 1)) {
                       return ServesProviderOrder(
                         isLast: true,
                         order: snapshot.data?[index],

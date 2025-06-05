@@ -1,5 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:osta_app/data/hostting/api.dart';
+import 'package:osta_app/data/models/technicians/technicians_controller.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/setting/image_manager.dart';
@@ -11,6 +13,7 @@ import 'package:osta_app/screen/service_provider_screen/service_provider_setting
 import 'package:osta_app/screen/widget/transition_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -21,190 +24,196 @@ class ProfileScreen extends StatelessWidget {
       body: SizedBox(
         height: MediaQuery.sizeOf(context).height,
         width: MediaQuery.sizeOf(context).width,
-        child: Stack(
-          children: [
-            Image.asset(
-              ImageManager.person2,
-              height: 240,
-              width: MediaQuery.sizeOf(context).width,
-              fit: BoxFit.cover,
-            ),
-            Container(
-              height: 240,
-              width: MediaQuery.sizeOf(context).width,
-              color: ColorManager.lightPrimary1,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+        child: FutureBuilder(
+          future: TechniciansController().getProfileByToken(),
+          initialData: null,
+          builder: (context, snapshot) {
+            return Skeletonizer(
+              enabled: snapshot.connectionState == ConnectionState.waiting,
+              child: Stack(
                 children: [
-                  SvgPicture.asset(ImageManager.logo2, height: 40, width: 74),
-                  SizedBox(height: 10),
-                  Text(
-                    'أحمد الاحمد',
-                    style: FontManager.s16w700(color: ColorManager.white),
-                  ),
-                ],
-              ),
-            ),
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: Container(
-                width: MediaQuery.sizeOf(context).width,
-                height: MediaQuery.sizeOf(context).height - 200,
-                decoration: BoxDecoration(
-                  color: ColorManager.lightGrey,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(40),
-                    topRight: Radius.circular(40),
-                  ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: SingleChildScrollView(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          children: [
-                            Container(
-                              padding: EdgeInsets.all(20),
-                              margin: EdgeInsets.only(
-                                top: 20,
-                                left: 20,
-                                right: 20,
-                              ),
-                              decoration: BoxDecoration(
-                                color: ColorManager.white,
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              child: Column(
-                                children: [
-                                  ProfileOption(
-                                    press: () {
-                                      var storage = GetStorage();
-                                      var type = storage.read('type');
-                                      type == "client"
-                                          ? getTo(UpdateProfile())
-                                          : getTo(ServiceProviderSetting());
-                                    },
-                                    icon: Icons.person_outlined,
-                                    text: TextManager.personalAccount,
-                                  ),
-                                  ProfileOption(
-                                    icon: Icons.stars_outlined,
-                                    text: TextManager.evaluationApp,
-                                  ),
-                                  ProfileOption(
-                                    icon: Icons.join_full,
-                                    text: TextManager.joinService,
-                                    isEnd: true,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Container(
-                              padding: EdgeInsets.all(20),
-                              margin: EdgeInsets.only(
-                                left: 20,
-                                right: 20,
-                                top: 40,
-                              ),
-                              decoration: BoxDecoration(
-                                color: ColorManager.white,
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              child: Column(
-                                children: [
-                                  ProfileOption(
-                                    icon: Icons.chat_bubble_outline,
-                                    text: TextManager.contactUs,
-                                  ),
-                                  // ProfileOption(
-                                  //   icon: Icons.warning_amber_rounded,
-                                  //   text: 'إضافة شكوى',
-                                  //   press:
-                                  //       () =>
-                                  //           BlocProvider.of<AuthCubit>(
-                                  //             context,
-                                  //           ).sendReport(),
-                                  // ),
-                                  ProfileOption(
-                                    press: () => getTo(AbutUs()),
-                                    icon: Icons.question_mark_sharp,
-                                    text: TextManager.aboutUs,
-                                  ),
-                                  ProfileOption(
-                                    icon: Icons.privacy_tip_outlined,
-                                    text: TextManager.privacyPolicy,
-                                    isEnd: true,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
+                  Image.network(
+                    Api.imagePath + (snapshot.data?.profileImage ?? ""),
+                    height: 240,
+                    width: MediaQuery.sizeOf(context).width,
+                    fit: BoxFit.cover,
+                    errorBuilder:
+                        (context, error, stackTrace) => Image.asset(
+                          ImageManager.person2,
+                          height: 240,
+                          width: MediaQuery.sizeOf(context).width,
+                          fit: BoxFit.cover,
                         ),
-                        SizedBox(height: 20),
-                        Column(
-                          children: [
-                            SizedBox(
-                              width: MediaQuery.sizeOf(context).width - 80,
-                              height: 40,
-                              child: ElevatedButton(
-                                onPressed:
-                                    () =>
-                                        BlocProvider.of<AuthCubit>(
-                                          context,
-                                        ).logout(),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    // Row(
-                                    //   children: [
-                                    // Icon(
-                                    //   Icons.logout,
-                                    //   color: ColorManager.white,
-                                    // ),
-                                    // SizedBox(width: 5),
-                                    Text(
-                                      TextManager.logout,
-                                      style: FontManager.s12w700(
-                                        color: ColorManager.white,
-                                      ),
-                                    ),
-                                    //   ],
-                                    // ),
-                                    Container(
-                                      height: 26,
-                                      width: 26,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(50),
-                                        color: ColorManager.white,
-                                      ),
-                                      child: Center(
-                                        child: Icon(
-                                          Icons.arrow_forward_ios,
-                                          size: 15,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            SizedBox(height: 30),
-                            Text(TextManager.version),
-                            SizedBox(height: 40),
-                          ],
+                  ),
+                  Container(
+                    height: 240,
+                    width: MediaQuery.sizeOf(context).width,
+                    color: ColorManager.lightPrimary1,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SvgPicture.asset(
+                          ImageManager.logo2,
+                          height: 40,
+                          width: 74,
+                        ),
+                        SizedBox(height: 10),
+                        Text(
+                          snapshot.data?.name ?? "",
+                          style: FontManager.s16w700(color: ColorManager.white),
                         ),
                       ],
                     ),
                   ),
-                ),
+                  Positioned(
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    child: Container(
+                      width: MediaQuery.sizeOf(context).width,
+                      height: MediaQuery.sizeOf(context).height - 200,
+                      decoration: BoxDecoration(
+                        color: ColorManager.lightGrey,
+                        borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(40),
+                          topRight: Radius.circular(40),
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Column(
+                                children: [
+                                  Container(
+                                    padding: EdgeInsets.all(20),
+                                    margin: EdgeInsets.only(
+                                      top: 20,
+                                      left: 20,
+                                      right: 20,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: ColorManager.white,
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        ProfileOption(
+                                          press: () {
+                                            var storage = GetStorage();
+                                            var type = storage.read('type');
+                                            type == "client"
+                                                ? getTo(UpdateProfile())
+                                                : getTo(
+                                                  ServiceProviderSetting(),
+                                                );
+                                          },
+                                          icon: Icons.person_outlined,
+                                          text: TextManager.personalAccount,
+                                        ),
+                                        ProfileOption(
+                                          icon: Icons.stars_outlined,
+                                          text: TextManager.evaluationApp,
+                                        ),
+                                        ProfileOption(
+                                          icon: Icons.join_full,
+                                          text: TextManager.joinService,
+                                          isEnd: true,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: EdgeInsets.all(20),
+                                    margin: EdgeInsets.only(
+                                      left: 20,
+                                      right: 20,
+                                      top: 40,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: ColorManager.white,
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        ProfileOption(
+                                          icon: Icons.chat_bubble_outline,
+                                          text: TextManager.contactUs,
+                                        ),
+                                        ProfileOption(
+                                          press: () => getTo(AbutUs()),
+                                          icon: Icons.question_mark_sharp,
+                                          text: TextManager.aboutUs,
+                                        ),
+                                        ProfileOption(
+                                          icon: Icons.privacy_tip_outlined,
+                                          text: TextManager.privacyPolicy,
+                                          isEnd: true,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              SizedBox(height: 20),
+                              Column(
+                                children: [
+                                  SizedBox(
+                                    width:
+                                        MediaQuery.sizeOf(context).width - 80,
+                                    height: 40,
+                                    child: ElevatedButton(
+                                      onPressed:
+                                          () =>
+                                              BlocProvider.of<AuthCubit>(
+                                                context,
+                                              ).logout(),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            TextManager.logout,
+                                            style: FontManager.s12w700(
+                                              color: ColorManager.white,
+                                            ),
+                                          ),
+                                          Container(
+                                            height: 26,
+                                            width: 26,
+                                            decoration: BoxDecoration(
+                                              borderRadius:
+                                                  BorderRadius.circular(50),
+                                              color: ColorManager.white,
+                                            ),
+                                            child: Center(
+                                              child: Icon(
+                                                Icons.arrow_forward_ios,
+                                                size: 15,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(height: 30),
+                                  Text(TextManager.version),
+                                  SizedBox(height: 40),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
+            );
+          },
         ),
       ),
     );

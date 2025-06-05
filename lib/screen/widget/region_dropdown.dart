@@ -7,9 +7,9 @@ import 'package:get_storage/get_storage.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class RegionDropdown extends StatelessWidget {
-  const RegionDropdown({super.key, this.color});
+  const RegionDropdown({super.key, this.color, this.value});
   final Color? color;
-
+  final int? value;
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -30,7 +30,7 @@ class RegionDropdown extends StatelessWidget {
               return Skeletonizer(
                 enabled: snapshot.connectionState == ConnectionState.waiting,
                 child: DropdownButtonFormField<int>(
-                  value: regionId == null ? null : regionId['id'],
+                  value: value ?? (regionId == null ? null : regionId['id']),
                   items:
                       BlocProvider.of<GovernoratesCubit>(
                         context,

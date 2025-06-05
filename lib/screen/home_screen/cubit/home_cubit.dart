@@ -1,10 +1,11 @@
 import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/model/help_category_model/help_category_model.dart';
-import 'package:osta_app/data/model/server_provider/server_provider_model.dart';
+import 'package:osta_app/data/models/technicians/server_provider_controller.dart';
 import 'package:osta_app/data/models/categories/categories.dart';
 import 'package:osta_app/data/models/categories/cubit/categories_cubit.dart';
 import 'package:osta_app/data/models/favorites/cubit/favorite_cubit.dart';
 import 'package:osta_app/data/models/governorates/cubit/governorates_cubit.dart';
+import 'package:osta_app/data/models/technicians/technicians_profile.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/setting/image_manager.dart';
@@ -43,9 +44,9 @@ class HomeCubit extends Cubit<HomeState> {
   int page = 0;
   List<HelpCategoryModel> textCategory = [];
   int textCategoryChaice = -1;
-  List<Technician> listServerProviderByLocation = [];
-  List<Technician> listServerProviderByLocationWithFilter = [];
-  List<Technician> listServerProviderByRate = [];
+  List<TechnicianProfile> listServerProviderByLocation = [];
+  List<TechnicianProfile> listServerProviderByLocationWithFilter = [];
+  List<TechnicianProfile> listServerProviderByRate = [];
   int? categoryFilter;
   //appbar
   void alertButtom() {}
@@ -144,7 +145,7 @@ class HomeCubit extends Cubit<HomeState> {
 
   //ADS
   void adsButton(int? id) {
-    getTo(ServiceProviderScreen());
+    getTo(ServiceProviderScreen(id: id ?? -1));
   }
 
   List<String> getAds() {
@@ -436,8 +437,9 @@ class HomeCubit extends Cubit<HomeState> {
       listServerProviderByLocationWithFilter =
           listServerProviderByLocation
               .where(
-                (element) =>
-                    element.services!.any((element) => element.category == s),
+                (element) => element.services.any(
+                  (element) => element.categoryName == s,
+                ),
               )
               .toList();
     }
@@ -445,77 +447,97 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   //ServiceProviderCard
-  List<Widget> toDoList(Technician? serverProvider, {bool? isCard}) {
+  List<Widget> toDoList(TechnicianProfile? serverProvider, {bool? isCard}) {
     List<Widget> list = [];
-    for (var element in serverProvider?.services ?? List.empty()) {
-      list.add(TodoWidget(text: element.subCategory ?? ""));
+    for (Service element in serverProvider?.services ?? List.empty()) {
+      list.add(TodoWidget(text: element.subcategoryName));
     }
     if (isCard ?? false) {
       return list.sublist(
         0,
-        (serverProvider?.services?.length ?? 0) > 3
+        (serverProvider?.services.length ?? 0) > 3
             ? 3
-            : serverProvider?.services?.length,
+            : serverProvider?.services.length,
       );
     }
     return list;
   }
 
-  List<Widget> notesList(Technician? serverProvider) => [
-    NotestWidget(text: 'تقسيط على دفعات'),
-    NotestWidget(text: 'ميزة'),
-    NotestWidget(text: 'ضمان 30 يوم'),
-  ];
-  List<Widget> notesListWithBorder() => [
-    Container(
-      height: 23,
-      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-      decoration: BoxDecoration(
-        color: ColorManager.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: ColorManager.lightGrey),
-      ),
-      child: Text(
-        'تقسيط على دفعات',
-        style: FontManager.s10w400(color: ColorManager.textHint),
-      ),
-    ),
-    Container(
-      height: 23,
-      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-      decoration: BoxDecoration(
-        color: ColorManager.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: ColorManager.lightGrey),
-      ),
-      child: Text(
-        'ميزة',
-        style: FontManager.s10w400(color: ColorManager.textHint),
-      ),
-    ),
-    Container(
-      height: 23,
-      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-      decoration: BoxDecoration(
-        color: ColorManager.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: ColorManager.lightGrey),
-      ),
-      child: Text(
-        'ضمان 30 يوم',
-        style: FontManager.s10w400(color: ColorManager.textHint),
-      ),
-    ),
-  ];
-  void showDetails() => getTo(ServiceProviderScreen());
+  List<Widget> notesList(TechnicianProfile? serverProvider) {
+    List<Widget> list = [];
+    if (serverProvider != null) {
+      for (var element in serverProvider.features) {
+        list.add(
+          NotestWidget(text: element.translations.firstOrNull?.name ?? ""),
+        );
+      }
+    }
+    return list;
+    // [
+    //   NotestWidget(text: 'تقسيط على دفعات'),
+    //   NotestWidget(text: 'ميزة'),
+    //   NotestWidget(text: 'ضمان 30 يوم'),
+    // ];
+  }
+
+  List<Widget> notesListWithBorder(TechnicianProfile? technician) {
+    List<Widget> list = [];
+    if (technician != null) {
+      for (var element in technician.services) {
+        list.add(
+          Container(
+            height: 23,
+            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+            decoration: BoxDecoration(
+              color: ColorManager.white,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: ColorManager.lightGrey),
+            ),
+            child: Text(
+              element.subcategoryName,
+              style: FontManager.s10w400(color: ColorManager.textHint),
+            ),
+          ),
+        );
+      }
+    }
+    return list;
+    // Container(
+    //   height: 23,
+    //   padding: EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+    //   decoration: BoxDecoration(
+    //     color: ColorManager.white,
+    //     borderRadius: BorderRadius.circular(8),
+    //     border: Border.all(color: ColorManager.lightGrey),
+    //   ),
+    //   child: Text(
+    //     'ميزة',
+    //     style: FontManager.s10w400(color: ColorManager.textHint),
+    //   ),
+    // ),
+    // Container(
+    //   height: 23,
+    //   padding: EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+    //   decoration: BoxDecoration(
+    //     color: ColorManager.white,
+    //     borderRadius: BorderRadius.circular(8),
+    //     border: Border.all(color: ColorManager.lightGrey),
+    //   ),
+    //   child: Text(
+    //     'ضمان 30 يوم',
+    //     style: FontManager.s10w400(color: ColorManager.textHint),
+    //   ),
+    // ),
+  }
+
+  void showDetails(int id) => getTo(ServiceProviderScreen(id: id));
   void addRequst(Widget screen) async {
     progressDialog();
     var b = await AuthCubit().checkToken();
-    Get.back();
     if (b) {
-      getTo(screen);
+      getOff(screen);
     } else {
-      getTo(LoginScreen(screen: screen));
+      getOff(LoginScreen(screen: screen));
     }
   }
 
@@ -525,7 +547,7 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   void showAllComment() {}
-  Future<List<Technician>> getServirProvider(
+  Future<List<TechnicianProfile>> getServirProvider(
     BuildContext context,
     bool byRate,
   ) async {
@@ -535,7 +557,7 @@ class HomeCubit extends Cubit<HomeState> {
         return listServerProviderByRate;
       }
       var res = await ServerProviderController().getServerProvederByRate();
-      listServerProviderByRate = res?.data ?? [];
+      listServerProviderByRate = res;
       return listServerProviderByRate;
     } else {
       if (listServerProviderByLocation.isNotEmpty) {
@@ -543,7 +565,7 @@ class HomeCubit extends Cubit<HomeState> {
         return listServerProviderByLocationWithFilter;
       }
       var res = await ServerProviderController().getServerProvederByLocation();
-      listServerProviderByLocation = res?.data ?? [];
+      listServerProviderByLocation = res;
       if (textCategoryChaice == -1) {
         listServerProviderByLocationWithFilter = listServerProviderByLocation;
       } else {
@@ -554,8 +576,9 @@ class HomeCubit extends Cubit<HomeState> {
         listServerProviderByLocationWithFilter =
             listServerProviderByLocation
                 .where(
-                  (element) =>
-                      element.services!.any((element) => element.category == s),
+                  (element) => element.services.any(
+                    (element) => element.categoryName == s,
+                  ),
                 )
                 .toList();
       }

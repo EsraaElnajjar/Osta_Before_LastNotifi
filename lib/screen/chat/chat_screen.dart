@@ -23,7 +23,12 @@ class ChatScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScreenApp(
       withoutFloatingButton: true,
-      appbar: chatAppbar(context, userName: userName, userImage: userImage),
+      appbar: chatAppbar(
+        context,
+        userName: userName,
+        userImage: userImage,
+        id: userId,
+      ),
       body: FutureBuilder(
         future: BlocProvider.of<ChatsCubit>(context).startNewChat(userId),
         builder: (context, snapshot) {

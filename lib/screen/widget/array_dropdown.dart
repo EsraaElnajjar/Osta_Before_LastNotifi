@@ -6,8 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ArrayDropdown extends StatelessWidget {
-  const ArrayDropdown({super.key, this.color});
+  const ArrayDropdown({super.key, this.color, this.value});
   final Color? color;
+  final int? value;
   @override
   Widget build(BuildContext context) {
     // ignore: unused_local_variable
@@ -23,6 +24,7 @@ class ArrayDropdown extends StatelessWidget {
           child: BlocBuilder<GovernoratesCubit, GovernoratesState>(
             builder: (context, state) {
               return DropdownButtonFormField<int>(
+                value: value,
                 items:
                     BlocProvider.of<GovernoratesCubit>(
                       context,

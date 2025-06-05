@@ -1,5 +1,6 @@
-import 'package:osta_app/data/model/server_provider/server_provider_model.dart';
+import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/models/favorites/cubit/favorite_cubit.dart';
+import 'package:osta_app/data/models/technicians/technicians_profile.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/setting/image_manager.dart';
@@ -11,14 +12,18 @@ import 'package:flutter_svg/svg.dart';
 
 class ServiceProviderInfoImage extends StatelessWidget {
   const ServiceProviderInfoImage({super.key, this.serviseProviderModel});
-  final Technician? serviseProviderModel;
+  final TechnicianProfile? serviseProviderModel;
   @override
   Widget build(BuildContext context) {
     return Container(
       width: MediaQuery.sizeOf(context).width,
       height: MediaQuery.sizeOf(context).width / 1.5,
       decoration: BoxDecoration(
-        image: DecorationImage(image: AssetImage(ImageManager.person2)),
+        image: DecorationImage(
+          image: NetworkImage(
+            Api.imagePath + (serviseProviderModel?.profileImage ?? ""),
+          ),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.only(
@@ -58,7 +63,7 @@ class ServiceProviderInfoImage extends StatelessWidget {
                       onPressed:
                           () => BlocProvider.of<FavoriteCubit>(
                             context,
-                          ).addToFavorite(0),
+                          ).addToFavorite(serviseProviderModel?.id ?? -1),
                       icon: Container(
                         width: 37,
                         height: 37,
@@ -89,48 +94,70 @@ class ServiceProviderInfoImage extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(
-                  width: 61,
-                  height: 17,
-                  color: ColorManager.lightPrimary2,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      Text(
-                        TextManager.quickResponse,
-                        style: FontManager.s8w700,
-                      ),
-                      SvgPicture.asset(ImageManager.fire),
-                    ],
+                Visibility(
+                  visible: serviseProviderModel?.isFastResponder ?? false,
+                  child: Container(
+                    width: 61,
+                    height: 17,
+                    color: ColorManager.lightPrimary2,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        Text(
+                          TextManager.quickResponse,
+                          style: FontManager.s8w700,
+                        ),
+                        SvgPicture.asset(ImageManager.fire),
+                      ],
+                    ),
                   ),
                 ),
                 Row(
                   children: [
-                    Column(
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              '( ( 1.8K ${TextManager.review} ) 5.0  )',
-                              style: FontManager.s12w400Wc(ColorManager.grey),
-                            ),
-                          ],
-                        ),
-                        SizedBox(
-                          height: 12,
-                          child: ListView.builder(
-                            shrinkWrap: true,
-                            itemCount: 5,
-                            scrollDirection: Axis.horizontal,
-                            itemBuilder:
-                                (context, index) => Icon(
-                                  Icons.star,
-                                  size: 20,
-                                  color: ColorManager.gold,
+                    Container(
+                      padding: EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        color: ColorManager.white,
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      child: Column(
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                '( ( ${serviseProviderModel?.ratingsCount ?? 0}K ${TextManager.review} ) ${serviseProviderModel?.rating ?? 0}  )',
+                                style: FontManager.s8w400wC(
+                                  color: ColorManager.black,
                                 ),
+                              ),
+                            ],
                           ),
-                        ),
-                      ],
+                          SizedBox(
+                            height: 12,
+                            child: ListView.builder(
+                              shrinkWrap: true,
+                              itemCount: 5,
+                              scrollDirection: Axis.horizontal,
+                              itemBuilder: (context, index) {
+                                if ((serviseProviderModel?.rating ?? 0) <=
+                                    index) {
+                                  return Icon(
+                                    Icons.star,
+                                    size: 12,
+                                    color: ColorManager.gold,
+                                  );
+                                } else {
+                                  return Icon(
+                                    Icons.star_border,
+                                    size: 12,
+                                    color: ColorManager.darkGrey2,
+                                  );
+                                }
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                     IconButton(
                       onPressed: () {},

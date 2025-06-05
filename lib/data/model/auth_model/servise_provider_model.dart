@@ -8,7 +8,7 @@ class ServiseProviderModel {
   late List<int>? subcategories;
   late int? governorateId;
   late int? areaId;
-  late List<XFile>? document;
+  late XFile? document;
   late XFile? profileImage;
   late String? description;
   late List<int>? features;

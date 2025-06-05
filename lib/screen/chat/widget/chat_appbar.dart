@@ -1,3 +1,4 @@
+import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/setting/image_manager.dart';
@@ -14,6 +15,7 @@ AppBar chatAppbar(
   BuildContext context, {
   required String userName,
   required String userImage,
+  required int id,
 }) {
   return AppBar(
     toolbarHeight: 102,
@@ -23,7 +25,7 @@ AppBar chatAppbar(
       child: CircleAvatar(
         maxRadius: 5,
         minRadius: 5,
-        foregroundImage: NetworkImage(userImage),
+        foregroundImage: NetworkImage(Api.imagePath + userImage),
       ),
     ),
     title: Column(
@@ -31,7 +33,7 @@ AppBar chatAppbar(
       children: [
         Text(userName, style: FontManager.s16w400()),
         InkWell(
-          onTap: () => getTo(ServiceProviderScreen()),
+          onTap: () => getTo(ServiceProviderScreen(id: id)),
           child: Text(
             TextManager.clickToViewDetails,
             style: FontManager.s12w400(color: ColorManager.textHint2),

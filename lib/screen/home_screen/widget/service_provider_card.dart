@@ -1,4 +1,4 @@
-import 'package:osta_app/data/model/server_provider/server_provider_model.dart';
+import 'package:osta_app/data/models/technicians/technicians_profile.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
@@ -20,7 +20,7 @@ class ServiceProviderCard extends StatelessWidget {
   final bool? withOutAddOrder;
   final bool? isFirst;
   final bool? isEnd;
-  final Technician? serverProviderModel;
+  final TechnicianProfile? serverProviderModel;
   @override
   Widget build(BuildContext context) {
     var marging = EdgeInsets.all(8);
@@ -53,7 +53,7 @@ class ServiceProviderCard extends StatelessWidget {
                 style: FontManager.s12w700(),
               ),
               Text(
-                serverProviderModel?.location ?? "",
+                serverProviderModel?.address ?? "",
                 style: FontManager.s10w400(color: ColorManager.darkGrey),
               ),
             ],
@@ -86,7 +86,10 @@ class ServiceProviderCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               ServiceProviderCardButton(
-                press: () => BlocProvider.of<HomeCubit>(context).showDetails(),
+                press:
+                    () => BlocProvider.of<HomeCubit>(
+                      context,
+                    ).showDetails(serverProviderModel?.id ?? -1),
                 text: TextManager.viewDetails,
                 color:
                     withOutAddOrder ?? false

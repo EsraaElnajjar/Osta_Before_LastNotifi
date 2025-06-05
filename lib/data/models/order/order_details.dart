@@ -1,4 +1,4 @@
-import 'package:osta_app/data/model/server_provider/server_provider_model.dart';
+import 'package:osta_app/data/models/technicians/technicians_profile.dart';
 
 class OrderDetails {
   //bool status;
@@ -31,7 +31,7 @@ class Data {
   String status;
   String createdAt;
   String updatedAt;
-  Technician technician;
+  TechnicianProfile technician;
   Category category;
   List<OrderSubservice> orderSubservices;
   List<OrderImage> orderImages;
@@ -73,7 +73,7 @@ class Data {
       status: json['status'],
       createdAt: json['created_at'],
       updatedAt: json['updated_at'],
-      technician: Technician.fromJson(json['technician']),
+      technician: TechnicianProfile.fromJson(json['technician']),
       category: Category.fromJson(json['category']),
       orderSubservices:
           (json['order_subservices'] as List)
@@ -311,7 +311,7 @@ class Offer {
   String? note;
   String createdAt;
   String updatedAt;
-  Technician technician;
+  TechnicianProfile technician;
 
   Offer({
     required this.id,
@@ -333,7 +333,7 @@ class Offer {
       note: json['note'],
       createdAt: json['created_at'],
       updatedAt: json['updated_at'],
-      technician: Technician.fromJson(json['technician']),
+      technician: TechnicianProfile.fromJson(json['technician']),
     );
   }
 }

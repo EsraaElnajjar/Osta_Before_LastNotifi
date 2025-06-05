@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:osta_app/data/models/technicians/technicians_profile.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/setting/image_manager.dart';
@@ -10,14 +11,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_storage/get_storage.dart';
 
 class ServiceProviderSetting2 extends StatelessWidget {
-  const ServiceProviderSetting2({super.key});
-
+  const ServiceProviderSetting2({super.key, this.technician});
+  final TechnicianProfile? technician;
   @override
   Widget build(BuildContext context) {
     var storge = GetStorage();
     return ScreenApp(
       withoutFloatingButton: true,
-      appbar: setting2Appbar(context),
+      appbar: setting2Appbar(context, technician),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
@@ -25,6 +26,7 @@ class ServiceProviderSetting2 extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               TextFormField(
+                initialValue: technician?.name,
                 onChanged:
                     (val) =>
                         BlocProvider.of<ServiceProviderCubit>(context)
@@ -61,6 +63,7 @@ class ServiceProviderSetting2 extends StatelessWidget {
                   color: ColorManager.lightGrey,
                 ),
                 child: TextFormField(
+                  initialValue: technician?.description,
                   onChanged:
                       (val) =>
                           BlocProvider.of<ServiceProviderCubit>(context)
@@ -198,7 +201,7 @@ class Features extends StatelessWidget {
   }
 }
 
-AppBar setting2Appbar(BuildContext context) {
+AppBar setting2Appbar(BuildContext context, TechnicianProfile? technician) {
   return AppBar(
     leadingWidth: 0,
     leading: SizedBox(),
