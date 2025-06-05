@@ -25,7 +25,7 @@ class ProfileScreen extends StatelessWidget {
         height: MediaQuery.sizeOf(context).height,
         width: MediaQuery.sizeOf(context).width,
         child: FutureBuilder(
-          future: TechniciansController().getProfileByToken(),
+          future: TechniciansController().getProfileByToken(context),
           initialData: null,
           builder: (context, snapshot) {
             return Skeletonizer(
@@ -107,7 +107,9 @@ class ProfileScreen extends StatelessWidget {
                                             type == "client"
                                                 ? getTo(UpdateProfile())
                                                 : getTo(
-                                                  ServiceProviderSetting(),
+                                                  ServiceProviderSetting(
+                                                    technician: snapshot.data,
+                                                  ),
                                                 );
                                           },
                                           icon: Icons.person_outlined,

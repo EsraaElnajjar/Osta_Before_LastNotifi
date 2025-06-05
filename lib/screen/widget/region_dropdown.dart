@@ -23,18 +23,22 @@ class RegionDropdown extends StatelessWidget {
           child: FutureBuilder(
             future:
                 BlocProvider.of<GovernoratesCubit>(context).getGovernorate(),
-            initialData: [],
             builder: (context, snapshot) {
               var storeg = GetStorage();
               var regionId = storeg.read("regionId");
+              var item =
+                  BlocProvider.of<GovernoratesCubit>(
+                    context,
+                  ).regionDropDownList;
+              var val = (regionId == null ? null : regionId['id']);
+              if (item.isNotEmpty && value != null) {
+                val = value;
+              }
               return Skeletonizer(
                 enabled: snapshot.connectionState == ConnectionState.waiting,
                 child: DropdownButtonFormField<int>(
-                  value: value ?? (regionId == null ? null : regionId['id']),
-                  items:
-                      BlocProvider.of<GovernoratesCubit>(
-                        context,
-                      ).regionDropDownList,
+                  value: val,
+                  items: item,
                   onChanged: (val) {
                     BlocProvider.of<HomeCubit>(context).regionId = val;
                     BlocProvider.of<GovernoratesCubit>(

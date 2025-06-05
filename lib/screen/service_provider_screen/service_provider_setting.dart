@@ -1,5 +1,3 @@
-import 'package:osta_app/data/models/governorates/cubit/governorates_cubit.dart';
-import 'package:osta_app/data/models/technicians/technicians_controller.dart';
 import 'package:osta_app/data/models/technicians/technicians_profile.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
@@ -12,22 +10,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class ServiceProviderSetting extends StatelessWidget {
-  const ServiceProviderSetting({super.key});
-
+  const ServiceProviderSetting({super.key, this.technician});
+  final TechnicianProfile? technician;
   @override
   Widget build(BuildContext context) {
     BlocProvider.of<ServiceProviderCubit>(context).clearList();
     return Scaffold(
       body: SingleChildScrollView(
         child: FutureBuilder(
-          future: TechniciansController().getProfileByToken(),
+          future: BlocProvider.of<ServiceProviderCubit>(
+            context,
+          ).autoFull(context, technician),
           initialData: null,
           builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.done) {
-              BlocProvider.of<ServiceProviderCubit>(
-                context,
-              ).autoFull(context, snapshot.data);
-            }
             return Container(
               padding: const EdgeInsets.all(30),
               width: MediaQuery.sizeOf(context).width,
@@ -36,10 +31,10 @@ class ServiceProviderSetting extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    CategorySettingScreen(technician: snapshot.data),
-                    RegionSettingScreen(technician: snapshot.data),
-                    ServiceProviderType(technician: snapshot.data),
-                    UplodeImage(technician: snapshot.data),
+                    CategorySettingScreen(technician: technician),
+                    RegionSettingScreen(technician: technician),
+                    ServiceProviderType(technician: technician),
+                    UplodeImage(technician: technician),
                     SizedBox(height: 30),
                     SizedBox(
                       width: MediaQuery.sizeOf(context).width - 60,
@@ -48,7 +43,7 @@ class ServiceProviderSetting extends StatelessWidget {
                         onPressed:
                             () => BlocProvider.of<ServiceProviderCubit>(
                               context,
-                            ).contenueBotton(context, snapshot.data),
+                            ).contenueBotton(context, technician),
                         child: Text(
                           'استمرار',
                           style: FontManager.s12w700(color: ColorManager.white),
@@ -124,12 +119,23 @@ class UplodeImage extends StatelessWidget {
                           onPressed:
                               () => BlocProvider.of<ServiceProviderCubit>(
                                 context,
-                              ).showImage(context),
+                              ).showImage(
+                                context,
+                                technician?.documents != null,
+                              ),
                           child: Text(
-                            BlocProvider.of<ServiceProviderCubit>(
-                                  context,
-                                ).mediaList?.name ??
-                                "",
+                            (BlocProvider.of<ServiceProviderCubit>(
+                                          context,
+                                        ).mediaList?.name ==
+                                        null ||
+                                    BlocProvider.of<ServiceProviderCubit>(
+                                      context,
+                                    ).mediaList!.name.isEmpty)
+                                ? "image"
+                                : BlocProvider.of<ServiceProviderCubit>(
+                                      context,
+                                    ).mediaList?.name ??
+                                    "image",
                           ),
                         ),
                       ),
@@ -168,6 +174,11 @@ class ServiceProviderType extends StatelessWidget {
   final TechnicianProfile? technician;
   @override
   Widget build(BuildContext context) {
+    if (technician?.type != null) {
+      BlocProvider.of<ServiceProviderCubit>(
+        context,
+      ).changeType(technician!.type == "company");
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -245,11 +256,6 @@ class RegionSettingScreen extends StatelessWidget {
   final TechnicianProfile? technician;
   @override
   Widget build(BuildContext context) {
-    if (technician != null) {
-      BlocProvider.of<GovernoratesCubit>(
-        context,
-      ).changeGovernorate(technician?.region.id);
-    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -257,7 +263,7 @@ class RegionSettingScreen extends StatelessWidget {
         RegionDropdown(value: technician?.region.id),
         SizedBox(height: 10),
         Text('اختر المنطقة', style: FontManager.s12w700()),
-        ArrayDropdown(value: technician?.area.id),
+        ArrayDropdown(),
       ],
     );
   }

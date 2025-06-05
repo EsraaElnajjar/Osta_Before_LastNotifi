@@ -10,6 +10,7 @@ class GovernoratesCubit extends Cubit<GovernoratesState> {
   List<DropdownMenuItem<int>> regionDropDownList = [];
   List<DropdownMenuItem<int>> areaDropDownList = [];
   int? governorateChoise;
+  int? areaChoise;
   List<Governorate> listGovernorate = [];
   List<AreaRegion> listArea = [];
 
@@ -22,7 +23,7 @@ class GovernoratesCubit extends Cubit<GovernoratesState> {
     return listGovernorate;
   }
 
-  List<AreaRegion> changeGovernorate(int? governorateId) {
+  void changeGovernorate(int? governorateId, {int? areaId}) {
     listArea = [];
     if (governorateId != null) {
       governorateChoise = governorateId;
@@ -32,8 +33,9 @@ class GovernoratesCubit extends Cubit<GovernoratesState> {
               .areas;
       getDropDownListAria();
     }
+    areaChoise = areaId;
     emit(ChangeGovernorates());
-    return listArea;
+    //return listArea;
   }
 
   void getDropDownListGovernorate() {

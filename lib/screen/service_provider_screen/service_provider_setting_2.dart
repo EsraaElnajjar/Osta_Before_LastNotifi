@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:osta_app/data/models/technicians/technicians_profile.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
@@ -319,19 +318,24 @@ AppBar setting2Appbar(BuildContext context, TechnicianProfile? technician) {
                   child:
                       BlocBuilder<ServiceProviderCubit, ServiceProviderState>(
                         builder: (context, state) {
-                          return CircleAvatar(
-                            backgroundImage: AssetImage(
-                              ImageManager.profileEmpty,
-                            ),
-                            foregroundImage: FileImage(
-                              File(
+                          return FutureBuilder(
+                            future:
                                 BlocProvider.of<ServiceProviderCubit>(
-                                      context,
-                                    ).profileImage?.path ??
+                                  context,
+                                ).profileImage?.readAsBytes(),
+                            builder:
+                                (context, snapshot) => CircleAvatar(
+                                  backgroundImage: AssetImage(
                                     ImageManager.profileEmpty,
-                              ),
-                            ),
-                            radius: 50,
+                                  ),
+                                  foregroundImage:
+                                      snapshot.data != null
+                                          ? MemoryImage(snapshot.data!)
+                                          : AssetImage(
+                                            ImageManager.profileEmpty,
+                                          ),
+                                  radius: 50,
+                                ),
                           );
                         },
                       ),

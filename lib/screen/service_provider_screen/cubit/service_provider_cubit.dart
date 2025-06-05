@@ -350,7 +350,7 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
     emit(AddImage());
   }
 
-  void showImage(BuildContext context) async {
+  void showImage(BuildContext context, bool fromNet) async {
     Get.dialog(
       AlertDialog(
         contentPadding: EdgeInsets.zero,
@@ -358,7 +358,10 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
           children: [
             SizedBox(
               width: MediaQuery.sizeOf(context).width - 60,
-              child: Image.file(File(mediaList?.path ?? "")),
+              child:
+                  fromNet
+                      ? Image.memory(await mediaList!.readAsBytes())
+                      : Image.file(File(mediaList?.path ?? "")),
             ),
             Positioned(
               top: 10,
@@ -557,15 +560,21 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
   Future<XFile?> getFile(String url) async {
     http.Response resp = await http.get(Uri.parse(Api.imagePath + url));
     if (resp.statusCode == 200) {
-      return XFile.fromData(resp.bodyBytes);
+      var file = XFile.fromData(resp.bodyBytes);
+      return file;
     }
     return null;
   }
 
-  void autoFull(BuildContext context, TechnicianProfile? technician) async {
+  Future<void> autoFull(
+    BuildContext context,
+    TechnicianProfile? technician,
+  ) async {
     //delete evry info add
     serviseProviderModel = ServiseProviderModel();
     if (technician != null) {
+      profileImage = await getFile(technician.profileImage);
+      mediaList = await getFile(technician.documents ?? "");
       List<int> features = [];
       List<int> subcategories = [];
       List<Map<String, String>> qutions = [];
@@ -611,18 +620,21 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
           );
         }
       }
-      serviseProviderModel.governorateId =
-          BlocProvider.of<HomeCubit>(context).regionId = technician.region.id;
-      serviseProviderModel.areaId =
-          BlocProvider.of<HomeCubit>(context).areaId = technician.area.id;
+      BlocProvider.of<HomeCubit>(context).regionId = technician.region.id;
+      BlocProvider.of<HomeCubit>(context).areaId = technician.area.id;
+      BlocProvider.of<GovernoratesCubit>(
+        context,
+      ).changeGovernorate(technician.region.id, areaId: technician.area.id);
+
+      qutionNumber = technician.faqs?.length ?? 1;
       serviseProviderModel = ServiseProviderModel(
         areaId: technician.area.id,
         categoryId: category.id,
         description: technician.description,
         governorateId: technician.region.id,
         name: technician.name,
-        profileImage: await getFile(technician.profileImage),
-        document: await getFile(technician.documents ?? ""),
+        profileImage: profileImage,
+        document: mediaList,
         features: features,
         subcategories: subcategories,
         questions: qutions,

@@ -6,13 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ArrayDropdown extends StatelessWidget {
-  const ArrayDropdown({super.key, this.color, this.value});
+  const ArrayDropdown({super.key, this.color});
   final Color? color;
-  final int? value;
   @override
   Widget build(BuildContext context) {
-    // ignore: unused_local_variable
-    int? value;
     return Column(
       children: [
         SizedBox(height: 5),
@@ -24,7 +21,7 @@ class ArrayDropdown extends StatelessWidget {
           child: BlocBuilder<GovernoratesCubit, GovernoratesState>(
             builder: (context, state) {
               return DropdownButtonFormField<int>(
-                value: value,
+                value: BlocProvider.of<GovernoratesCubit>(context).areaChoise,
                 items:
                     BlocProvider.of<GovernoratesCubit>(
                       context,
@@ -34,7 +31,6 @@ class ArrayDropdown extends StatelessWidget {
                   BlocProvider.of<ServiceProviderCubit>(context)
                       .serviseProviderModel
                       .areaId = val;
-                  value = val;
                 },
                 decoration: InputDecoration(hintText: TextManager.region),
               );

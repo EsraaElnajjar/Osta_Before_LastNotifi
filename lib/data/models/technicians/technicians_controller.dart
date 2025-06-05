@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/models/technicians/technicians_profile.dart';
 
@@ -12,10 +13,11 @@ class TechniciansController {
     return null;
   }
 
-  Future<TechnicianProfile?> getProfileByToken() async {
+  Future<TechnicianProfile?> getProfileByToken(BuildContext context) async {
     var rest = await Api.dioWithToken.get(_getProfileT);
     if (rest.statusCode == 200) {
-      return TechnicianProfile.fromJson(rest.data['data']);
+      var tec = TechnicianProfile.fromJson(rest.data['data']);
+      return tec;
     }
     return null;
   }
