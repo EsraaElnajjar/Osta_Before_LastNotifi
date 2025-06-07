@@ -1,9 +1,12 @@
+import 'package:geolocator/geolocator.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:osta_app/data/models/technicians/technicians_profile.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
 import 'package:osta_app/screen/service_provider_screen/cubit/service_provider_cubit.dart';
 import 'package:osta_app/screen/widget/array_dropdown.dart';
+import 'package:osta_app/screen/widget/progress_dialog.dart';
 import 'package:osta_app/screen/widget/region_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,6 +18,8 @@ class ServiceProviderSetting extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     BlocProvider.of<ServiceProviderCubit>(context).clearList();
+    // ignore: unused_local_variable
+    LatLng? location;
     return Scaffold(
       body: SingleChildScrollView(
         child: FutureBuilder(
@@ -33,6 +38,67 @@ class ServiceProviderSetting extends StatelessWidget {
                   children: [
                     CategorySettingScreen(technician: technician),
                     RegionSettingScreen(technician: technician),
+                    SizedBox(height: 20),
+                    Text('الموقع على الخريطة', style: FontManager.s14w700()),
+                    SizedBox(height: 5),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: ColorManager.primary,
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      padding: EdgeInsets.all(3),
+                      height: 200,
+                      child: Container(
+                        color: ColorManager.white2,
+                        child: FutureBuilder(
+                          future: Geolocator.getCurrentPosition(),
+                          builder: (context, snapshot) {
+                            if (snapshot.connectionState ==
+                                ConnectionState.waiting) {
+                              return ProgressWidget();
+                            }
+                            BlocProvider.of<ServiceProviderCubit>(
+                              context,
+                            ).markers.add(
+                              Marker(
+                                markerId: MarkerId('my'),
+                                position: LatLng(
+                                  snapshot.data?.latitude ?? 0,
+                                  snapshot.data?.longitude ?? 0,
+                                ),
+                              ),
+                            );
+                            return BlocBuilder<
+                              ServiceProviderCubit,
+                              ServiceProviderState
+                            >(
+                              builder: (context, state) {
+                                return GoogleMap(
+                                  markers:
+                                      BlocProvider.of<ServiceProviderCubit>(
+                                        context,
+                                      ).markers,
+                                  myLocationButtonEnabled: true,
+                                  onCameraMove: (position) {
+                                    BlocProvider.of<ServiceProviderCubit>(
+                                      context,
+                                    ).changeLocation(position.target);
+                                    location = position.target;
+                                  },
+                                  initialCameraPosition: CameraPosition(
+                                    zoom: 8,
+                                    target: LatLng(
+                                      snapshot.data?.latitude ?? 0,
+                                      snapshot.data?.longitude ?? 0,
+                                    ),
+                                  ),
+                                );
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                    ),
                     ServiceProviderType(technician: technician),
                     UplodeImage(technician: technician),
                     SizedBox(height: 30),

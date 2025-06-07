@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:osta_app/data/hostting/api.dart';
-import 'package:osta_app/data/model/auth_model/servise_provider_model.dart';
 import 'package:osta_app/data/model/help_category_model/help_category_model.dart';
 import 'package:osta_app/data/models/technicians/server_provider_controller.dart';
 import 'package:osta_app/data/models/categories/categories.dart';
@@ -9,6 +8,7 @@ import 'package:osta_app/data/models/categories/cubit/categories_cubit.dart';
 import 'package:osta_app/data/models/governorates/cubit/governorates_cubit.dart';
 import 'package:osta_app/data/models/governorates/governorates.dart';
 import 'package:osta_app/data/models/technicians/technicians_profile.dart';
+import 'package:osta_app/data/models/technicians/update_profile_technician.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/screen/chat/chat_screen.dart';
 import 'package:osta_app/screen/home_screen/cubit/home_cubit.dart';
@@ -41,7 +41,8 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
   List<Category> category = [];
   XFile? mediaList;
   XFile? profileImage;
-  ServiseProviderModel serviseProviderModel = ServiseProviderModel(
+  LatLng? location;
+  UpdateProfileTechnician serviseProviderModel = UpdateProfileTechnician(
     providerType: 'company',
   );
   void chatWithServiceProveder(int userId, String userName, String userImage) =>
@@ -153,6 +154,7 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
   void changeLocation(LatLng latLng) {
     markers.clear();
     markers.add(Marker(markerId: MarkerId('my'), position: latLng));
+    location = latLng;
     emit(ChangeLoction());
   }
 
@@ -323,7 +325,7 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
     activeListCategory = [];
     activeListSubCategory = [];
     category = [];
-    serviseProviderModel = ServiseProviderModel();
+    serviseProviderModel = UpdateProfileTechnician();
   }
 
   void changeType(bool isCompany) {
@@ -527,24 +529,16 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
       );
     } else {
       progressDialog();
-      var b = await ServerProviderController().completeProfile(
+      // var b = await ServerProviderController().completeProfile(
+      //   serviseProviderModel,
+      // );
+      // if (b) {
+      var bb = await ServerProviderController().updateProfileTechnician(
         serviseProviderModel,
       );
-      if (b) {
-        var bb = await ServerProviderController().completeAdditionalInfo(
-          serviseProviderModel,
-        );
-        if (bb) {
-          getOffAll(HomeServerProvider());
-        } else {
-          Get.back();
-          Get.snackbar(
-            'خطأ',
-            'يوجد خطأ ما الرجاء الاتصال بالمسؤول',
-            colorText: ColorManager.white,
-            backgroundColor: ColorManager.red,
-          );
-        }
+      if (bb) {
+        getOffAll(HomeServerProvider());
+        Get.snackbar('ملاحظة', 'تم تحديث معلومات الحساب بنجاح');
       } else {
         Get.back();
         Get.snackbar(
@@ -554,6 +548,15 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
           backgroundColor: ColorManager.red,
         );
       }
+      // } else {
+      //   Get.back();
+      //   Get.snackbar(
+      //     'خطأ',
+      //     'يوجد خطأ ما الرجاء الاتصال بالمسؤول',
+      //     colorText: ColorManager.white,
+      //     backgroundColor: ColorManager.red,
+      //   );
+      // }
     }
   }
 
@@ -571,8 +574,9 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
     TechnicianProfile? technician,
   ) async {
     //delete evry info add
-    serviseProviderModel = ServiseProviderModel();
+    serviseProviderModel = UpdateProfileTechnician();
     if (technician != null) {
+      await getFeatures();
       profileImage = await getFile(technician.profileImage);
       mediaList = await getFile(technician.documents ?? "");
       List<int> features = [];
@@ -620,14 +624,15 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
           );
         }
       }
-      BlocProvider.of<HomeCubit>(context).regionId = technician.region.id;
-      BlocProvider.of<HomeCubit>(context).areaId = technician.area.id;
-      BlocProvider.of<GovernoratesCubit>(
-        context,
-      ).changeGovernorate(technician.region.id, areaId: technician.area.id);
-
+      if (context.mounted) {
+        BlocProvider.of<HomeCubit>(context).regionId = technician.region.id;
+        BlocProvider.of<HomeCubit>(context).areaId = technician.area.id;
+        BlocProvider.of<GovernoratesCubit>(
+          context,
+        ).changeGovernorate(technician.region.id, areaId: technician.area.id);
+      }
       qutionNumber = technician.faqs?.length ?? 1;
-      serviseProviderModel = ServiseProviderModel(
+      serviseProviderModel = UpdateProfileTechnician(
         areaId: technician.area.id,
         categoryId: category.id,
         description: technician.description,
@@ -639,6 +644,8 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
         subcategories: subcategories,
         questions: qutions,
         providerType: technician.type,
+        address: technician.address,
+        email: 'test@test.com',
       );
     }
     emit(DataReady());
