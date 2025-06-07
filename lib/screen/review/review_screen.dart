@@ -23,21 +23,27 @@ class ReviewScreen extends StatelessWidget {
               (context, snapshot) => Column(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: snapshot.data?.data.comments.length ?? 5,
-                    itemBuilder: (context, index) {
-                      return Skeletonizer(
-                        enabled:
-                            snapshot.connectionState == ConnectionState.waiting,
-                        child: Column(
-                          children: [
-                            CommentWidget(review: snapshot.data, index: index),
-                            SizedBox(height: 10),
-                          ],
-                        ),
-                      );
-                    },
+                  Expanded(
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: snapshot.data?.data.comments.length ?? 5,
+                      itemBuilder: (context, index) {
+                        return Skeletonizer(
+                          enabled:
+                              snapshot.connectionState ==
+                              ConnectionState.waiting,
+                          child: Column(
+                            children: [
+                              CommentWidget(
+                                review: snapshot.data,
+                                index: index,
+                              ),
+                              SizedBox(height: 10),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
                   ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,

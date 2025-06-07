@@ -1,7 +1,9 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:flutter/material.dart';
+import 'package:osta_app/screen/home_screen/cubit/home_cubit.dart';
 
 class CategoryBotton extends StatelessWidget {
   const CategoryBotton({
@@ -9,11 +11,14 @@ class CategoryBotton extends StatelessWidget {
     required this.press,
     required this.image,
     required this.text,
+    this.id,
+    this.isMoreBtton,
   });
   final void Function()? press;
   final String text;
   final String image;
-
+  final int? id;
+  final bool? isMoreBtton;
   @override
   Widget build(BuildContext context) {
     return InkWell(
@@ -26,6 +31,12 @@ class CategoryBotton extends StatelessWidget {
             margin: EdgeInsets.all(5),
             padding: EdgeInsets.all(10),
             decoration: BoxDecoration(
+              border:
+                  ((isMoreBtton ?? false) &&
+                          id ==
+                              BlocProvider.of<HomeCubit>(context).subCatChoise)
+                      ? Border.all(color: ColorManager.primary, width: 2)
+                      : null,
               borderRadius: BorderRadius.circular(10),
               color: ColorManager.lightGrey,
             ),

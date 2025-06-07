@@ -146,6 +146,8 @@ class OrderController {
       data = await order.getFormDataWithTechnician();
     }
     var resp = await Api.dioWithToken.post(url, data: data).catchError((error) {
+      Get.back();
+      Get.snackbar('خطأ', error.response.data['error'].toString());
       return dio.Response(
         requestOptions: dio.RequestOptions(),
         statusCode: error.statusCode,
@@ -155,6 +157,7 @@ class OrderController {
     if (resp.statusCode == 201) {
       return true;
     }
+
     return false;
   }
 

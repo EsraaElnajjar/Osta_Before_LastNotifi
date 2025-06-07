@@ -59,6 +59,7 @@ class LoadingWidget extends StatelessWidget {
           itemCount: 10,
           itemBuilder: (context, index) {
             return CategoryBotton(
+              id: 0,
               image: "snapshot.data?[index].icon ?? ",
               press: () {},
               text: "uhfdjk;slfjgfldskfjg",

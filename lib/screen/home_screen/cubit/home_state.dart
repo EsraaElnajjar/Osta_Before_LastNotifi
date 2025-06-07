@@ -10,3 +10,5 @@ final class ChangeButtomBar extends HomeState {}
 final class ChangeArea extends HomeState {}
 
 final class ChangeFavorait extends HomeState {}
+
+final class ChangeCategory extends HomeState {}

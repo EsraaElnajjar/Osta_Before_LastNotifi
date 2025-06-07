@@ -53,6 +53,7 @@ class IconRow extends StatelessWidget {
             return Row(
               children: [
                 CategoryBotton(
+                  id: listcat[index].id,
                   image: Api.imagePath + listcat[index].icon,
                   press:
                       () => BlocProvider.of<HomeCubit>(
@@ -65,6 +66,7 @@ class IconRow extends StatelessWidget {
             );
           }
           return CategoryBotton(
+            id: listcat[index].id,
             image: Api.imagePath + listcat[index].icon,
             press:
                 () => BlocProvider.of<HomeCubit>(

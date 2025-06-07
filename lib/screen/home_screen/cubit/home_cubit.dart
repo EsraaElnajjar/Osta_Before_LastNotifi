@@ -42,6 +42,8 @@ class HomeCubit extends Cubit<HomeState> {
   int? regionId;
   int? areaId;
   int page = 0;
+  int? catChoise;
+  int? subCatChoise;
   List<HelpCategoryModel> textCategory = [];
   int textCategoryChaice = -1;
   List<TechnicianProfile> listServerProviderByLocation = [];
@@ -178,24 +180,32 @@ class HomeCubit extends Cubit<HomeState> {
       List<Widget> list = [];
       for (var element in category.subcategories) {
         list.add(
-          CategoryBotton(
-            press: () {
-              if (isMoreButton ?? false) {
-                categoryFilter = element.id;
-                Get.back();
-              } else {
-                getOff(
-                  FilterScreen(
-                    type: 'regionSubCAt',
-                    category: category.translations.firstOrNull?.name ?? "",
-                    subCategory: element.translations.firstOrNull?.name ?? "",
-                    subCat: element.id,
-                  ),
-                );
-              }
+          BlocBuilder<HomeCubit, HomeState>(
+            builder: (context, state) {
+              return CategoryBotton(
+                isMoreBtton: true,
+                id: element.id,
+                press: () {
+                  if (isMoreButton ?? false) {
+                    changeSubCategoryInMoreButton(element.id);
+                    categoryFilter = element.id;
+                    Get.back();
+                  } else {
+                    getOff(
+                      FilterScreen(
+                        type: 'regionSubCAt',
+                        category: category.translations.firstOrNull?.name ?? "",
+                        subCategory:
+                            element.translations.firstOrNull?.name ?? "",
+                        subCat: element.id,
+                      ),
+                    );
+                  }
+                },
+                image: Api.imagePath + element.icon,
+                text: element.translations.firstOrNull?.name ?? "",
+              );
             },
-            image: Api.imagePath + element.icon,
-            text: element.translations.firstOrNull?.name ?? "",
           ),
         );
       }
@@ -249,8 +259,20 @@ class HomeCubit extends Cubit<HomeState> {
     }
   }
 
+  void changeCategoryInMoreButton(int cat) {
+    catChoise = cat;
+    emit(ChangeCategory());
+  }
+
+  void changeSubCategoryInMoreButton(int cat) {
+    subCatChoise = cat;
+    emit(ChangeCategory());
+  }
+
   void categoriesMoreButton(BuildContext context) {
     var categoryCubit = BlocProvider.of<CategoriesCubit>(context);
+    catChoise = null;
+    subCatChoise = null;
     Get.dialog(
       Dialog(
         child: Container(
@@ -323,37 +345,57 @@ class HomeCubit extends Cubit<HomeState> {
                         itemCount: categoryCubit.categoryList.length,
                         itemBuilder:
                             (context, index) => InkWell(
-                              onTap:
-                                  () => categoriesButton(
-                                    categoryCubit.categoryList[index],
-                                    context,
-                                    isMoreButton: true,
-                                  ),
+                              onTap: () {
+                                changeCategoryInMoreButton(
+                                  categoryCubit.categoryList[index].id,
+                                );
+                                categoriesButton(
+                                  categoryCubit.categoryList[index],
+                                  context,
+                                  isMoreButton: true,
+                                );
+                              },
                               child: Column(
                                 children: [
-                                  Container(
-                                    height: 64,
-                                    width: 64,
-                                    margin: EdgeInsets.all(5),
-                                    padding: EdgeInsets.all(10),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(10),
-                                      color: ColorManager.lightPrimary2,
-                                    ),
-                                    //صورة من api
-                                    child: Center(
-                                      child: SvgPicture.network(
-                                        Api.imagePath +
-                                            categoryCubit
-                                                .categoryList[index]
-                                                .icon,
-                                        height: 36,
-                                        width: 36,
-                                        errorBuilder:
-                                            (context, error, stackTrace) =>
-                                                Icon(Icons.error),
-                                      ),
-                                    ),
+                                  BlocBuilder<HomeCubit, HomeState>(
+                                    builder: (context, state) {
+                                      return Container(
+                                        height: 64,
+                                        width: 64,
+                                        margin: EdgeInsets.all(5),
+                                        padding: EdgeInsets.all(10),
+                                        decoration: BoxDecoration(
+                                          border:
+                                              categoryCubit
+                                                          .categoryList[index]
+                                                          .id ==
+                                                      catChoise
+                                                  ? Border.all(
+                                                    color: ColorManager.primary,
+                                                    width: 2,
+                                                  )
+                                                  : null,
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
+                                          color: ColorManager.lightPrimary2,
+                                        ),
+                                        //صورة من api
+                                        child: Center(
+                                          child: SvgPicture.network(
+                                            Api.imagePath +
+                                                categoryCubit
+                                                    .categoryList[index]
+                                                    .icon,
+                                            height: 36,
+                                            width: 36,
+                                            errorBuilder:
+                                                (context, error, stackTrace) =>
+                                                    Icon(Icons.error),
+                                          ),
+                                        ),
+                                      );
+                                    },
                                   ),
                                   SizedBox(
                                     width: 60,
@@ -473,11 +515,6 @@ class HomeCubit extends Cubit<HomeState> {
       }
     }
     return list;
-    // [
-    //   NotestWidget(text: 'تقسيط على دفعات'),
-    //   NotestWidget(text: 'ميزة'),
-    //   NotestWidget(text: 'ضمان 30 يوم'),
-    // ];
   }
 
   List<Widget> notesListWithBorder(TechnicianProfile? technician) {
@@ -502,32 +539,6 @@ class HomeCubit extends Cubit<HomeState> {
       }
     }
     return list;
-    // Container(
-    //   height: 23,
-    //   padding: EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-    //   decoration: BoxDecoration(
-    //     color: ColorManager.white,
-    //     borderRadius: BorderRadius.circular(8),
-    //     border: Border.all(color: ColorManager.lightGrey),
-    //   ),
-    //   child: Text(
-    //     'ميزة',
-    //     style: FontManager.s10w400(color: ColorManager.textHint),
-    //   ),
-    // ),
-    // Container(
-    //   height: 23,
-    //   padding: EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-    //   decoration: BoxDecoration(
-    //     color: ColorManager.white,
-    //     borderRadius: BorderRadius.circular(8),
-    //     border: Border.all(color: ColorManager.lightGrey),
-    //   ),
-    //   child: Text(
-    //     'ضمان 30 يوم',
-    //     style: FontManager.s10w400(color: ColorManager.textHint),
-    //   ),
-    // ),
   }
 
   void showDetails(int id) => getTo(ServiceProviderScreen(id: id));

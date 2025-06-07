@@ -38,43 +38,6 @@ class HomeServerProvider extends StatelessWidget {
                 child: AdsWidget(type: 'all'),
               ),
               TicnicalOrder(),
-              // Row(
-              //   mainAxisAlignment: MainAxisAlignment.center,
-              //   children: [
-              //     SizedBox(
-              //       height: 28,
-              //       width: 75,
-              //       child: ElevatedButton(
-              //         style: ButtonStyle(
-              //           padding: WidgetStatePropertyAll(EdgeInsets.zero),
-              //           shape: WidgetStatePropertyAll(
-              //             RoundedRectangleBorder(
-              //               borderRadius: BorderRadius.circular(8),
-              //               side: BorderSide(color: ColorManager.primary),
-              //             ),
-              //           ),
-              //           backgroundColor: WidgetStatePropertyAll(
-              //             ColorManager.primary,
-              //           ),
-              //         ),
-              //         onPressed: () {},
-              //         child: Row(
-              //           mainAxisAlignment: MainAxisAlignment.spaceAround,
-              //           children: [
-              //             Text(
-              //               TextManager.more,
-              //               style: FontManager.s12w400Wc(ColorManager.white),
-              //             ),
-              //             Icon(
-              //               Icons.keyboard_arrow_left,
-              //               color: ColorManager.white,
-              //             ),
-              //           ],
-              //         ),
-              //       ),
-              //     ),
-              //   ],
-              // ),
               TicnicalPublicOrder(),
               RivewOrder(),
             ],
