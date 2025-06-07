@@ -529,10 +529,6 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
       );
     } else {
       progressDialog();
-      // var b = await ServerProviderController().completeProfile(
-      //   serviseProviderModel,
-      // );
-      // if (b) {
       var bb = await ServerProviderController().updateProfileTechnician(
         serviseProviderModel,
       );
@@ -548,15 +544,6 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
           backgroundColor: ColorManager.red,
         );
       }
-      // } else {
-      //   Get.back();
-      //   Get.snackbar(
-      //     'خطأ',
-      //     'يوجد خطأ ما الرجاء الاتصال بالمسؤول',
-      //     colorText: ColorManager.white,
-      //     backgroundColor: ColorManager.red,
-      //   );
-      // }
     }
   }
 
