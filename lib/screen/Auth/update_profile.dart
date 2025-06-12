@@ -1,16 +1,26 @@
+import 'package:osta_app/data/hostting/api.dart';
+import 'package:osta_app/data/models/technicians/technicians_profile.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
-import 'package:osta_app/data/setting/image_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
 import 'package:osta_app/screen/map/map_permission.dart';
 import 'package:osta_app/screen/widget/leading_button.dart';
 import 'package:flutter/material.dart';
 
 class UpdateProfile extends StatelessWidget {
-  const UpdateProfile({super.key});
-
+  const UpdateProfile({super.key, this.technician});
+  final TechnicianProfile? technician;
   @override
   Widget build(BuildContext context) {
+    TextEditingController username = TextEditingController(
+      text: technician?.name,
+    );
+    TextEditingController mobil = TextEditingController(
+      text: technician?.mobile,
+    );
+    TextEditingController email = TextEditingController(
+      text: technician?.email,
+    );
     return Scaffold(
       backgroundColor: ColorManager.white,
       appBar: AppBar(
@@ -34,7 +44,9 @@ class UpdateProfile extends StatelessWidget {
               child: Stack(
                 children: [
                   CircleAvatar(
-                    backgroundImage: AssetImage(ImageManager.profileEmpty),
+                    backgroundImage: NetworkImage(
+                      Api.imagePath + (technician?.profileImage ?? ""),
+                    ),
                     radius: 75,
                   ),
                   Positioned(
@@ -63,6 +75,7 @@ class UpdateProfile extends StatelessWidget {
               child: Column(
                 children: [
                   TextFormField(
+                    controller: username,
                     decoration: InputDecoration(
                       hintText: TextManager.username,
                       hintStyle: FontManager.s12w400(
@@ -72,6 +85,8 @@ class UpdateProfile extends StatelessWidget {
                   ),
                   SizedBox(height: 20),
                   TextFormField(
+                    controller: mobil,
+                    enabled: false,
                     decoration: InputDecoration(
                       hintText: TextManager.mobileHint,
                       hintStyle: FontManager.s12w400(
@@ -81,6 +96,7 @@ class UpdateProfile extends StatelessWidget {
                   ),
                   SizedBox(height: 20),
                   TextFormField(
+                    controller: email,
                     decoration: InputDecoration(
                       hintText: TextManager.email,
                       hintStyle: FontManager.s12w400(

@@ -4,6 +4,7 @@ import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/setting/image_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
 import 'package:osta_app/screen/home_screen/cubit/home_cubit.dart';
+import 'package:osta_app/screen/review/review_screen.dart';
 import 'package:osta_app/screen/service_provider_screen/add_service.dart';
 import 'package:osta_app/screen/service_provider_screen/cubit/service_provider_cubit.dart';
 import 'package:osta_app/screen/service_provider_screen/widget/comments.dart';
@@ -15,6 +16,7 @@ import 'package:osta_app/screen/widget/screen_app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:osta_app/screen/widget/transition_page.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class ServiceProviderScreen extends StatelessWidget {
@@ -26,7 +28,7 @@ class ServiceProviderScreen extends StatelessWidget {
     return ScreenApp(
       body: SingleChildScrollView(
         child: FutureBuilder(
-          future: TechniciansController().getProfileById(1),
+          future: TechniciansController().getProfileById(id),
           initialData: null,
           builder: (context, snapshot) {
             var data = snapshot.data;
@@ -135,7 +137,7 @@ class ServiceProviderScreen extends StatelessWidget {
                             onPressed:
                                 () => BlocProvider.of<HomeCubit>(
                                   context,
-                                ).addRequst(AddServiceScreen()),
+                                ).addRequst(AddServiceScreen(ticnecal: data)),
                             child: Text(
                               TextManager.serviceRequest,
                               style: FontManager.s12w700(
@@ -193,11 +195,7 @@ class ServiceProviderScreen extends StatelessWidget {
                   ContainerQuestion(technician: data),
                   Comments(technician: data),
                   InkWell(
-                    onTap:
-                        () =>
-                            BlocProvider.of<HomeCubit>(
-                              context,
-                            ).showAllComment(),
+                    onTap: () => getTo(ReviewScreen(userId: data?.id)),
                     child: Container(
                       height: 32,
                       width: 100,

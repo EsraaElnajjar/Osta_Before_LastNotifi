@@ -30,7 +30,7 @@ class ChatScreen extends StatelessWidget {
         id: userId,
       ),
       body: FutureBuilder(
-        future: BlocProvider.of<ChatsCubit>(context).startNewChat(userId),
+        future: BlocProvider.of<ChatsCubit>(context).startNewChat(userId, true),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return Skeletonizer(
@@ -61,7 +61,7 @@ class ChatScreen extends StatelessWidget {
           return Column(
             children: [
               ChatListBuilder(userId: userId),
-              SentMessageWidget(conversationId: snapshot.data!.id),
+              SentMessageWidget(conversationId: snapshot.data?.id ?? -1),
             ],
           );
         },

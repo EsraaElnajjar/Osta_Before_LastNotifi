@@ -34,13 +34,16 @@ class CategoryTexRow extends StatelessWidget {
                           SizedBox(width: 15),
                           CategoryText(text: TextManager.all, index: -1),
                           CategoryText(
-                            text: snapshot.data?[index].name ?? "",
+                            text:
+                                snapshot.data == null
+                                    ? ""
+                                    : snapshot.data![index].name,
                             index: snapshot.data?[index].id ?? -1,
                           ),
                         ],
                       );
                     }
-                    if (index == 6) {
+                    if (index == snapshot.data?.length) {
                       return Row(
                         children: [
                           CategoryText(

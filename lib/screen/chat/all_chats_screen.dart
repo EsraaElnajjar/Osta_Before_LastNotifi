@@ -56,7 +56,10 @@ class AllChatsScreen extends StatelessWidget {
                     ),
                   );
                 }
-                return ChatPersonWidget(chat: snapshot.data!.data[index]);
+                return ChatPersonWidget(
+                  chat:
+                      snapshot.data == null ? null : snapshot.data!.data[index],
+                );
               },
             ),
           );

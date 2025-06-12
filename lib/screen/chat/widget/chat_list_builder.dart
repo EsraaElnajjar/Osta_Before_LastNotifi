@@ -32,25 +32,26 @@ class _ChatListBuilderState extends State<ChatListBuilder> {
       builder: (context, state) {
         String date = "";
         var chats = BlocProvider.of<ChatsCubit>(context).conversation;
+        if (chats == null) {
+          return Expanded(child: Center(child: Text('لا يوجد رسائل لعرضها')));
+        }
         return Expanded(
           child: ListView.builder(
             reverse: true,
             controller: BlocProvider.of<ChatsCubit>(context).scrollController,
-            itemCount: chats?.chatMessages.length,
+            itemCount: chats.chatMessages.length,
             itemBuilder: (context, index) {
               if (date.isEmpty) {
-                date = DateFormat(
-                  "yyyy/MM/dd",
-                ).format(chats?.createdAt ?? DateTime.now());
+                date = DateFormat("yyyy/MM/dd").format(chats.createdAt);
               } else {
                 if (index != 0) {
                   date = DateFormat("yyyy/MM/dd").format(
-                    chats?.chatMessages[index - 1].createdAt ?? DateTime.now(),
+                    chats.chatMessages[index - 1].createdAt ?? DateTime.now(),
                   );
                 }
               }
               if (DateFormat("yyyy/MM/dd").format(
-                    chats?.chatMessages[index].createdAt ?? DateTime.now(),
+                    chats.chatMessages[index].createdAt ?? DateTime.now(),
                   ) !=
                   date) {
                 return Column(
@@ -68,7 +69,7 @@ class _ChatListBuilderState extends State<ChatListBuilder> {
                           child: Center(
                             child: Text(
                               DateFormat("yyyy/MM/dd").format(
-                                chats?.chatMessages[index].createdAt ??
+                                chats.chatMessages[index].createdAt ??
                                     DateTime.now(),
                               ),
                               style: FontManager.s12w400(
@@ -80,16 +81,15 @@ class _ChatListBuilderState extends State<ChatListBuilder> {
                       ],
                     ),
                     ChatBubble(
-                      isMe:
-                          chats?.chatMessages[index].senderId == widget.userId,
-                      chatMessage: chats?.chatMessages[index],
+                      isMe: chats.chatMessages[index].senderId == widget.userId,
+                      chatMessage: chats.chatMessages[index],
                     ),
                   ],
                 );
               } else {
                 return ChatBubble(
-                  isMe: chats?.chatMessages[index].senderId == widget.userId,
-                  chatMessage: chats?.chatMessages[index],
+                  isMe: chats.chatMessages[index].senderId == widget.userId,
+                  chatMessage: chats.chatMessages[index],
                   // stateMessage: chats?.chatMessages[index].state,
                   // isMe: chats?.chatMessages[index].senderId == widget.userId,
                   // isRead: chats?.chatMessages[index].readAt != null,

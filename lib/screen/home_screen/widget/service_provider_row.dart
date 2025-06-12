@@ -5,8 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class ServiceProviderRow extends StatelessWidget {
-  const ServiceProviderRow({super.key, required this.byRate});
+  const ServiceProviderRow({super.key, required this.byRate, this.withFilter});
   final bool byRate;
+  final bool? withFilter;
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -22,24 +23,54 @@ class ServiceProviderRow extends StatelessWidget {
             builder: (BuildContext context, snapshot) {
               return Skeletonizer(
                 enabled: snapshot.connectionState == ConnectionState.waiting,
-                child: ListView.builder(
-                  itemCount: snapshot.data?.length,
-                  scrollDirection: Axis.horizontal,
-                  itemBuilder: (context, index) {
-                    if (index == 0) {
-                      return ServiceProviderCard(
-                        isFirst: true,
-                        serverProviderModel: snapshot.data?[index],
-                      );
+                child: BlocBuilder<HomeCubit, HomeState>(
+                  builder: (context, state) {
+                    if ((withFilter ?? false) &&
+                        BlocProvider.of<HomeCubit>(
+                          context,
+                        ).listServerProviderByLocationWithFilter.isEmpty) {
+                      return Center(child: Text('لا يوجد بيانات لعرضها'));
                     }
-                    if (index == (snapshot.data?.length ?? 0)) {
-                      return ServiceProviderCard(
-                        isEnd: true,
-                        serverProviderModel: snapshot.data?[index],
-                      );
-                    }
-                    return ServiceProviderCard(
-                      serverProviderModel: snapshot.data?[index],
+                    return ListView.builder(
+                      itemCount:
+                          withFilter ?? false
+                              ? BlocProvider.of<HomeCubit>(
+                                context,
+                              ).listServerProviderByLocationWithFilter.length
+                              : snapshot.data?.length,
+                      scrollDirection: Axis.horizontal,
+                      itemBuilder: (context, index) {
+                        if (index == 0) {
+                          return ServiceProviderCard(
+                            isFirst: true,
+                            serverProviderModel:
+                                withFilter ?? false
+                                    ? BlocProvider.of<HomeCubit>(
+                                      context,
+                                    ).listServerProviderByLocationWithFilter[index]
+                                    : snapshot.data?[index],
+                          );
+                        }
+                        if (index == (snapshot.data?.length ?? 0)) {
+                          return ServiceProviderCard(
+                            isEnd: true,
+                            serverProviderModel:
+                                withFilter ?? false
+                                    ? BlocProvider.of<HomeCubit>(
+                                      context,
+                                    ).listServerProviderByLocationWithFilter[index]
+                                    : snapshot.data?[index],
+                          );
+                        }
+                        return ServiceProviderCard(
+                          serverProviderModel:
+                              withFilter ?? false
+                                  ? BlocProvider.of<HomeCubit>(
+                                    context,
+                                  ).listServerProviderByLocationWithFilter[index]
+                                  : snapshot.data?[index],
+                        );
+                      },
                     );
                   },
                 ),

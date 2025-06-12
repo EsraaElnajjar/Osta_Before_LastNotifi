@@ -8,8 +8,9 @@ import 'package:osta_app/screen/widget/transition_page.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class ReviewScreen extends StatelessWidget {
-  const ReviewScreen({super.key, this.url});
+  const ReviewScreen({super.key, this.url, this.userId});
   final String? url;
+  final int? userId;
   @override
   Widget build(BuildContext context) {
     return ScreenApp(
@@ -18,7 +19,9 @@ class ReviewScreen extends StatelessWidget {
       body: Padding(
         padding: const EdgeInsets.only(top: 10),
         child: FutureBuilder(
-          future: BlocProvider.of<OrderCubit>(context).getReview(),
+          future: BlocProvider.of<OrderCubit>(
+            context,
+          ).getReview(userId: userId),
           builder:
               (context, snapshot) => Column(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

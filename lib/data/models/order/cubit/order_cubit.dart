@@ -49,7 +49,7 @@ class OrderCubit extends Cubit<OrderState> {
     return myOrder;
   }
 
-  Future<Review?> getReview({String? url}) async {
-    return await OrderController().getReview(url);
+  Future<Review?> getReview({String? url, int? userId}) async {
+    return await OrderController().getReview(url, userId);
   }
 }

@@ -15,6 +15,8 @@ class TechnicianProfile {
   final List<Review>? topReviews;
   final String? documents;
   final String? type;
+  final String? mobile;
+  final String? email;
 
   TechnicianProfile({
     required this.id,
@@ -33,6 +35,8 @@ class TechnicianProfile {
     required this.topReviews,
     required this.documents,
     required this.type,
+    required this.mobile,
+    required this.email,
   });
 
   factory TechnicianProfile.fromJson(Map<String, dynamic> json) {
@@ -49,10 +53,20 @@ class TechnicianProfile {
       region: Region.fromJson(json['region']),
       area: Area.fromJson(json['area']),
       address: json['address'],
+      mobile: json.containsKey('phone') ? json['phone'] : null,
+      email: json.containsKey('email') ? json['email'] : null,
       services:
-          (json['services'] as List).map((e) => Service.fromJson(e)).toList(),
+          json.containsKey('services')
+              ? (json['services'] as List)
+                  .map((e) => Service.fromJson(e))
+                  .toList()
+              : null,
       features:
-          (json['features'] as List).map((e) => Feature.fromJson(e)).toList(),
+          json.containsKey('features')
+              ? (json['features'] as List)
+                  .map((e) => Feature.fromJson(e))
+                  .toList()
+              : null,
       faqs:
           json.containsKey('faqs')
               ? (json['faqs'] as List).map((e) => FAQ.fromJson(e)).toList()
@@ -73,8 +87,8 @@ class Region {
 
   Region({required this.id, required this.name});
 
-  factory Region.fromJson(Map<String, dynamic> json) {
-    return Region(id: json['id'], name: json['name']);
+  factory Region.fromJson(Map<String, dynamic>? json) {
+    return Region(id: json?['id'], name: json?['name']);
   }
 }
 
@@ -84,8 +98,8 @@ class Area {
 
   Area({required this.id, required this.name});
 
-  factory Area.fromJson(Map<String, dynamic> json) {
-    return Area(id: json['id'], name: json['name']);
+  factory Area.fromJson(Map<String, dynamic>? json) {
+    return Area(id: json?['id'], name: json?['name']);
   }
 }
 
@@ -95,10 +109,10 @@ class Service {
 
   Service({required this.subcategoryName, required this.categoryName});
 
-  factory Service.fromJson(Map<String, dynamic> json) {
+  factory Service.fromJson(Map<String, dynamic>? json) {
     return Service(
-      subcategoryName: json['subcategory_name'],
-      categoryName: json['category_name'],
+      subcategoryName: json?['subcategory_name'],
+      categoryName: json?['category_name'],
     );
   }
 }
@@ -109,11 +123,11 @@ class Feature {
 
   Feature({required this.id, required this.translations});
 
-  factory Feature.fromJson(Map<String, dynamic> json) {
+  factory Feature.fromJson(Map<String, dynamic>? json) {
     return Feature(
-      id: json['id'],
+      id: json?['id'],
       translations:
-          (json['translations'] as List)
+          (json?['translations'] as List)
               .map((e) => FeatureTranslation.fromJson(e))
               .toList(),
     );
@@ -133,12 +147,12 @@ class FeatureTranslation {
     required this.name,
   });
 
-  factory FeatureTranslation.fromJson(Map<String, dynamic> json) {
+  factory FeatureTranslation.fromJson(Map<String, dynamic>? json) {
     return FeatureTranslation(
-      id: json['id'],
-      featureId: json['feature_id'],
-      languageCode: json['language_code'],
-      name: json['name'],
+      id: json?['id'],
+      featureId: json?['feature_id'],
+      languageCode: json?['language_code'],
+      name: json?['name'],
     );
   }
 }
@@ -149,8 +163,8 @@ class FAQ {
 
   FAQ({required this.question, required this.answer});
 
-  factory FAQ.fromJson(Map<String, dynamic> json) {
-    return FAQ(question: json['question'], answer: json['answer']);
+  factory FAQ.fromJson(Map<String, dynamic>? json) {
+    return FAQ(question: json?['question'], answer: json?['answer']);
   }
 }
 
@@ -171,14 +185,14 @@ class Review {
     required this.review,
   });
 
-  factory Review.fromJson(Map<String, dynamic> json) {
+  factory Review.fromJson(Map<String, dynamic>? json) {
     return Review(
-      id: json['id'],
-      rating: json['rating'],
-      name: json['name'],
-      date: json['date'],
-      profileImage: json['profile_image'],
-      review: json['review'],
+      id: json?['id'],
+      rating: json?['rating'],
+      name: json?['name'],
+      date: json?['date'],
+      profileImage: json?['profile_image'],
+      review: json?['review'],
     );
   }
 }

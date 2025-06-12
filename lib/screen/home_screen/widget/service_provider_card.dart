@@ -58,6 +58,7 @@ class ServiceProviderCard extends StatelessWidget {
               ),
             ],
           ),
+
           SizedBox(
             height: 42,
             child: SingleChildScrollView(

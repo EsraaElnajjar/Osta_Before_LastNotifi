@@ -59,7 +59,7 @@ class Api {
   static String addOrderWithTtechnician = "/api/orders/with-technician";
   static String techniciansbyfilters = "/api/techniciansbyfilters";
   static String techniciansbyfiltersByText(String text) =>
-      "/api/search-technicians?query=$text&language_code=ar";
+      "/api/search-technicians?query=$text";
   static String complaints = "/api/complaints";
   static String clientOrder = "/api/client/my-orders";
   static String getUserProFile = '/api/user/profile';

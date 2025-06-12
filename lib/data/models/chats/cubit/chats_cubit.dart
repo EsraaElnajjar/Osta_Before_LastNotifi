@@ -15,8 +15,8 @@ class ChatsCubit extends Cubit<ChatsState> {
     return ChatsController().getMyChats();
   }
 
-  Future<Conversation?> startNewChat(int id) async {
-    conversation = await ChatsController().startConversation(id, false);
+  Future<Conversation?> startNewChat(int id, bool withUserId) async {
+    conversation = await ChatsController().startConversation(id, withUserId);
     emit(SendMessageDone());
     return conversation;
   }

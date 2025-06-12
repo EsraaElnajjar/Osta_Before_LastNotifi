@@ -18,6 +18,8 @@ class OrderController {
   final String _getOrderUrl = "/api/technician/orders";
   final String _getPublicOrderUrl = "/api/technician/open-orders";
   final String _getReview = "/api/technician/latest_comments";
+  String _getReviewById(int id) =>
+      "/api/technician/latest_comments?technician_id=$id";
   final String _addOrderWithTechnician = '/api/orders/with-technician';
   final String _addOrderWithOutTechnician = '/api/orders/without-technician';
   final String _addReview = "/api/client/rate-order";
@@ -111,8 +113,11 @@ class OrderController {
     }
   }
 
-  Future<Review?> getReview(String? url) async {
+  Future<Review?> getReview(String? url, int? userId) async {
     var urls = _getReview;
+    if (userId != null) {
+      urls = _getReviewById(userId);
+    }
     if (url != null) {
       urls = url;
     }

@@ -110,7 +110,11 @@ class ProfileScreen extends StatelessWidget {
                                             var storage = GetStorage();
                                             var type = storage.read('type');
                                             type == "client"
-                                                ? getTo(UpdateProfile())
+                                                ? getTo(
+                                                  UpdateProfile(
+                                                    technician: snapshot.data,
+                                                  ),
+                                                )
                                                 : getTo(
                                                   ServiceProviderSetting(
                                                     technician: snapshot.data,

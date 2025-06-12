@@ -123,7 +123,7 @@ class ServerProviderController {
     }
   }
 
-  Future<TechnicianProfile?> getServerProvederByRegion(
+  Future<List<TechnicianProfile>> getServerProvederByRegion(
     BuildContext context,
   ) async {
     var responce = await Api.dioWithOutToken
@@ -140,15 +140,20 @@ class ServerProviderController {
             statusMessage: error.response.data['error'],
           );
         });
+    List<TechnicianProfile> list = [];
     if (responce.statusCode == 200) {
-      return TechnicianProfile.fromJson(responce.data);
+      list =
+          (responce.data['data'] as List)
+              .map((e) => TechnicianProfile.fromJson(e))
+              .toList();
+      return list;
     } else {
       Get.snackbar('خطأ', responce.statusMessage ?? "");
-      return null;
+      return list;
     }
   }
 
-  Future<TechnicianProfile?> getServerProvederFilterByRegionAndCat(
+  Future<List<TechnicianProfile>> getServerProvederFilterByRegionAndCat(
     int region,
     int area,
     int subCat,
@@ -168,29 +173,43 @@ class ServerProviderController {
             statusMessage: error.response.data['error'],
           );
         });
+    List<TechnicianProfile> list = [];
     if (responce.statusCode == 200) {
-      return TechnicianProfile.fromJson(responce.data);
+      list =
+          (responce.data['data'] as List)
+              .map((e) => TechnicianProfile.fromJson(e))
+              .toList();
+      return list;
     } else {
       Get.snackbar('خطأ', responce.statusMessage ?? "");
-      return null;
+      return list;
     }
   }
 
-  Future<TechnicianProfile?> getServerProvederFilterByText(String text) async {
+  Future<List<TechnicianProfile>> getServerProvederFilterByText(
+    String text,
+  ) async {
     var responce = await Api.dioWithOutToken
         .get(Api.techniciansbyfiltersByText(text))
         .catchError((error) {
           return dio.Response(
-            requestOptions: dio.RequestOptions(path: Api.register),
+            requestOptions: dio.RequestOptions(
+              path: Api.techniciansbyfiltersByText(text),
+            ),
             statusCode: 500,
             statusMessage: error.response.data['error'],
           );
         });
+    List<TechnicianProfile> list = [];
     if (responce.statusCode == 200) {
-      return TechnicianProfile.fromJson(responce.data);
+      list =
+          (responce.data['data'] as List)
+              .map((e) => TechnicianProfile.fromJson(e))
+              .toList();
+      return list;
     } else {
       Get.snackbar('خطأ', responce.statusMessage ?? "");
-      return null;
+      return list;
     }
   }
 

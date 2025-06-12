@@ -1,6 +1,7 @@
 import 'package:osta_app/data/models/technicians/server_provider_controller.dart';
 import 'package:osta_app/screen/home_screen/widget/service_provider_card.dart';
 import 'package:flutter/material.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class BodyFilterScreen extends StatelessWidget {
   const BodyFilterScreen({
@@ -55,12 +56,15 @@ class BodyFilterScreen extends StatelessWidget {
       child: FutureBuilder(
         future: future,
         builder:
-            (context, snapshot) => ListView.builder(
-              itemCount: snapshot.data?.data?.length ?? 0,
-              itemBuilder:
-                  (context, index) => ServiceProviderCard(
-                    serverProviderModel: snapshot.data!.data![index],
-                  ),
+            (context, snapshot) => Skeletonizer(
+              enabled: snapshot.connectionState == ConnectionState.waiting,
+              child: ListView.builder(
+                itemCount: snapshot.data?.length,
+                itemBuilder:
+                    (context, index) => ServiceProviderCard(
+                      serverProviderModel: snapshot.data?[index],
+                    ),
+              ),
             ),
       ),
     );

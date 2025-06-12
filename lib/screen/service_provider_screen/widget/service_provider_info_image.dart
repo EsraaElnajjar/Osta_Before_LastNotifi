@@ -41,24 +41,24 @@ class ServiceProviderInfoImage extends StatelessWidget {
                 LeadingButton(),
                 Row(
                   children: [
-                    IconButton(
-                      onPressed: () {},
-                      icon: Container(
-                        width: 37,
-                        height: 37,
-                        decoration: BoxDecoration(
-                          color: ColorManager.white,
-                          borderRadius: BorderRadius.circular(50),
-                        ),
-                        child: Center(
-                          child: Icon(
-                            Icons.share,
-                            color: ColorManager.primary,
-                            size: 19,
-                          ),
-                        ),
-                      ),
-                    ),
+                    // IconButton(
+                    //   onPressed: () {},
+                    //   icon: Container(
+                    //     width: 37,
+                    //     height: 37,
+                    //     decoration: BoxDecoration(
+                    //       color: ColorManager.white,
+                    //       borderRadius: BorderRadius.circular(50),
+                    //     ),
+                    //     child: Center(
+                    //       child: Icon(
+                    //         Icons.share,
+                    //         color: ColorManager.primary,
+                    //         size: 19,
+                    //       ),
+                    //     ),
+                    //   ),
+                    // ),
                     IconButton(
                       onPressed:
                           () => BlocProvider.of<FavoriteCubit>(

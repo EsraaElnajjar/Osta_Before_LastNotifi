@@ -353,56 +353,59 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
   }
 
   void showImage(BuildContext context, bool fromNet) async {
-    Get.dialog(
-      AlertDialog(
-        contentPadding: EdgeInsets.zero,
-        content: Stack(
-          children: [
-            SizedBox(
-              width: MediaQuery.sizeOf(context).width - 60,
-              child:
-                  fromNet
-                      ? Image.memory(await mediaList!.readAsBytes())
-                      : Image.file(File(mediaList?.path ?? "")),
-            ),
-            Positioned(
-              top: 10,
-              left: 20,
-              child: Row(
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(50),
-                      color: ColorManager.white,
-                    ),
-                    child: IconButton(
-                      onPressed: () {
-                        Get.back();
-                        mediaList = null;
-                        serviseProviderModel.document = mediaList;
-                        emit(AddImage());
-                      },
-                      icon: Icon(Icons.delete, color: ColorManager.red),
-                    ),
-                  ),
-                  SizedBox(width: 10),
-                  Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(50),
-                      color: ColorManager.white,
-                    ),
-                    child: IconButton(
-                      onPressed: () => Get.back(),
-                      icon: Icon(Icons.check, color: ColorManager.primary),
-                    ),
-                  ),
-                ],
+    if (context.mounted) {
+      Get.dialog(
+        AlertDialog(
+          contentPadding: EdgeInsets.zero,
+          content: Stack(
+            children: [
+              SizedBox(
+                // ignore: use_build_context_synchronously
+                width: MediaQuery.sizeOf(context).width - 60,
+                child:
+                    fromNet
+                        ? Image.memory(await mediaList!.readAsBytes())
+                        : Image.file(File(mediaList?.path ?? "")),
               ),
-            ),
-          ],
+              Positioned(
+                top: 10,
+                left: 20,
+                child: Row(
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(50),
+                        color: ColorManager.white,
+                      ),
+                      child: IconButton(
+                        onPressed: () {
+                          Get.back();
+                          mediaList = null;
+                          serviseProviderModel.document = mediaList;
+                          emit(AddImage());
+                        },
+                        icon: Icon(Icons.delete, color: ColorManager.red),
+                      ),
+                    ),
+                    SizedBox(width: 10),
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(50),
+                        color: ColorManager.white,
+                      ),
+                      child: IconButton(
+                        onPressed: () => Get.back(),
+                        icon: Icon(Icons.check, color: ColorManager.primary),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
-    );
+      );
+    }
   }
 
   Future<void> getFeatures() async {

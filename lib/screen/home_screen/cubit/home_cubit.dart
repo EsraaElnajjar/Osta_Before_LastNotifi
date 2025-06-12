@@ -1,5 +1,6 @@
 import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/model/help_category_model/help_category_model.dart';
+import 'package:osta_app/data/models/order/order_controller.dart';
 import 'package:osta_app/data/models/technicians/server_provider_controller.dart';
 import 'package:osta_app/data/models/categories/categories.dart';
 import 'package:osta_app/data/models/categories/cubit/categories_cubit.dart';
@@ -34,7 +35,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-
+import 'package:osta_app/data/models/order/review.dart' as review;
 part 'home_state.dart';
 
 class HomeCubit extends Cubit<HomeState> {
@@ -458,6 +459,7 @@ class HomeCubit extends Cubit<HomeState> {
   Future<List<HelpCategoryModel>> getCategoryText(BuildContext context) async {
     var categoryCubit = BlocProvider.of<CategoriesCubit>(context);
     List<Category> cat = await categoryCubit.getcategoryList();
+    textCategory.clear();
     for (var element in cat) {
       textCategory.add(
         HelpCategoryModel(
@@ -472,10 +474,14 @@ class HomeCubit extends Cubit<HomeState> {
 
   void categoryTextButton(int id) {
     if (id == -1) {
+      textCategoryChaice = id;
       listServerProviderByLocationWithFilter = listServerProviderByLocation;
     } else {
       textCategoryChaice = id;
-      String s = textCategory.singleWhere((element) => element.id == id).name;
+      var b = textCategory.where((element) => element.id == id).toList();
+      String s =
+          b.firstOrNull?.name ??
+          ""; // textCategory.singleWhere((element) => element.id == id).name;
       listServerProviderByLocationWithFilter =
           listServerProviderByLocation
               .where(
@@ -510,10 +516,12 @@ class HomeCubit extends Cubit<HomeState> {
   List<Widget> notesList(TechnicianProfile? serverProvider) {
     List<Widget> list = [];
     if (serverProvider != null) {
-      for (var element in serverProvider.features ?? []) {
-        list.add(
-          NotestWidget(text: element.translations.firstOrNull?.name ?? ""),
-        );
+      if (serverProvider.features != null) {
+        for (var element in serverProvider.features!) {
+          list.add(
+            NotestWidget(text: element.translations?.firstOrNull?.name ?? ""),
+          );
+        }
       }
     }
     return list;
@@ -559,7 +567,10 @@ class HomeCubit extends Cubit<HomeState> {
     emit(ChangeFavorait());
   }
 
-  void showAllComment() {}
+  Future<review.Review?> showAllComment(String? url, int? userId) async {
+    return await OrderController().getReview(url, userId);
+  }
+
   Future<List<TechnicianProfile>> getServirProvider(
     BuildContext context,
     bool byRate,
@@ -579,6 +590,7 @@ class HomeCubit extends Cubit<HomeState> {
       }
       var res = await ServerProviderController().getServerProvederByLocation();
       listServerProviderByLocation = res;
+      listServerProviderByLocationWithFilter = res;
       if (textCategoryChaice == -1) {
         listServerProviderByLocationWithFilter = listServerProviderByLocation;
       } else {

@@ -21,7 +21,7 @@ class HomeBody extends StatelessWidget {
           MoreBotton(),
           TextRowSize18(text: TextManager.closeToYou),
           CategoryTexRow(),
-          ServiceProviderRow(byRate: false),
+          ServiceProviderRow(byRate: false, withFilter: true),
           AdsWidget(type: 'normal'),
           TextRowSize18(text: TextManager.highestRated),
           ServiceProviderRow(byRate: true),
