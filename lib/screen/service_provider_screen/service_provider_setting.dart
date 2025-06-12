@@ -326,7 +326,7 @@ class RegionSettingScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('اختر المحافظة', style: FontManager.s12w700()),
-        RegionDropdown(value: technician?.region.id),
+        RegionDropdown(value: technician?.region?.id),
         SizedBox(height: 10),
         Text('اختر المنطقة', style: FontManager.s12w700()),
         ArrayDropdown(),

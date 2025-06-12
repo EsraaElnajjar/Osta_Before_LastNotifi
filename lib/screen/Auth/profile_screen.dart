@@ -20,12 +20,17 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var storeg = GetStorage();
+    var type = storeg.read('type');
     return Scaffold(
       body: SizedBox(
         height: MediaQuery.sizeOf(context).height,
         width: MediaQuery.sizeOf(context).width,
         child: FutureBuilder(
-          future: TechniciansController().getProfileByToken(context),
+          future:
+              type == 'client'
+                  ? BlocProvider.of<AuthCubit>(context).getUserDaitels()
+                  : TechniciansController().getProfileByToken(context),
           initialData: null,
           builder: (context, snapshot) {
             return Skeletonizer(

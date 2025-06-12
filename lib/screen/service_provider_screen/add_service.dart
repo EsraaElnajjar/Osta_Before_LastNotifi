@@ -25,8 +25,8 @@ class AddServiceScreen extends StatelessWidget {
 
     LatLng? location;
     if (ticnecal != null) {
-      BlocProvider.of<HomeCubit>(context).regionId = ticnecal!.region.id;
-      BlocProvider.of<HomeCubit>(context).areaId = ticnecal!.area.id;
+      BlocProvider.of<HomeCubit>(context).regionId = ticnecal!.region?.id;
+      BlocProvider.of<HomeCubit>(context).areaId = ticnecal!.area?.id;
     }
     return Scaffold(
       body: SingleChildScrollView(

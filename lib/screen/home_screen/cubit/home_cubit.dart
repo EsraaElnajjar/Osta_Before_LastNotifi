@@ -479,9 +479,11 @@ class HomeCubit extends Cubit<HomeState> {
       listServerProviderByLocationWithFilter =
           listServerProviderByLocation
               .where(
-                (element) => element.services.any(
-                  (element) => element.categoryName == s,
-                ),
+                (element) =>
+                    element.services?.any(
+                      (element) => element.categoryName == s,
+                    ) ??
+                    false,
               )
               .toList();
     }
@@ -492,14 +494,14 @@ class HomeCubit extends Cubit<HomeState> {
   List<Widget> toDoList(TechnicianProfile? serverProvider, {bool? isCard}) {
     List<Widget> list = [];
     for (Service element in serverProvider?.services ?? List.empty()) {
-      list.add(TodoWidget(text: element.subcategoryName));
+      list.add(TodoWidget(text: element.subcategoryName ?? ""));
     }
     if (isCard ?? false) {
       return list.sublist(
         0,
-        (serverProvider?.services.length ?? 0) > 3
+        (serverProvider?.services?.length ?? 0) > 3
             ? 3
-            : serverProvider?.services.length,
+            : serverProvider?.services?.length,
       );
     }
     return list;
@@ -508,7 +510,7 @@ class HomeCubit extends Cubit<HomeState> {
   List<Widget> notesList(TechnicianProfile? serverProvider) {
     List<Widget> list = [];
     if (serverProvider != null) {
-      for (var element in serverProvider.features) {
+      for (var element in serverProvider.features ?? []) {
         list.add(
           NotestWidget(text: element.translations.firstOrNull?.name ?? ""),
         );
@@ -520,7 +522,7 @@ class HomeCubit extends Cubit<HomeState> {
   List<Widget> notesListWithBorder(TechnicianProfile? technician) {
     List<Widget> list = [];
     if (technician != null) {
-      for (var element in technician.services) {
+      for (var element in technician.services ?? []) {
         list.add(
           Container(
             height: 23,
@@ -587,9 +589,11 @@ class HomeCubit extends Cubit<HomeState> {
         listServerProviderByLocationWithFilter =
             listServerProviderByLocation
                 .where(
-                  (element) => element.services.any(
-                    (element) => element.categoryName == s,
-                  ),
+                  (element) =>
+                      element.services?.any(
+                        (element) => element.categoryName == s,
+                      ) ??
+                      false,
                 )
                 .toList();
       }

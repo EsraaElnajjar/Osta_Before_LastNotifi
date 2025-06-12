@@ -3,6 +3,7 @@ import 'package:osta_app/data/model/auth_model/auth_login_model.dart';
 import 'package:osta_app/data/model/auth_model/auth_register_model.dart';
 import 'package:osta_app/data/model/auth_model/auth_verify_otp_model.dart';
 import 'package:osta_app/data/models/technicians/server_provider_controller.dart';
+import 'package:osta_app/data/models/technicians/technicians_profile.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
@@ -189,5 +190,14 @@ class AuthCubit extends Cubit<AuthState> {
         ),
       ),
     );
+  }
+
+  Future<TechnicianProfile?> getUserDaitels() async {
+    var rest = await Api.dioWithToken.get(Api.getUserProFile);
+    if (rest.statusCode == 200) {
+      var tec = TechnicianProfile.fromJson(rest.data['data']);
+      return tec;
+    }
+    return null;
   }
 }

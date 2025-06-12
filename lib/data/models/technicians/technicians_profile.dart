@@ -1,20 +1,20 @@
 class TechnicianProfile {
   final int id;
-  final String name;
-  final String profileImage;
-  final String description;
-  final String address;
-  final Region region;
-  final Area area;
-  final List<Service> services;
-  final int rating;
-  final int ratingsCount;
-  final bool isFastResponder;
-  final List<Feature> features;
+  final String? name;
+  final String? profileImage;
+  final String? description;
+  final String? address;
+  final Region? region;
+  final Area? area;
+  final List<Service>? services;
+  final int? rating;
+  final int? ratingsCount;
+  final bool? isFastResponder;
+  final List<Feature>? features;
   final List<FAQ>? faqs;
   final List<Review>? topReviews;
   final String? documents;
-  final String type;
+  final String? type;
 
   TechnicianProfile({
     required this.id,
@@ -68,8 +68,8 @@ class TechnicianProfile {
 }
 
 class Region {
-  final int id;
-  final String name;
+  final int? id;
+  final String? name;
 
   Region({required this.id, required this.name});
 
@@ -79,8 +79,8 @@ class Region {
 }
 
 class Area {
-  final int id;
-  final String name;
+  final int? id;
+  final String? name;
 
   Area({required this.id, required this.name});
 
@@ -90,8 +90,8 @@ class Area {
 }
 
 class Service {
-  final String subcategoryName;
-  final String categoryName;
+  final String? subcategoryName;
+  final String? categoryName;
 
   Service({required this.subcategoryName, required this.categoryName});
 
@@ -104,8 +104,8 @@ class Service {
 }
 
 class Feature {
-  final int id;
-  final List<FeatureTranslation> translations;
+  final int? id;
+  final List<FeatureTranslation>? translations;
 
   Feature({required this.id, required this.translations});
 
@@ -121,10 +121,10 @@ class Feature {
 }
 
 class FeatureTranslation {
-  final int id;
-  final int featureId;
-  final String languageCode;
-  final String name;
+  final int? id;
+  final int? featureId;
+  final String? languageCode;
+  final String? name;
 
   FeatureTranslation({
     required this.id,
@@ -144,8 +144,8 @@ class FeatureTranslation {
 }
 
 class FAQ {
-  final String question;
-  final String answer;
+  final String? question;
+  final String? answer;
 
   FAQ({required this.question, required this.answer});
 
@@ -155,12 +155,12 @@ class FAQ {
 }
 
 class Review {
-  final int id;
-  final int rating;
+  final int? id;
+  final int? rating;
   final String? name;
-  final String date;
-  final String profileImage;
-  final String review;
+  final String? date;
+  final String? profileImage;
+  final String? review;
 
   Review({
     required this.id,

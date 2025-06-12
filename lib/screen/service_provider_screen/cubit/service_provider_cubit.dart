@@ -172,7 +172,7 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
           for (var element in list) {
             bool check =
                 technician == null ||
-                technician.services.any(
+                technician.services!.any(
                   (ele) => ele.categoryName == element.name,
                 );
             l.addIf(
@@ -190,7 +190,7 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
           for (var element in list) {
             bool check =
                 technician == null ||
-                technician.services.any(
+                technician.services!.any(
                   (ele) => ele.categoryName == element.name,
                 );
             l.addIf(
@@ -209,7 +209,7 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
           for (var element in list) {
             bool check =
                 technician == null ||
-                technician.services.any(
+                technician.services!.any(
                   (ele) => ele.subcategoryName == element.name,
                 );
             l.addIf(
@@ -227,7 +227,7 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
           for (var element in list) {
             bool check =
                 technician == null ||
-                technician.services.any(
+                technician.services!.any(
                   (ele) => ele.subcategoryName == element.name,
                 );
             l.addIf(
@@ -246,7 +246,7 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
           for (var element in list) {
             bool check =
                 technician == null ||
-                technician.services.any(
+                technician.services!.any(
                   (ele) => ele.categoryName == element.name,
                 );
             l.addIf(
@@ -264,7 +264,7 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
           for (var element in list) {
             bool check =
                 technician == null ||
-                technician.services.any(
+                technician.services!.any(
                   (ele) => ele.categoryName == element.name,
                 );
             l.addIf(
@@ -564,24 +564,27 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
     serviseProviderModel = UpdateProfileTechnician();
     if (technician != null) {
       await getFeatures();
-      profileImage = await getFile(technician.profileImage);
+      profileImage = await getFile(technician.profileImage ?? "");
       mediaList = await getFile(technician.documents ?? "");
       List<int> features = [];
       List<int> subcategories = [];
       List<Map<String, String>> qutions = [];
-      var category = BlocProvider.of<CategoriesCubit>(
-        context,
-      ).categoryList.firstWhereOrNull(
-        (element) =>
-            element.translations.first.name ==
-            technician.services.firstOrNull?.categoryName,
-      );
+      Category? category;
+      if (context.mounted) {
+        category = BlocProvider.of<CategoriesCubit>(
+          context,
+        ).categoryList.firstWhereOrNull(
+          (element) =>
+              element.translations.first.name ==
+              technician.services?.firstOrNull?.categoryName,
+        );
+      }
       addToActiveCategory(category!.id);
-      for (var element in technician.features) {
+      for (var element in technician.features ?? []) {
         features.add(element.id);
         addFeatures(element.id);
       }
-      for (var ele in technician.services) {
+      for (var ele in technician.services ?? []) {
         var s = category.subcategories.firstWhereOrNull(
           (element) =>
               element.translations.firstOrNull?.name == ele.subcategoryName,
@@ -593,37 +596,37 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
       }
       for (int i = 0; i < (technician.faqs?.length ?? 0); i++) {
         qutions.add({
-          'question': technician.faqs![i].question,
-          'answer': technician.faqs![i].answer,
+          'question': technician.faqs![i].question ?? "",
+          'answer': technician.faqs![i].answer ?? "",
         });
         if (i == 0) {
           addQution(
             i,
-            technician.faqs![i].question,
-            technician.faqs![i].answer,
+            technician.faqs![i].question ?? "",
+            technician.faqs![i].answer ?? "",
           );
         } else {
           addNewQution();
           addQution(
             i,
-            technician.faqs![i].question,
-            technician.faqs![i].answer,
+            technician.faqs![i].question ?? "",
+            technician.faqs![i].answer ?? "",
           );
         }
       }
       if (context.mounted) {
-        BlocProvider.of<HomeCubit>(context).regionId = technician.region.id;
-        BlocProvider.of<HomeCubit>(context).areaId = technician.area.id;
+        BlocProvider.of<HomeCubit>(context).regionId = technician.region?.id;
+        BlocProvider.of<HomeCubit>(context).areaId = technician.area?.id;
         BlocProvider.of<GovernoratesCubit>(
           context,
-        ).changeGovernorate(technician.region.id, areaId: technician.area.id);
+        ).changeGovernorate(technician.region?.id, areaId: technician.area?.id);
       }
       qutionNumber = technician.faqs?.length ?? 1;
       serviseProviderModel = UpdateProfileTechnician(
-        areaId: technician.area.id,
+        areaId: technician.area?.id,
         categoryId: category.id,
         description: technician.description,
-        governorateId: technician.region.id,
+        governorateId: technician.region?.id,
         name: technician.name,
         profileImage: profileImage,
         document: mediaList,
