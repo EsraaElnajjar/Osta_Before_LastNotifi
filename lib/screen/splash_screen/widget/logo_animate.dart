@@ -41,6 +41,9 @@ class _LogoAnimateState extends State<LogoAnimate>
             child: SvgPicture.asset(
               width: MediaQuery.sizeOf(context).width * 0.60,
               fit: BoxFit.fill,
+              errorBuilder:
+                  (context, error, stackTrace) =>
+                      Center(child: Icon(Icons.error)),
               ImageManager.logo2,
             ),
           );

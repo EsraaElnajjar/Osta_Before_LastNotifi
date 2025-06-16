@@ -54,19 +54,13 @@ class UpdateProfileTechnician {
     body.files.add(
       MapEntry(
         'profile_image',
-        await dio.MultipartFile.fromFile(
-          profileImage!.path,
-          filename: profileImage!.name,
-        ),
+        dio.MultipartFile.fromBytes(await profileImage!.readAsBytes()),
       ),
     );
     body.files.add(
       MapEntry(
         'document',
-        await dio.MultipartFile.fromFile(
-          document!.path,
-          filename: document!.name,
-        ),
+        dio.MultipartFile.fromBytes(await document!.readAsBytes()),
       ),
     );
     for (var i = 0; i < subcategories!.length; i++) {

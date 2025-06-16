@@ -25,11 +25,16 @@ class ServiceProviderRow extends StatelessWidget {
                 enabled: snapshot.connectionState == ConnectionState.waiting,
                 child: BlocBuilder<HomeCubit, HomeState>(
                   builder: (context, state) {
-                    if ((withFilter ?? false) &&
-                        BlocProvider.of<HomeCubit>(
-                          context,
-                        ).listServerProviderByLocationWithFilter.isEmpty) {
-                      return Center(child: Text('لا يوجد بيانات لعرضها'));
+                    if (byRate) {
+                      if (snapshot.data?.isEmpty ?? true) {
+                        return Center(child: Text('لا يوجد بيانات لعرضها'));
+                      }
+                    } else {
+                      if (BlocProvider.of<HomeCubit>(
+                        context,
+                      ).listServerProviderByLocationWithFilter.isEmpty) {
+                        return Center(child: Text('لا يوجد بيانات لعرضها'));
+                      }
                     }
                     return ListView.builder(
                       itemCount:

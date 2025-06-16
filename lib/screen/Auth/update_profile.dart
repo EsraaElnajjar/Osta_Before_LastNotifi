@@ -1,9 +1,15 @@
+import 'dart:io';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osta_app/data/hostting/api.dart';
+import 'package:osta_app/data/models/auth/user_updata.dart';
 import 'package:osta_app/data/models/technicians/technicians_profile.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
+import 'package:osta_app/screen/Auth/cubit/auth_cubit.dart';
 import 'package:osta_app/screen/map/map_permission.dart';
+import 'package:osta_app/screen/service_provider_screen/cubit/service_provider_cubit.dart';
 import 'package:osta_app/screen/widget/leading_button.dart';
 import 'package:flutter/material.dart';
 
@@ -43,11 +49,23 @@ class UpdateProfile extends StatelessWidget {
               width: 150,
               child: Stack(
                 children: [
-                  CircleAvatar(
-                    backgroundImage: NetworkImage(
-                      Api.imagePath + (technician?.profileImage ?? ""),
-                    ),
-                    radius: 75,
+                  BlocBuilder<ServiceProviderCubit, ServiceProviderState>(
+                    builder: (context, state) {
+                      return CircleAvatar(
+                        foregroundImage: FileImage(
+                          File(
+                            BlocProvider.of<ServiceProviderCubit>(
+                                  context,
+                                ).profileImage?.path ??
+                                "",
+                          ),
+                        ),
+                        backgroundImage: NetworkImage(
+                          Api.imagePath + (technician?.profileImage ?? ""),
+                        ),
+                        radius: 75,
+                      );
+                    },
                   ),
                   Positioned(
                     right: 5,
@@ -58,7 +76,11 @@ class UpdateProfile extends StatelessWidget {
                       color: ColorManager.white,
                       child: IconButton(
                         padding: EdgeInsets.zero,
-                        onPressed: () {},
+                        onPressed:
+                            () =>
+                                BlocProvider.of<ServiceProviderCubit>(
+                                  context,
+                                ).uplodeProfileImage(),
                         icon: Icon(
                           Icons.edit,
                           color: ColorManager.primary,
@@ -122,7 +144,24 @@ class UpdateProfile extends StatelessWidget {
                     width: MediaQuery.sizeOf(context).width - 40,
                     height: 36,
                     child: ElevatedButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        if (BlocProvider.of<ServiceProviderCubit>(
+                              context,
+                            ).profileImage !=
+                            null) {
+                          BlocProvider.of<AuthCubit>(context).updateProfile(
+                            UserUpdata(
+                              email: email.text,
+                              name: username.text,
+                              phone: mobil.text,
+                              profileImage:
+                                  BlocProvider.of<ServiceProviderCubit>(
+                                    context,
+                                  ).profileImage!,
+                            ),
+                          );
+                        }
+                      },
                       child: Text(
                         TextManager.save,
                         style: FontManager.s12w700(color: ColorManager.white),

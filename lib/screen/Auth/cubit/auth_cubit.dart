@@ -2,6 +2,8 @@ import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/model/auth_model/auth_login_model.dart';
 import 'package:osta_app/data/model/auth_model/auth_register_model.dart';
 import 'package:osta_app/data/model/auth_model/auth_verify_otp_model.dart';
+import 'package:osta_app/data/models/auth/auth_controller.dart';
+import 'package:osta_app/data/models/auth/user_updata.dart';
 import 'package:osta_app/data/models/technicians/server_provider_controller.dart';
 import 'package:osta_app/data/models/technicians/technicians_profile.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
@@ -44,7 +46,18 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   Future<void> logout() async {
-    var responce = await Api.dioWithToken.post(Api.logout);
+    var responce = await Api.dioWithToken.post(Api.logout).catchError((error) {
+      getOffAll(Start());
+      var storage = GetStorage();
+      storage.remove('token');
+      storage.remove('type');
+      storage.remove('phone');
+      return dio.Response(
+        requestOptions: dio.RequestOptions(),
+        statusCode: 500,
+        statusMessage: error,
+      );
+    });
     if (responce.statusCode == 200) {
       var storage = GetStorage();
       storage.remove('token');
@@ -204,5 +217,12 @@ class AuthCubit extends Cubit<AuthState> {
       return tec;
     }
     return null;
+  }
+
+  Future<void> updateProfile(UserUpdata userdata) async {
+    var b = await AuthController().updateUserProfile(userdata);
+    if (b) {
+      getOffAll(HomeClientScreen());
+    }
   }
 }

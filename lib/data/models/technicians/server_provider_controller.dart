@@ -3,9 +3,11 @@ import 'package:osta_app/data/model/help_category_model/help_category_model.dart
 import 'package:osta_app/data/models/favorites/favorites.dart';
 import 'package:osta_app/data/models/technicians/technicians_profile.dart';
 import 'package:osta_app/data/models/technicians/update_profile_technician.dart';
+import 'package:osta_app/screen/Auth/cubit/auth_cubit.dart';
 import 'package:osta_app/screen/Auth/login_screen.dart';
 import 'package:osta_app/screen/home_screen/cubit/home_cubit.dart';
 import 'package:osta_app/screen/home_screen/home_client_screen.dart';
+import 'package:osta_app/screen/service_provider_screen/service_provider_setting.dart';
 import 'package:osta_app/screen/widget/progress_dialog.dart';
 import 'package:osta_app/screen/widget/transition_page.dart';
 import 'package:dio/dio.dart' as dio;
@@ -18,32 +20,38 @@ import 'package:get_storage/get_storage.dart';
 class ServerProviderController {
   final String _url = '/api/technician/update-profile';
   Future<bool> checkProfile() async {
-    var responce = await Api.dioWithToken.get(Api.checkProfile).catchError((
+    if (await AuthCubit().checkToken()) {
+      var responce = await Api.dioWithToken.get(Api.checkProfile).catchError((
+        error,
+      ) {
+        return dio.Response(
+          requestOptions: dio.RequestOptions(path: Api.checkProfile),
+          statusCode: 500,
+          statusMessage: error.response.data["message"],
+        );
+      });
+
+      if (responce.statusCode == 200) {
+        return true;
+      }
+      return false;
+    } else {
+      getOffAll(LoginScreen(screen: ServiceProviderSetting()));
+      return false;
+    }
+  }
+
+  Future<bool> updateProfileTechnician(UpdateProfileTechnician sp) async {
+    var body = await sp.toFormData();
+    var responce = await Api.dioWithToken.post(_url, data: body).catchError((
       error,
     ) {
       return dio.Response(
-        requestOptions: dio.RequestOptions(path: Api.checkProfile),
+        requestOptions: dio.RequestOptions(path: _url),
         statusCode: 500,
         statusMessage: error.response.data['error'],
       );
     });
-
-    if (responce.statusCode == 200) {
-      return true;
-    }
-    return false;
-  }
-
-  Future<bool> updateProfileTechnician(UpdateProfileTechnician sp) async {
-    var responce = await Api.dioWithToken
-        .post(_url, data: sp.toFormData())
-        .catchError((error) {
-          return dio.Response(
-            requestOptions: dio.RequestOptions(path: _url),
-            statusCode: 500,
-            statusMessage: error.response.data['error'],
-          );
-        });
     if (responce.statusCode == 200) {
       return true;
     }
@@ -74,9 +82,12 @@ class ServerProviderController {
           );
         });
     if (responce.statusCode == 200) {
-      return (responce.data['data'] as List)
-          .map((e) => TechnicianProfile.fromJson(e))
-          .toList();
+      Map<String, dynamic> a = responce.data['data'];
+      List<TechnicianProfile> list = [];
+      for (var i = 0; i < a.length; i++) {
+        list.add(TechnicianProfile.fromJson((a.entries.elementAt(i).value)));
+      }
+      return list;
     } else {
       Get.snackbar('خطأ', responce.statusMessage ?? "");
       return [];

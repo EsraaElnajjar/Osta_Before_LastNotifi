@@ -23,6 +23,9 @@ class SplashScreen extends StatelessWidget {
               height: MediaQuery.sizeOf(context).height * 0.45,
               width: MediaQuery.sizeOf(context).width * 0.7,
               fit: BoxFit.fill,
+              errorBuilder:
+                  (context, error, stackTrace) =>
+                      Center(child: Icon(Icons.error)),
               ImageManager.shaper1,
             ),
           ),
@@ -34,6 +37,9 @@ class SplashScreen extends StatelessWidget {
               height: MediaQuery.sizeOf(context).height * 0.33,
               width: MediaQuery.sizeOf(context).width,
               fit: BoxFit.cover,
+              errorBuilder:
+                  (context, error, stackTrace) =>
+                      Center(child: Icon(Icons.error)),
               ImageManager.tools,
             ),
           ),

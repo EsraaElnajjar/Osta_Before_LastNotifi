@@ -116,11 +116,11 @@ class ServiceProviderSetting2 extends StatelessWidget {
                   Padding(
                     padding: EdgeInsets.all(20),
                     child: ElevatedButton(
-                      onPressed:
-                          () =>
-                              BlocProvider.of<ServiceProviderCubit>(
-                                context,
-                              ).saveInfo(),
+                      onPressed: () {
+                        BlocProvider.of<ServiceProviderCubit>(
+                          context,
+                        ).saveInfo();
+                      },
                       child: Text(
                         'حفظ المعلومات',
                         style: TextStyle(color: ColorManager.white),

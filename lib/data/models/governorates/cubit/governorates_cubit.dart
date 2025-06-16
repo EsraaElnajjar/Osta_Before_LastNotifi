@@ -40,18 +40,22 @@ class GovernoratesCubit extends Cubit<GovernoratesState> {
 
   void getDropDownListGovernorate() {
     for (var element in listGovernorate) {
-      regionDropDownList.add(
-        DropdownMenuItem<int>(value: element.id, child: Text(element.name)),
-      );
+      if (!(regionDropDownList.any((ele) => ele.value == element.id))) {
+        regionDropDownList.add(
+          DropdownMenuItem<int>(value: element.id, child: Text(element.name)),
+        );
+      }
     }
   }
 
   void getDropDownListAria() {
     areaDropDownList = [];
     for (var element in listArea) {
-      areaDropDownList.add(
-        DropdownMenuItem<int>(value: element.id, child: Text(element.name)),
-      );
+      if (!(areaDropDownList.any((ele) => ele.value == element.id))) {
+        areaDropDownList.add(
+          DropdownMenuItem<int>(value: element.id, child: Text(element.name)),
+        );
+      }
     }
   }
 }

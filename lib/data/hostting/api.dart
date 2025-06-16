@@ -5,7 +5,7 @@ class Api {
   static String imagePath = 'https://osta.salezeus.com/storage/app/public/';
   static Dio get dioWithToken {
     var storage = GetStorage();
-    var token = storage.read('token');
+    var token = storage.read('token') ?? "";
     return Dio(
       BaseOptions(
         baseUrl: 'https://osta.salezeus.com',

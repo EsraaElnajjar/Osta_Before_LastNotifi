@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart' as dio;
+import 'package:get_storage/get_storage.dart';
 import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/models/favorites/favorites.dart';
 import 'package:get/get.dart';
@@ -8,6 +9,8 @@ class FavoritesController {
   String _addFavorit(int id) => '/api/toggleFavorite?technician_id=$id';
   Future<List<Favorite>> getFavorite() async {
     List<Favorite> list = [];
+    var storage = GetStorage();
+    if (storage.read('to;en') == null) return list;
     var resp = await Api.dioWithToken.get(_getFavorit);
     if (resp.statusCode == 200) {
       list = (resp.data as List).map((e) => Favorite.fromJson(e)).toList();

@@ -46,7 +46,7 @@ class AddOrder {
       data.files.add(
         MapEntry(
           'images[$i]',
-          dio.MultipartFile.fromBytes(await images[i].readAsBytes()),
+          await dio.MultipartFile.fromFile(images[i].path),
         ),
       );
     }
@@ -72,7 +72,7 @@ class AddOrder {
       data.files.add(
         MapEntry(
           'images[$i]',
-          dio.MultipartFile.fromBytes(await images[i].readAsBytes()),
+          await dio.MultipartFile.fromFile(images[i].path),
         ),
       );
     }

@@ -39,6 +39,24 @@ class ServiceProviderSetting extends StatelessWidget {
                     CategorySettingScreen(technician: technician),
                     RegionSettingScreen(technician: technician),
                     SizedBox(height: 20),
+                    TextFormField(
+                      initialValue: technician?.name,
+                      onChanged:
+                          (val) =>
+                              BlocProvider.of<ServiceProviderCubit>(context)
+                                  .serviseProviderModel
+                                  .address = val,
+                      decoration: InputDecoration(
+                        hintText: 'العنوان بالتفصيل',
+                        hintStyle: FontManager.s12w400(
+                          color: ColorManager.textHint2,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 20),
                     Text('الموقع على الخريطة', style: FontManager.s14w700()),
                     SizedBox(height: 5),
                     Container(
@@ -63,8 +81,8 @@ class ServiceProviderSetting extends StatelessWidget {
                               Marker(
                                 markerId: MarkerId('my'),
                                 position: LatLng(
-                                  snapshot.data?.latitude ?? 0,
-                                  snapshot.data?.longitude ?? 0,
+                                  snapshot.data?.latitude ?? 37,
+                                  snapshot.data?.longitude ?? 37,
                                 ),
                               ),
                             );

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:get_storage/get_storage.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/model/help_category_model/help_category_model.dart';
@@ -532,6 +533,14 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
       );
     } else {
       progressDialog();
+      serviseProviderModel.lat = location?.latitude ?? 37.0;
+      serviseProviderModel.long = location?.longitude ?? 37.0;
+      if (serviseProviderModel.providerType?.isEmpty ?? true) {
+        serviseProviderModel.providerType = "company";
+      }
+      var storge = GetStorage();
+      var mobile = storge.read('phone');
+      serviseProviderModel.phone = mobile;
       var bb = await ServerProviderController().updateProfileTechnician(
         serviseProviderModel,
       );
