@@ -33,7 +33,7 @@ class ThemeManager {
         hintStyle: FontManager.s12w700(color: ColorManager.textHint2),
       ),
     ),
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
@@ -44,7 +44,7 @@ class ThemeManager {
         ),
       ),
     ),
-    dialogTheme: DialogTheme(
+    dialogTheme: DialogThemeData(
       backgroundColor: ColorManager.white,
       shape: ContinuousRectangleBorder(borderRadius: BorderRadius.circular(15)),
     ),
