@@ -34,31 +34,27 @@ class AllChatsScreen extends StatelessWidget {
       body: FutureBuilder(
         future: ChatsController().getMyChats(),
         builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.done &&
+              snapshot.data == null) {
+            return Center(
+              child: ElevatedButton(
+                onPressed: () {
+                  getTo(LoginScreen(screen: AllChatsScreen()));
+                },
+                child: Text(
+                  'تسجيل الدخول',
+                  style: FontManager.s16w700(color: ColorManager.white),
+                ),
+              ),
+            );
+          }
           return Skeletonizer(
             enabled: snapshot.connectionState == ConnectionState.waiting,
             child: ListView.builder(
-              itemCount:
-                  snapshot.connectionState == ConnectionState.waiting
-                      ? null
-                      : snapshot.data?.data.length ?? 1,
+              itemCount: snapshot.data?.length,
               itemBuilder: (context, index) {
-                if (snapshot.data == null &&
-                    snapshot.connectionState != ConnectionState.waiting) {
-                  return Center(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        getTo(LoginScreen(screen: AllChatsScreen()));
-                      },
-                      child: Text(
-                        'تسجيل الدخول',
-                        style: FontManager.s16w700(color: ColorManager.white),
-                      ),
-                    ),
-                  );
-                }
                 return ChatPersonWidget(
-                  chat:
-                      snapshot.data == null ? null : snapshot.data!.data[index],
+                  chat: snapshot.data == null ? null : snapshot.data![index],
                 );
               },
             ),

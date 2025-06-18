@@ -39,19 +39,19 @@ class _ChatListBuilderState extends State<ChatListBuilder> {
           child: ListView.builder(
             reverse: true,
             controller: BlocProvider.of<ChatsCubit>(context).scrollController,
-            itemCount: chats.chatMessages.length,
+            itemCount: chats.messages?.length,
             itemBuilder: (context, index) {
               if (date.isEmpty) {
                 date = DateFormat("yyyy/MM/dd").format(chats.createdAt);
               } else {
                 if (index != 0) {
                   date = DateFormat("yyyy/MM/dd").format(
-                    chats.chatMessages[index - 1].createdAt ?? DateTime.now(),
+                    chats.messages?[index - 1].createdAt ?? DateTime.now(),
                   );
                 }
               }
               if (DateFormat("yyyy/MM/dd").format(
-                    chats.chatMessages[index].createdAt ?? DateTime.now(),
+                    chats.messages?[index].createdAt ?? DateTime.now(),
                   ) !=
                   date) {
                 return Column(
@@ -69,7 +69,7 @@ class _ChatListBuilderState extends State<ChatListBuilder> {
                           child: Center(
                             child: Text(
                               DateFormat("yyyy/MM/dd").format(
-                                chats.chatMessages[index].createdAt ??
+                                chats.messages?[index].createdAt ??
                                     DateTime.now(),
                               ),
                               style: FontManager.s12w400(
@@ -81,15 +81,15 @@ class _ChatListBuilderState extends State<ChatListBuilder> {
                       ],
                     ),
                     ChatBubble(
-                      isMe: chats.chatMessages[index].senderId == widget.userId,
-                      chatMessage: chats.chatMessages[index],
+                      isMe: chats.messages?[index].senderId == widget.userId,
+                      chatMessage: chats.messages?[index],
                     ),
                   ],
                 );
               } else {
                 return ChatBubble(
-                  isMe: chats.chatMessages[index].senderId == widget.userId,
-                  chatMessage: chats.chatMessages[index],
+                  isMe: chats.messages?[index].senderId == widget.userId,
+                  chatMessage: chats.messages?[index],
                   // stateMessage: chats?.chatMessages[index].state,
                   // isMe: chats?.chatMessages[index].senderId == widget.userId,
                   // isRead: chats?.chatMessages[index].readAt != null,

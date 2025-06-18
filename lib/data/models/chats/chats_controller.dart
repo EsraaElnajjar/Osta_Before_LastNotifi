@@ -1,7 +1,6 @@
 import 'package:get/get.dart';
 import 'package:osta_app/data/hostting/api.dart';
-import 'package:osta_app/data/models/chats/Conversation.dart';
-import 'package:osta_app/data/models/chats/chats.dart' as response_data;
+import 'package:osta_app/data/models/chats/conversation.dart';
 import 'package:dio/dio.dart' as dio;
 import 'package:osta_app/screen/Auth/cubit/auth_cubit.dart';
 
@@ -15,7 +14,7 @@ class ChatsController {
   String _startConversationConversationId(int? conversationId) =>
       "/api/messages/start-conversation?conversation_id=$conversationId";
   final String _sendMessage = "/api/messages/send";
-  Future<response_data.ResponseData?> getMyChats() async {
+  Future<List<Conversation>?> getMyChats() async {
     var checkLogin = await AuthCubit().checkToken();
     if (!checkLogin) {
       Get.snackbar('خطأ', 'الرجاء تسجيل الدخول لعرض المحادثات');
@@ -30,10 +29,13 @@ class ChatsController {
               statusMessage: error.response.data['error'],
             ),
           );
-      response_data.ResponseData conv;
+      List<Conversation> conv = [];
       if (resp.statusCode == 200) {
         if (resp.data['status']) {
-          conv = response_data.ResponseData.fromJson(resp.data);
+          conv =
+              (resp.data['data'] as List)
+                  .map((e) => Conversation.fromJson(e, true))
+                  .toList();
           return conv;
         } else {
           Get.snackbar('خطأ', resp.data['message']);
@@ -41,7 +43,7 @@ class ChatsController {
       } else {
         Get.snackbar('خطأ', resp.statusMessage.toString());
       }
-      return null;
+      return [];
     }
   }
 
@@ -61,15 +63,15 @@ class ChatsController {
         );
     Conversation? conv;
     if (resp.statusCode == 200) {
-      conv = Conversation.fromJson(resp.data);
+      conv = Conversation.fromJson(resp.data['data'], false);
     } else {
       Get.snackbar('خطأ', resp.statusMessage.toString());
     }
-    conv?.chatMessages.sort((a, b) => b.createdAt!.compareTo(a.createdAt!));
+    conv?.messages?.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return conv;
   }
 
-  Future<ChatMessage?> sendMessage(int id, String text) async {
+  Future<Message?> sendMessage(int id, String text) async {
     dio.FormData body = dio.FormData.fromMap({
       'conversation_id': id,
       'message': text,
@@ -85,7 +87,7 @@ class ChatsController {
         );
     if (resp.statusCode == 200) {
       if (resp.data['status']) {
-        return ChatMessage.fromJson(resp.data['data']);
+        return Message.fromJson(resp.data['data']);
       } else {
         Get.snackbar('خطأ', resp.data['message']);
       }

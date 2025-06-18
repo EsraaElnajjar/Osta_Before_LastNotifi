@@ -1,4 +1,4 @@
-import 'package:osta_app/data/models/chats/Conversation.dart';
+import 'package:osta_app/data/models/chats/conversation.dart';
 import 'package:osta_app/data/models/chats/cubit/chats_cubit.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
@@ -16,7 +16,7 @@ class ChatBubble extends StatelessWidget {
     // this.isRead,
     // this.stateMessage,
   });
-  final ChatMessage? chatMessage;
+  final Message? chatMessage;
   final bool isMe;
   // final String message;
   // final DateTime? time;
@@ -63,7 +63,7 @@ class ChatBubble extends StatelessWidget {
                       icon = Icons.done_all;
                       color = ColorManager.blue;
                     }
-                    if (chatMessage?.state == 'error') {
+                    if (chatMessage?.isSend == 'error') {
                       icon = Icons.error;
                       color = ColorManager.red;
                     }
@@ -76,7 +76,7 @@ class ChatBubble extends StatelessWidget {
                               ? Text(
                                 DateFormat(
                                   "hh:mm",
-                                ).format(chatMessage!.createdAt!),
+                                ).format(chatMessage!.createdAt),
                                 style: FontManager.s11w400(
                                   color: ColorManager.textHint2,
                                 ),

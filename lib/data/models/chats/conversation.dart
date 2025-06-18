@@ -1,31 +1,40 @@
+import 'dart:io';
+
+import 'package:osta_app/data/hostting/api.dart';
+
 class Conversation {
   final int id;
   final DateTime createdAt;
   final DateTime updatedAt;
   final List<Participant> participants;
-  final List<ChatMessage> chatMessages;
+  final List<Message>? messages;
 
   Conversation({
     required this.id,
     required this.createdAt,
     required this.updatedAt,
     required this.participants,
-    required this.chatMessages,
+    required this.messages,
   });
 
-  factory Conversation.fromJson(Map<String, dynamic> json) {
+  factory Conversation.fromJson(Map<String, dynamic> json, bool isAllChat) {
+    List<Message> list = [];
+    if (isAllChat && json['last_message'] != null) {
+      list.add(Message.fromJson(json['last_message']));
+    }
+    if (json.containsKey('messages') && json['messages'] != null) {
+      list =
+          (json['messages'] as List).map((e) => Message.fromJson(e)).toList();
+    }
     return Conversation(
       id: json['id'],
       createdAt: DateTime.parse(json['created_at']),
       updatedAt: DateTime.parse(json['updated_at']),
       participants:
           (json['participants'] as List)
-              .map((participant) => Participant.fromJson(participant))
+              .map((participantJson) => Participant.fromJson(participantJson))
               .toList(),
-      chatMessages:
-          (json['chatmessages'] as List)
-              .map((message) => ChatMessage.fromJson(message))
-              .toList(),
+      messages: list,
     );
   }
 }
@@ -33,66 +42,81 @@ class Conversation {
 class Participant {
   final int id;
   final int conversationId;
-  final int userId;
+  final int participantId;
+  final String participantType;
   final bool deleted;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final String? name;
+  final String? profileImage;
+  final String? role;
 
   Participant({
     required this.id,
     required this.conversationId,
-    required this.userId,
+    required this.participantId,
+    required this.participantType,
     required this.deleted,
     required this.createdAt,
     required this.updatedAt,
+    required this.name,
+    required this.profileImage,
+    required this.role,
   });
 
   factory Participant.fromJson(Map<String, dynamic> json) {
     return Participant(
       id: json['id'],
       conversationId: json['conversation_id'],
-      userId: json['user_id'],
+      participantId: json['participant_id'],
+      participantType: json['participant_type'],
       deleted: json['deleted'] == 1,
       createdAt: DateTime.parse(json['created_at']),
       updatedAt: DateTime.parse(json['updated_at']),
+      name: json['name'],
+      profileImage: json['profile_image'],
+      role: json['role'],
     );
   }
 }
 
-class ChatMessage {
-  late int id;
-  late int conversationId;
-  late int senderId;
-  late String message;
-  late String? image;
-  late DateTime? readAt;
-  late DateTime? createdAt;
-  late DateTime? updatedAt;
-  late String? state;
+class Message {
+  final int id;
+  final int conversationId;
+  final int senderId;
+  final String senderType;
+  final String message;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? readAt;
+  final File? image;
+  final String isSend;
 
-  ChatMessage({
+  Message({
     required this.id,
     required this.conversationId,
     required this.senderId,
+    required this.senderType,
     required this.message,
-    required this.image,
-    required this.readAt,
     required this.createdAt,
     required this.updatedAt,
-    this.state,
+    this.readAt,
+    this.image,
+    required this.isSend,
   });
 
-  factory ChatMessage.fromJson(Map<String, dynamic> json) {
-    return ChatMessage(
+  factory Message.fromJson(Map<String, dynamic> json) {
+    return Message(
       id: json['id'],
       conversationId: json['conversation_id'],
       senderId: json['sender_id'],
+      senderType: json['sender_type'],
       message: json['message'],
-      image: json['image'],
-      readAt: json['read_at'] != null ? DateTime.parse(json['read_at']) : null,
       createdAt: DateTime.parse(json['created_at']),
       updatedAt: DateTime.parse(json['updated_at']),
-      //state: "done",
+      readAt: json['read_at'] != null ? DateTime.parse(json['read_at']) : null,
+      image: json['image'] != null ? File(Api.imagePath + json['image']) : null,
+      isSend: 'success',
     );
   }
 }

@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:osta_app/data/models/chats/chats.dart';
+import 'package:osta_app/data/models/chats/conversation.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/setting/image_manager.dart';
@@ -17,9 +17,9 @@ class ChatPersonWidget extends StatelessWidget {
           () => BlocProvider.of<ServiceProviderCubit>(
             context,
           ).chatWithServiceProveder(
-            chat?.participants.first.id ?? 0,
-            chat?.participants.first.user.name ?? "",
-            chat?.participants.first.user.profileImage ?? "",
+            chat?.participants.last.participantId ?? 0,
+            chat?.participants.last.name ?? "",
+            chat?.participants.last.profileImage ?? "",
           ),
       child: Column(
         children: [
@@ -32,7 +32,7 @@ class ChatPersonWidget extends StatelessWidget {
                   children: [
                     CircleAvatar(
                       backgroundImage: NetworkImage(
-                        chat?.participants.first.user.profileImage ?? "",
+                        chat?.participants.last.profileImage ?? "",
                       ),
                       onBackgroundImageError:
                           (exception, stackTrace) =>
@@ -45,13 +45,12 @@ class ChatPersonWidget extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          chat?.participants.first.user.name ??
-                              "مستخدم بدون اسم",
+                          chat?.participants.last.name ?? "مستخدم بدون اسم",
                           style: FontManager.s14w400(),
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          "",
+                          chat?.messages?.firstOrNull?.message ?? "",
                           style: FontManager.s12w400(
                             color: ColorManager.textHint2,
                           ),

@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:osta_app/data/models/chats/Conversation.dart';
-import 'package:osta_app/data/models/chats/chats.dart' as response_data;
+import 'package:osta_app/data/models/chats/conversation.dart';
 import 'package:osta_app/data/models/chats/chats_controller.dart';
 
 part 'chats_state.dart';
@@ -11,7 +10,7 @@ class ChatsCubit extends Cubit<ChatsState> {
   Conversation? conversation;
   int messageInvChat = 0;
   ScrollController scrollController = ScrollController();
-  Future<response_data.ResponseData?> getMyChats() async {
+  Future<List<Conversation>?> getMyChats() async {
     return ChatsController().getMyChats();
   }
 
@@ -21,29 +20,27 @@ class ChatsCubit extends Cubit<ChatsState> {
     return conversation;
   }
 
-  Future<ChatMessage?> sendMessage(int id, String text) async {
-    var ch = ChatMessage(
+  Future<Message?> sendMessage(int id, String text) async {
+    var ch = Message(
       id: messageInvChat - 1,
       conversationId: id,
       senderId: -1,
       message: text,
-      image: "",
-      readAt: null,
-      createdAt: null,
-      updatedAt: null,
-      state: 'wait',
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+      senderType: '',
+      isSend: 'waiting',
     );
-    conversation!.chatMessages.add(ch);
+    conversation!.messages?.add(ch);
     emit(SendMessageWait());
-    ChatMessage? chat = await ChatsController().sendMessage(id, text);
+    Message? chat = await ChatsController().sendMessage(id, text);
     if (conversation != null && chat != null) {
-      conversation!.chatMessages.remove(ch);
-      conversation!.chatMessages.add(chat);
+      conversation!.messages?.remove(ch);
+      conversation!.messages?.add(chat);
       emit(SendMessageDone());
     } else {
-      conversation!.chatMessages.remove(ch);
-      ch.state = 'error';
-      conversation!.chatMessages.add(ch);
+      conversation!.messages?.remove(ch);
+      conversation!.messages?.add(ch);
       emit(SendMessageError());
     }
     return chat;
