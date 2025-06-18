@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/models/chats/conversation.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
@@ -32,7 +33,8 @@ class ChatPersonWidget extends StatelessWidget {
                   children: [
                     CircleAvatar(
                       backgroundImage: NetworkImage(
-                        chat?.participants.last.profileImage ?? "",
+                        Api.imagePath +
+                            (chat?.participants.last.profileImage ?? ""),
                       ),
                       onBackgroundImageError:
                           (exception, stackTrace) =>

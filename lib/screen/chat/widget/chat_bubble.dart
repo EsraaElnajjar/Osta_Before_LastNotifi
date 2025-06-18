@@ -7,21 +7,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 class ChatBubble extends StatelessWidget {
-  const ChatBubble({
-    super.key,
-    required this.chatMessage,
-    required this.isMe,
-    // required this.message,
-    // this.time,
-    // this.isRead,
-    // this.stateMessage,
-  });
+  const ChatBubble({super.key, required this.chatMessage, required this.isMe});
   final Message? chatMessage;
   final bool isMe;
-  // final String message;
-  // final DateTime? time;
-  // final bool? isRead;
-  // final String? stateMessage;
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -44,16 +32,19 @@ class ChatBubble extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  chatMessage?.message ?? "",
-                  overflow: TextOverflow.fade,
-                  style: FontManager.s12w400(),
+                SizedBox(
+                  width: MediaQuery.sizeOf(context).width - 120,
+                  child: Text(
+                    chatMessage?.message ?? "",
+                    overflow: TextOverflow.fade,
+                    style: FontManager.s12w400(),
+                  ),
                 ),
                 BlocBuilder<ChatsCubit, ChatsState>(
                   builder: (context, state) {
                     IconData icon = Icons.access_time;
                     Color color = ColorManager.textHint2;
-                    if (chatMessage?.createdAt == null) {
+                    if (chatMessage?.isSend == 'waiting') {
                       icon = Icons.access_time;
                       color = ColorManager.textHint2;
                     } else if (chatMessage?.readAt == null) {
@@ -68,6 +59,7 @@ class ChatBubble extends StatelessWidget {
                       color = ColorManager.red;
                     }
                     return SizedBox(
+                      width: MediaQuery.sizeOf(context).width - 120,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         mainAxisSize: MainAxisSize.max,

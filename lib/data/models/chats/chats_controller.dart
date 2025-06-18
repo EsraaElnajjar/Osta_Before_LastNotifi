@@ -67,7 +67,6 @@ class ChatsController {
     } else {
       Get.snackbar('خطأ', resp.statusMessage.toString());
     }
-    conv?.messages?.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return conv;
   }
 

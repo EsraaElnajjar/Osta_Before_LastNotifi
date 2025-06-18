@@ -40,6 +40,7 @@ class ChatsCubit extends Cubit<ChatsState> {
       emit(SendMessageDone());
     } else {
       conversation!.messages?.remove(ch);
+      ch.isSend = 'error';
       conversation!.messages?.add(ch);
       emit(SendMessageError());
     }

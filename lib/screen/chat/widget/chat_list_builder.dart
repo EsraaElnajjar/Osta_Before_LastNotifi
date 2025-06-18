@@ -9,6 +9,7 @@ import 'package:osta_app/screen/chat/widget/chat_bubble.dart';
 class ChatListBuilder extends StatefulWidget {
   const ChatListBuilder({super.key, required this.userId});
   final int userId;
+
   @override
   State<ChatListBuilder> createState() => _ChatListBuilderState();
 }
@@ -28,21 +29,33 @@ class _ChatListBuilderState extends State<ChatListBuilder> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ChatsCubit, ChatsState>(
+    return BlocConsumer<ChatsCubit, ChatsState>(
+      listener: (context, state) {
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => BlocProvider.of<ChatsCubit>(context).scrollController.jumpTo(
+            BlocProvider.of<ChatsCubit>(
+              context,
+            ).scrollController.position.maxScrollExtent,
+          ),
+        );
+      },
       builder: (context, state) {
         String date = "";
         var chats = BlocProvider.of<ChatsCubit>(context).conversation;
         if (chats == null) {
           return Expanded(child: Center(child: Text('لا يوجد رسائل لعرضها')));
         }
+
         return Expanded(
           child: ListView.builder(
-            reverse: true,
             controller: BlocProvider.of<ChatsCubit>(context).scrollController,
             itemCount: chats.messages?.length,
             itemBuilder: (context, index) {
               if (date.isEmpty) {
-                date = DateFormat("yyyy/MM/dd").format(chats.createdAt);
+                date = DateFormat("yyyy/MM/dd").format(
+                  chats.messages?[index].createdAt.add(Duration(days: -1)) ??
+                      DateTime.now(),
+                );
               } else {
                 if (index != 0) {
                   date = DateFormat("yyyy/MM/dd").format(
@@ -90,11 +103,6 @@ class _ChatListBuilderState extends State<ChatListBuilder> {
                 return ChatBubble(
                   isMe: chats.messages?[index].senderId == widget.userId,
                   chatMessage: chats.messages?[index],
-                  // stateMessage: chats?.chatMessages[index].state,
-                  // isMe: chats?.chatMessages[index].senderId == widget.userId,
-                  // isRead: chats?.chatMessages[index].readAt != null,
-                  // message: chats?.chatMessages[index].message ?? "",
-                  // time: chats?.chatMessages[index].createdAt ?? DateTime.now(),
                 );
               }
             },

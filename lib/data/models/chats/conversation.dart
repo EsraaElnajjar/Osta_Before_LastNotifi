@@ -26,6 +26,7 @@ class Conversation {
       list =
           (json['messages'] as List).map((e) => Message.fromJson(e)).toList();
     }
+    list.sort((a, b) => a.createdAt.compareTo(b.createdAt));
     return Conversation(
       id: json['id'],
       createdAt: DateTime.parse(json['created_at']),
@@ -81,16 +82,16 @@ class Participant {
 }
 
 class Message {
-  final int id;
-  final int conversationId;
-  final int senderId;
-  final String senderType;
-  final String message;
-  final DateTime createdAt;
-  final DateTime updatedAt;
-  final DateTime? readAt;
-  final File? image;
-  final String isSend;
+  int id;
+  late int conversationId;
+  late int senderId;
+  late String senderType;
+  late String message;
+  late DateTime createdAt;
+  late DateTime updatedAt;
+  late DateTime? readAt;
+  late File? image;
+  late String isSend;
 
   Message({
     required this.id,

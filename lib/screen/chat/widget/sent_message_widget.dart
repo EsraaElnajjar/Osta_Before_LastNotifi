@@ -33,10 +33,11 @@ class SentMessageWidget extends StatelessWidget {
           IconButton(
             onPressed: () async {
               if (message.text.isNotEmpty) {
+                var mes = message.text;
+                message.text = "";
                 await BlocProvider.of<ChatsCubit>(
                   context,
-                ).sendMessage(conversationId, message.text);
-                message.text = "";
+                ).sendMessage(conversationId, mes);
               }
             },
             icon: Icon(Icons.send, color: ColorManager.primary),
