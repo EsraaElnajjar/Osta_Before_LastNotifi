@@ -216,7 +216,7 @@ class TicnicalOrder extends StatelessWidget {
             future: BlocProvider.of<OrderCubit>(context).getMyOrder(context),
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.done &&
-                  snapshot.data!.isEmpty) {
+                  (snapshot.data?.isEmpty ?? true)) {
                 return Center(child: Text('لا يوجد طلبات لعرضها'));
               }
               return Skeletonizer(

@@ -51,18 +51,40 @@ class UpdateProfileTechnician {
       'lat': lat,
       'long': long,
     });
-    body.files.add(
-      MapEntry(
-        'profile_image',
-        dio.MultipartFile.fromBytes(await profileImage!.readAsBytes()),
-      ),
-    );
-    body.files.add(
-      MapEntry(
-        'document',
-        dio.MultipartFile.fromBytes(await document!.readAsBytes()),
-      ),
-    );
+    if (profileImage != null) {
+      if (profileImage!.path.isNotEmpty) {
+        body.files.add(
+          MapEntry(
+            'profile_image',
+            await dio.MultipartFile.fromFile(profileImage!.path),
+          ),
+        );
+      } else {
+        body.files.add(
+          MapEntry(
+            'profile_image',
+            dio.MultipartFile.fromBytes(await profileImage!.readAsBytes()),
+          ),
+        );
+      }
+    }
+    if (document != null) {
+      if (document!.path.isNotEmpty) {
+        body.files.add(
+          MapEntry(
+            'document',
+            await dio.MultipartFile.fromFile(document!.path),
+          ),
+        );
+      } else {
+        body.files.add(
+          MapEntry(
+            'document',
+            dio.MultipartFile.fromBytes(await document!.readAsBytes()),
+          ),
+        );
+      }
+    }
     for (var i = 0; i < subcategories!.length; i++) {
       body.fields.add(
         MapEntry('subcategories[$i]', subcategories![i].toString()),

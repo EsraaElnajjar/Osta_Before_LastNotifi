@@ -40,7 +40,7 @@ class ServiceProviderSetting extends StatelessWidget {
                     RegionSettingScreen(technician: technician),
                     SizedBox(height: 20),
                     TextFormField(
-                      initialValue: technician?.name,
+                      initialValue: technician?.address,
                       onChanged:
                           (val) =>
                               BlocProvider.of<ServiceProviderCubit>(context)

@@ -635,6 +635,8 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
       }
       qutionNumber = technician.faqs?.length ?? 1;
       serviseProviderModel = UpdateProfileTechnician(
+        lat: technician.lat,
+        long: technician.long,
         areaId: technician.area?.id,
         categoryId: category.id,
         description: technician.description,
@@ -647,7 +649,7 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
         questions: qutions,
         providerType: technician.type,
         address: technician.address,
-        email: 'test@test.com',
+        email: null,
       );
     }
     emit(DataReady());

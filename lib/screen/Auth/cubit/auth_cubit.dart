@@ -16,6 +16,7 @@ import 'package:osta_app/screen/home_screen/home_client_screen.dart';
 import 'package:osta_app/screen/home_screen/home_server_provider.dart';
 import 'package:osta_app/screen/service_provider_screen/service_provider_setting.dart';
 import 'package:osta_app/screen/start/start.dart';
+import 'package:osta_app/screen/widget/progress_dialog.dart';
 import 'package:osta_app/screen/widget/transition_page.dart';
 import 'package:dio/dio.dart' as dio;
 import 'package:flutter/material.dart';
@@ -84,6 +85,7 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   void submitOtp(AuthVerifyOtpModel otpModel, Widget screen) async {
+    progressDialog();
     var response = await Api.dioWithOutToken.post(
       Api.verifyOtp,
       data: otpModel.verifyOtpData(),
@@ -107,6 +109,9 @@ class AuthCubit extends Cubit<AuthState> {
           getTo(ServiceProviderSetting());
         }
       }
+    } else {
+      Get.back();
+      Get.snackbar('خطأ', 'تأكد من الاتصال بالانترنت والرمز المرسل');
     }
   }
 

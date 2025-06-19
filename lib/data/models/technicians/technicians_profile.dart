@@ -17,6 +17,8 @@ class TechnicianProfile {
   final String? type;
   final String? mobile;
   final String? email;
+  final double? lat;
+  final double? long;
 
   TechnicianProfile({
     required this.id,
@@ -37,6 +39,8 @@ class TechnicianProfile {
     required this.type,
     required this.mobile,
     required this.email,
+    this.lat,
+    this.long,
   });
 
   factory TechnicianProfile.fromJson(Map<String, dynamic> json) {
@@ -55,6 +59,12 @@ class TechnicianProfile {
       address: json['address'],
       mobile: json.containsKey('phone') ? json['phone'] : null,
       email: json.containsKey('email') ? json['email'] : null,
+      lat:
+          json.containsKey('lat') ? double.parse(json['lat'].toString()) : null,
+      long:
+          json.containsKey('long')
+              ? double.parse(json['long'].toString())
+              : null,
       services:
           json.containsKey('services')
               ? (json['services'] as List)
