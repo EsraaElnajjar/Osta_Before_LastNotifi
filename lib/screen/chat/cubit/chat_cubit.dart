@@ -7,7 +7,7 @@ class ChatCubit extends Cubit<ChatState> {
   ChatCubit() : super(ChatInitial());
 
   List<MessageChat> messageList = [];
-  void requestAccept() {}
+  void requestAccept(int? id) {}
   void requestRejected() {}
   void sendMudia() {}
   // Future<void> getMessage(int id) async {

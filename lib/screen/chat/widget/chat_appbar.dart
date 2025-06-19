@@ -1,4 +1,5 @@
 import 'package:osta_app/data/hostting/api.dart';
+import 'package:osta_app/data/models/chats/cubit/chats_cubit.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/setting/image_manager.dart';
@@ -62,59 +63,74 @@ AppBar chatAppbar(
       ),
     ],
     bottom: PreferredSize(
-      preferredSize: Size(MediaQuery.sizeOf(context).width, 27),
-      child: SizedBox(
-        height: 27,
-        child: Row(
-          children: [
-            ElevatedButton(
-              onPressed:
-                  () => BlocProvider.of<ChatCubit>(context).requestAccept(),
-              style: ButtonStyle(
-                padding: WidgetStatePropertyAll(EdgeInsets.zero),
-                shadowColor: WidgetStatePropertyAll(Colors.transparent),
-                elevation: WidgetStatePropertyAll(0),
-                shape: WidgetStatePropertyAll(
-                  ContinuousRectangleBorder(
-                    borderRadius: BorderRadius.circular(0),
-                  ),
+      preferredSize:
+          BlocProvider.of<ChatsCubit>(context).hasOrder == 1
+              ? Size(MediaQuery.sizeOf(context).width, 27)
+              : Size(MediaQuery.sizeOf(context).width, 0),
+      child: BlocBuilder<ChatsCubit, ChatsState>(
+        builder:
+            (context, state) => Visibility(
+              visible: BlocProvider.of<ChatsCubit>(context).hasOrder == 1,
+              child: SizedBox(
+                height: 27,
+                child: Row(
+                  children: [
+                    ElevatedButton(
+                      onPressed:
+                          () =>
+                              BlocProvider.of<ChatCubit>(context).requestAccept(
+                                BlocProvider.of<ChatsCubit>(context).orderId,
+                              ),
+                      style: ButtonStyle(
+                        padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                        shadowColor: WidgetStatePropertyAll(Colors.transparent),
+                        elevation: WidgetStatePropertyAll(0),
+                        shape: WidgetStatePropertyAll(
+                          ContinuousRectangleBorder(
+                            borderRadius: BorderRadius.circular(0),
+                          ),
+                        ),
+                        fixedSize: WidgetStatePropertyAll(
+                          Size(MediaQuery.sizeOf(context).width / 2 - 1, 27),
+                        ),
+                      ),
+                      child: Text(
+                        TextManager.requestAccept,
+                        style: FontManager.s12w700(color: ColorManager.white),
+                      ),
+                    ),
+                    SizedBox(width: 2),
+                    ElevatedButton(
+                      onPressed:
+                          () =>
+                              BlocProvider.of<ChatCubit>(
+                                context,
+                              ).requestRejected(),
+                      style: ButtonStyle(
+                        padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                        shadowColor: WidgetStatePropertyAll(Colors.transparent),
+                        elevation: WidgetStatePropertyAll(0),
+                        backgroundColor: WidgetStatePropertyAll(
+                          ColorManager.lightPrimary4,
+                        ),
+                        shape: WidgetStatePropertyAll(
+                          ContinuousRectangleBorder(
+                            borderRadius: BorderRadius.circular(0),
+                          ),
+                        ),
+                        fixedSize: WidgetStatePropertyAll(
+                          Size(MediaQuery.sizeOf(context).width / 2 - 1, 27),
+                        ),
+                      ),
+                      child: Text(
+                        TextManager.requestRejected,
+                        style: FontManager.s12w700(color: ColorManager.primary),
+                      ),
+                    ),
+                  ],
                 ),
-                fixedSize: WidgetStatePropertyAll(
-                  Size(MediaQuery.sizeOf(context).width / 2 - 1, 27),
-                ),
-              ),
-              child: Text(
-                TextManager.requestAccept,
-                style: FontManager.s12w700(color: ColorManager.white),
               ),
             ),
-            SizedBox(width: 2),
-            ElevatedButton(
-              onPressed:
-                  () => BlocProvider.of<ChatCubit>(context).requestRejected(),
-              style: ButtonStyle(
-                padding: WidgetStatePropertyAll(EdgeInsets.zero),
-                shadowColor: WidgetStatePropertyAll(Colors.transparent),
-                elevation: WidgetStatePropertyAll(0),
-                backgroundColor: WidgetStatePropertyAll(
-                  ColorManager.lightPrimary4,
-                ),
-                shape: WidgetStatePropertyAll(
-                  ContinuousRectangleBorder(
-                    borderRadius: BorderRadius.circular(0),
-                  ),
-                ),
-                fixedSize: WidgetStatePropertyAll(
-                  Size(MediaQuery.sizeOf(context).width / 2 - 1, 27),
-                ),
-              ),
-              child: Text(
-                TextManager.requestRejected,
-                style: FontManager.s12w700(color: ColorManager.primary),
-              ),
-            ),
-          ],
-        ),
       ),
     ),
   );

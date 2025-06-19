@@ -1,8 +1,10 @@
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/models/chats/conversation.dart';
 import 'package:dio/dio.dart' as dio;
 import 'package:osta_app/screen/Auth/cubit/auth_cubit.dart';
+import 'package:osta_app/screen/widget/progress_dialog.dart';
 
 // /api/messages/
 // /api/messages/start-conversation?conversation_id=5&user_id=2
@@ -13,7 +15,9 @@ class ChatsController {
       "/api/messages/start-conversation?user_id=$userId";
   String _startConversationConversationId(int? conversationId) =>
       "/api/messages/start-conversation?conversation_id=$conversationId";
+  final String _acceptOffer = "/api/client/accept-offer";
   final String _sendMessage = "/api/messages/send";
+
   Future<List<Conversation>?> getMyChats() async {
     var checkLogin = await AuthCubit().checkToken();
     if (!checkLogin) {
@@ -34,7 +38,7 @@ class ChatsController {
         if (resp.data['status']) {
           conv =
               (resp.data['data'] as List)
-                  .map((e) => Conversation.fromJson(e, true))
+                  .map((e) => Conversation.fromJson(e, true, null, null))
                   .toList();
           return conv;
         } else {
@@ -63,18 +67,27 @@ class ChatsController {
         );
     Conversation? conv;
     if (resp.statusCode == 200) {
-      conv = Conversation.fromJson(resp.data['data'], false);
+      int? orderId =
+          resp.data.containsKey('hasOrder') ? resp.data['hasOrder'] : null;
+      int? hasOrder =
+          resp.data.containsKey('order_id') ? resp.data['order_id'] : null;
+      conv = Conversation.fromJson(resp.data['data'], false, hasOrder, orderId);
     } else {
       Get.snackbar('خطأ', resp.statusMessage.toString());
     }
     return conv;
   }
 
-  Future<Message?> sendMessage(int id, String text) async {
+  Future<Message?> sendMessage(int id, String text, XFile? file) async {
     dio.FormData body = dio.FormData.fromMap({
       'conversation_id': id,
       'message': text,
     });
+    if (file != null) {
+      body.files.add(
+        MapEntry('image', await dio.MultipartFile.fromFile(file.path)),
+      );
+    }
     var resp = await Api.dioWithToken
         .post(_sendMessage, data: body)
         .catchError(
@@ -94,5 +107,25 @@ class ChatsController {
       Get.snackbar('خطأ', resp.statusMessage.toString());
     }
     return null;
+  }
+
+  Future<bool> acceptOrder(int id, bool accepted) async {
+    progressDialog();
+    var body = dio.FormData.fromMap({'offer_id': id, '': accepted});
+    var resp = await Api.dioWithToken.post(_acceptOffer, data: body).catchError(
+      (error) {
+        return dio.Response(
+          requestOptions: dio.RequestOptions(),
+          statusCode: 500,
+          statusMessage: error.response.data['error'],
+        );
+      },
+    );
+    Get.back();
+    if (resp.statusCode == 200) {
+      return true;
+    }
+    Get.snackbar("خطأ", resp.statusMessage.toString());
+    return false;
   }
 }

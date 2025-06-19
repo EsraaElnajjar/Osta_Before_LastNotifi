@@ -1,3 +1,5 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/models/chats/conversation.dart';
 import 'package:osta_app/data/models/chats/cubit/chats_cubit.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
@@ -32,12 +34,25 @@ class ChatBubble extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(
-                  width: MediaQuery.sizeOf(context).width - 120,
-                  child: Text(
-                    chatMessage?.message ?? "",
-                    overflow: TextOverflow.fade,
-                    style: FontManager.s12w400(),
+                Visibility(
+                  visible: chatMessage?.image != null,
+                  child: CachedNetworkImage(
+                    imageUrl: Api.imagePath + (chatMessage?.image ?? ""),
+                    //height: 100,
+                    width: MediaQuery.sizeOf(context).width - 125,
+                    fit: BoxFit.contain,
+                    errorWidget: (context, url, error) => Icon(Icons.error),
+                  ),
+                ),
+                Visibility(
+                  visible: chatMessage?.image == null,
+                  child: SizedBox(
+                    width: MediaQuery.sizeOf(context).width - 120,
+                    child: Text(
+                      chatMessage?.message ?? "",
+                      overflow: TextOverflow.fade,
+                      style: FontManager.s12w400(),
+                    ),
                   ),
                 ),
                 BlocBuilder<ChatsCubit, ChatsState>(

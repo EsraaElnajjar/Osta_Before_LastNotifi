@@ -18,7 +18,7 @@ class SentMessageWidget extends StatelessWidget {
         children: [
           IconButton(
             onPressed: () async {
-              // BlocProvider.of<ChatsCubit>(context).s
+              BlocProvider.of<ChatsCubit>(context).uplodeImage(conversationId);
             },
             icon: Icon(
               Icons.camera_enhance_outlined,
@@ -35,9 +35,11 @@ class SentMessageWidget extends StatelessWidget {
               if (message.text.isNotEmpty) {
                 var mes = message.text;
                 message.text = "";
-                await BlocProvider.of<ChatsCubit>(
-                  context,
-                ).sendMessage(conversationId, mes);
+                await BlocProvider.of<ChatsCubit>(context).sendMessage(
+                  conversationId,
+                  mes,
+                  BlocProvider.of<ChatsCubit>(context).image,
+                );
               }
             },
             icon: Icon(Icons.send, color: ColorManager.primary),

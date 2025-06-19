@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:osta_app/data/models/chats/conversation.dart';
 import 'package:osta_app/data/models/chats/chats_controller.dart';
 
@@ -10,17 +11,39 @@ class ChatsCubit extends Cubit<ChatsState> {
   Conversation? conversation;
   int messageInvChat = 0;
   ScrollController scrollController = ScrollController();
+  int? hasOrder;
+  int? orderId;
+  XFile? image;
   Future<List<Conversation>?> getMyChats() async {
     return ChatsController().getMyChats();
   }
 
+  Future<bool> acceptOffer(int id, bool accepted) async {
+    var b = await ChatsController().acceptOrder(id, accepted);
+    if (b) {
+      hasOrder = null;
+      orderId = null;
+      emit(SendMessageError());
+      return true;
+    }
+    return false;
+  }
+
+  void uplodeImage(int id) async {
+    var packing = ImagePicker();
+    image = await packing.pickImage(source: ImageSource.camera);
+    sendMessage(id, "", image);
+  }
+
   Future<Conversation?> startNewChat(int id, bool withUserId) async {
     conversation = await ChatsController().startConversation(id, withUserId);
+    hasOrder = conversation?.hasOrder;
+    orderId = conversation?.orderId;
     emit(SendMessageDone());
     return conversation;
   }
 
-  Future<Message?> sendMessage(int id, String text) async {
+  Future<Message?> sendMessage(int id, String text, XFile? file) async {
     var ch = Message(
       id: messageInvChat - 1,
       conversationId: id,
@@ -30,10 +53,11 @@ class ChatsCubit extends Cubit<ChatsState> {
       updatedAt: DateTime.now(),
       senderType: '',
       isSend: 'waiting',
+      image: file?.path,
     );
     conversation!.messages?.add(ch);
     emit(SendMessageWait());
-    Message? chat = await ChatsController().sendMessage(id, text);
+    Message? chat = await ChatsController().sendMessage(id, text, file);
     if (conversation != null && chat != null) {
       conversation!.messages?.remove(ch);
       conversation!.messages?.add(chat);

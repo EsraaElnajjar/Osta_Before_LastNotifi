@@ -1,13 +1,11 @@
-import 'dart:io';
-
-import 'package:osta_app/data/hostting/api.dart';
-
 class Conversation {
   final int id;
   final DateTime createdAt;
   final DateTime updatedAt;
   final List<Participant> participants;
   final List<Message>? messages;
+  final int? orderId;
+  final int? hasOrder;
 
   Conversation({
     required this.id,
@@ -15,9 +13,16 @@ class Conversation {
     required this.updatedAt,
     required this.participants,
     required this.messages,
+    required this.hasOrder,
+    required this.orderId,
   });
 
-  factory Conversation.fromJson(Map<String, dynamic> json, bool isAllChat) {
+  factory Conversation.fromJson(
+    Map<String, dynamic> json,
+    bool isAllChat,
+    int? hasOrder,
+    int? orderId,
+  ) {
     List<Message> list = [];
     if (isAllChat && json['last_message'] != null) {
       list.add(Message.fromJson(json['last_message']));
@@ -36,6 +41,8 @@ class Conversation {
               .map((participantJson) => Participant.fromJson(participantJson))
               .toList(),
       messages: list,
+      hasOrder: hasOrder,
+      orderId: orderId,
     );
   }
 }
@@ -90,7 +97,7 @@ class Message {
   late DateTime createdAt;
   late DateTime updatedAt;
   late DateTime? readAt;
-  late File? image;
+  late String? image;
   late String isSend;
 
   Message({
@@ -116,7 +123,7 @@ class Message {
       createdAt: DateTime.parse(json['created_at']),
       updatedAt: DateTime.parse(json['updated_at']),
       readAt: json['read_at'] != null ? DateTime.parse(json['read_at']) : null,
-      image: json['image'] != null ? File(Api.imagePath + json['image']) : null,
+      image: json['image'],
       isSend: 'success',
     );
   }
