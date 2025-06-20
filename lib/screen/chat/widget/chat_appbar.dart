@@ -80,6 +80,7 @@ AppBar chatAppbar(
                           () =>
                               BlocProvider.of<ChatCubit>(context).requestAccept(
                                 BlocProvider.of<ChatsCubit>(context).orderId,
+                                true,
                               ),
                       style: ButtonStyle(
                         padding: WidgetStatePropertyAll(EdgeInsets.zero),
@@ -103,9 +104,10 @@ AppBar chatAppbar(
                     ElevatedButton(
                       onPressed:
                           () =>
-                              BlocProvider.of<ChatCubit>(
-                                context,
-                              ).requestRejected(),
+                              BlocProvider.of<ChatCubit>(context).requestAccept(
+                                BlocProvider.of<ChatsCubit>(context).orderId,
+                                false,
+                              ),
                       style: ButtonStyle(
                         padding: WidgetStatePropertyAll(EdgeInsets.zero),
                         shadowColor: WidgetStatePropertyAll(Colors.transparent),

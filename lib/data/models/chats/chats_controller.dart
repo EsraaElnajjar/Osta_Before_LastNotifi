@@ -111,7 +111,8 @@ class ChatsController {
 
   Future<bool> acceptOrder(int id, bool accepted) async {
     progressDialog();
-    var body = dio.FormData.fromMap({'offer_id': id, '': accepted});
+    String type = accepted ? 'accepted' : 'rejected';
+    var body = dio.FormData.fromMap({'offer_id': id, 'decision': type});
     var resp = await Api.dioWithToken.post(_acceptOffer, data: body).catchError(
       (error) {
         return dio.Response(
