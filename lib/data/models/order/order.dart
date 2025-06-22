@@ -41,6 +41,8 @@ class Order {
   final String subCategoryName;
   final List<OrderImage> orderImages;
   final List<Offer> offers;
+  final Technician? technician;
+  final TechnicianInfo? technicianInfo;
 
   Order({
     required this.id,
@@ -63,6 +65,8 @@ class Order {
     required this.categoryName,
     required this.subCategoryName,
     required this.technicianName,
+    this.technician,
+    this.technicianInfo,
   });
 
   factory Order.fromJson(BuildContext context, Map<String, dynamic> json) {
@@ -174,6 +178,7 @@ class Offer {
   final String? note;
   final String createdAt;
   final String updatedAt;
+  final Technician technician;
 
   Offer({
     required this.id,
@@ -183,6 +188,7 @@ class Offer {
     this.note,
     required this.createdAt,
     required this.updatedAt,
+    required this.technician,
   });
 
   factory Offer.fromJson(Map<String, dynamic> json) {
@@ -194,6 +200,7 @@ class Offer {
       note: json['note'],
       createdAt: json['created_at'],
       updatedAt: json['updated_at'],
+      technician: Technician.fromJson(json['technician']),
     );
   }
 }
@@ -220,6 +227,117 @@ class OrderImage {
       imagePath: json['image_path'],
       createdAt: json['created_at'],
       updatedAt: json['updated_at'],
+    );
+  }
+}
+
+class Technician {
+  final int id;
+  final int userId;
+  final String providerType;
+  final String document;
+  final bool isApproved;
+  final String profileImage;
+  final String description;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final TechnicianUser user;
+
+  Technician({
+    required this.id,
+    required this.userId,
+    required this.providerType,
+    required this.document,
+    required this.isApproved,
+    required this.profileImage,
+    required this.description,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.user,
+  });
+
+  factory Technician.fromJson(Map<String, dynamic> json) {
+    return Technician(
+      id: json['id'],
+      userId: json['user_id'],
+      providerType: json['provider_type'],
+      document: json['document'],
+      isApproved: json['is_approved'] == 1,
+      profileImage: json['profile_image'],
+      description: json['description'],
+      createdAt: DateTime.parse(json['created_at']),
+      updatedAt: DateTime.parse(json['updated_at']),
+      user: TechnicianUser.fromJson(json['user']),
+    );
+  }
+}
+
+class TechnicianUser {
+  final int id;
+  final String name;
+  final String? email;
+  final String phone;
+  final String profileImage;
+  final String role;
+  final String firebaseKey;
+  final String otpKey;
+  final bool deleted;
+  final DateTime? emailVerifiedAt;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  TechnicianUser({
+    required this.id,
+    required this.name,
+    this.email,
+    required this.phone,
+    required this.profileImage,
+    required this.role,
+    required this.firebaseKey,
+    required this.otpKey,
+    required this.deleted,
+    this.emailVerifiedAt,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  factory TechnicianUser.fromJson(Map<String, dynamic> json) {
+    return TechnicianUser(
+      id: json['id'],
+      name: json['name'],
+      email: json['email'],
+      phone: json['phone'],
+      profileImage: json['profile_image'],
+      role: json['role'],
+      firebaseKey: json['firebase_key'],
+      otpKey: json['otp_key'],
+      deleted: json['deleted'] == 1,
+      emailVerifiedAt:
+          json['email_verified_at'] != null
+              ? DateTime.tryParse(json['email_verified_at'])
+              : null,
+      createdAt: DateTime.parse(json['created_at']),
+      updatedAt: DateTime.parse(json['updated_at']),
+    );
+  }
+}
+
+class TechnicianInfo {
+  final int id;
+  final String name;
+  final String profileImage;
+
+  TechnicianInfo({
+    required this.id,
+    required this.name,
+    required this.profileImage,
+  });
+
+  factory TechnicianInfo.fromJson(Map<String, dynamic> json) {
+    return TechnicianInfo(
+      id: json['id'],
+      name: json['name'],
+      profileImage: json['profile_image'],
     );
   }
 }

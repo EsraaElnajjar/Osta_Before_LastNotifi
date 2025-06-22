@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
@@ -12,6 +13,19 @@ class ChatCubit extends Cubit<ChatState> {
   Future<bool> requestAccept(int? id, bool accepted) async {
     Get.back();
     return await ChatsController().acceptOrder(id!, accepted);
+  }
+
+  void showImage(String url) {
+    Get.dialog(
+      Dialog.fullscreen(
+        backgroundColor: Color(0x22000000),
+        child: CachedNetworkImage(
+          imageUrl: url,
+          fit: BoxFit.contain,
+          errorWidget: (context, url, error) => Icon(Icons.error),
+        ),
+      ),
+    );
   }
 }
 

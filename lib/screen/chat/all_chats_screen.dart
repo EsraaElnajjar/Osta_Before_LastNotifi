@@ -1,3 +1,4 @@
+import 'package:get_storage/get_storage.dart';
 import 'package:osta_app/data/models/chats/chats_controller.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
@@ -48,12 +49,15 @@ class AllChatsScreen extends StatelessWidget {
               ),
             );
           }
+          var storeg = GetStorage();
+          var type = storeg.read('type');
           return Skeletonizer(
             enabled: snapshot.connectionState == ConnectionState.waiting,
             child: ListView.builder(
               itemCount: snapshot.data?.length,
               itemBuilder: (context, index) {
                 return ChatPersonWidget(
+                  type: type,
                   chat: snapshot.data == null ? null : snapshot.data![index],
                 );
               },

@@ -9,18 +9,29 @@ import 'package:intl/intl.dart';
 import 'package:osta_app/screen/service_provider_screen/cubit/service_provider_cubit.dart';
 
 class ChatPersonWidget extends StatelessWidget {
-  const ChatPersonWidget({super.key, this.chat});
+  const ChatPersonWidget({super.key, this.chat, this.type});
   final Conversation? chat;
+  final String? type;
   @override
   Widget build(BuildContext context) {
+    Participant? user;
+    if (type == 'client') {
+      user = chat?.participants.singleWhere(
+        (element) => element.participantType == 'App\\Models\\Technician',
+      );
+    } else {
+      user = chat?.participants.singleWhere(
+        (element) => element.participantType == 'App\\Models\\User',
+      );
+    }
     return InkWell(
       onTap:
           () => BlocProvider.of<ServiceProviderCubit>(
             context,
           ).chatWithServiceProveder(
-            chat?.participants.last.participantId ?? 0,
-            chat?.participants.last.name ?? "",
-            chat?.participants.last.profileImage ?? "",
+            user?.id ?? 0,
+            user?.name ?? "",
+            user?.profileImage ?? "",
           ),
       child: Column(
         children: [

@@ -7,6 +7,7 @@ import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:osta_app/screen/chat/cubit/chat_cubit.dart';
 
 class ChatBubble extends StatelessWidget {
   const ChatBubble({super.key, required this.chatMessage, required this.isMe});
@@ -36,12 +37,18 @@ class ChatBubble extends StatelessWidget {
               children: [
                 Visibility(
                   visible: chatMessage?.image != null,
-                  child: CachedNetworkImage(
-                    imageUrl: Api.imagePath + (chatMessage?.image ?? ""),
-                    //height: 100,
-                    width: MediaQuery.sizeOf(context).width - 125,
-                    fit: BoxFit.contain,
-                    errorWidget: (context, url, error) => Icon(Icons.error),
+                  child: InkWell(
+                    onTap:
+                        () => BlocProvider.of<ChatCubit>(
+                          context,
+                        ).showImage(Api.imagePath + (chatMessage?.image ?? "")),
+                    child: CachedNetworkImage(
+                      imageUrl: Api.imagePath + (chatMessage?.image ?? ""),
+                      //height: 100,
+                      width: MediaQuery.sizeOf(context).width - 125,
+                      fit: BoxFit.contain,
+                      errorWidget: (context, url, error) => Icon(Icons.error),
+                    ),
                   ),
                 ),
                 Visibility(

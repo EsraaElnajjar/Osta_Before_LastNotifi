@@ -165,7 +165,7 @@ class ServiceProviderScreen extends StatelessWidget {
                                 () => BlocProvider.of<ServiceProviderCubit>(
                                   context,
                                 ).chatWithServiceProveder(
-                                  data?.id ?? -1,
+                                  data?.userId ?? -1,
                                   data?.name ?? "",
                                   data?.profileImage ?? "",
                                 ),

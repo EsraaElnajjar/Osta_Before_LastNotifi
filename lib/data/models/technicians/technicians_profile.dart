@@ -1,5 +1,6 @@
 class TechnicianProfile {
   final int id;
+  final int? userId;
   final String? name;
   final String? profileImage;
   final String? description;
@@ -41,6 +42,7 @@ class TechnicianProfile {
     required this.email,
     this.lat,
     this.long,
+    this.userId,
   });
 
   factory TechnicianProfile.fromJson(Map<String, dynamic> json) {
@@ -59,6 +61,7 @@ class TechnicianProfile {
       address: json['address'],
       mobile: json.containsKey('phone') ? json['phone'] : null,
       email: json.containsKey('email') ? json['email'] : null,
+      userId: json.containsKey('user_id') ? json['user_id'] : null,
       lat:
           json.containsKey('lat') ? double.parse(json['lat'].toString()) : null,
       long:
