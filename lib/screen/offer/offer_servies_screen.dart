@@ -12,18 +12,8 @@ class OfferServiesScreen extends StatelessWidget {
       body: ListView.builder(
         itemCount: 4,
         itemBuilder:
-            (context, index) => OrderWidget(
-              id: 1,
-              catygory: 'catygory',
-              subCategory: 'subCategory',
-              ditals: 'ditals',
-              location: 'location',
-              media: 2,
-              nameOrNumOrder: 'nameOrNumOrder',
-              offer: true,
-              state: "",
-              isServiesProvider: true,
-            ),
+            (context, index) =>
+                OrderWidget(order: null, isServiesProvider: true),
       ),
     );
   }

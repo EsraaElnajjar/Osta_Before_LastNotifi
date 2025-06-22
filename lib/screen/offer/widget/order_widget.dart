@@ -1,3 +1,4 @@
+import 'package:osta_app/data/models/order/order.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
@@ -9,27 +10,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class OrderWidget extends StatelessWidget {
   const OrderWidget({
     super.key,
-    required this.catygory,
-    required this.subCategory,
-    required this.ditals,
-    required this.location,
-    required this.media,
-    required this.nameOrNumOrder,
-    required this.offer,
-    required this.state,
-    this.isServiesProvider,
-    required this.id,
+    required this.order,
+    required this.isServiesProvider,
   });
-  final String catygory;
-  final String subCategory;
-  final String state;
-  final String ditals;
-  final int media;
-  final String location;
-  final String nameOrNumOrder;
-  final bool offer;
+  final Order? order;
   final bool? isServiesProvider;
-  final int id;
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -45,15 +30,15 @@ class OrderWidget extends StatelessWidget {
         children: [
           isServiesProvider ?? false
               ? RowOfferServiesCategory(
-                catygory: catygory,
-                subCategory: subCategory,
-                ditals: ditals,
+                catygory: order?.categoryName ?? "",
+                subCategory: order?.subCategoryName ?? "",
+                ditals: order?.details ?? "",
               )
               : RowOfferCategory(
-                catygory: catygory,
-                subCategory: subCategory,
-                state: state,
-                ditals: ditals,
+                catygory: order?.categoryName ?? "",
+                subCategory: order?.subCategoryName ?? "",
+                state: order?.status ?? "",
+                ditals: order?.details ?? "",
               ),
           SizedBox(height: 10),
           Row(
@@ -64,33 +49,38 @@ class OrderWidget extends StatelessWidget {
                 size: 10,
               ),
               Text(
-                "$media ${TextManager.attachedFiles}",
+                "${order?.orderImages.length ?? ""} ${TextManager.attachedFiles}",
                 style: FontManager.s8w400wC(color: ColorManager.primary),
               ),
             ],
           ),
           SizedBox(height: 5),
           Text(
-            location,
+            order?.address ?? "",
             style: FontManager.s10w400(color: ColorManager.textHint2),
           ),
           SizedBox(height: 5),
-          Text(nameOrNumOrder, style: FontManager.s12w700()),
+          Text(
+            order?.technicianId == null
+                ? (order?.offers.length.toString() ?? "")
+                : (order?.technicianName ?? ""),
+            style: FontManager.s12w700(),
+          ),
           SizedBox(height: 10),
           SizedBox(
             height: 27,
             child: Row(
               mainAxisAlignment:
-                  offer
+                  order?.technicianId == null
                       ? MainAxisAlignment.start
                       : MainAxisAlignment.spaceBetween,
               children: [
                 ElevatedButton(
                   onPressed:
                       () => BlocProvider.of<OfferCubit>(context).viewDetails(
-                        withOrder: offer,
+                        withOrder: order?.technicianId == null,
                         isServerProveder: isServiesProvider,
-                        id: id,
+                        id: order?.id ?? -1,
                       ),
                   style: ButtonStyle(
                     padding: WidgetStatePropertyAll(EdgeInsets.all(0)),
@@ -104,12 +94,16 @@ class OrderWidget extends StatelessWidget {
                   ),
                 ),
                 Visibility(
-                  visible: !offer,
+                  visible: order?.technicianId != null,
                   child: ElevatedButton(
                     onPressed:
                         () => BlocProvider.of<ServiceProviderCubit>(
                           context,
-                        ).chatWithServiceProveder(1, "alaa", ""),
+                        ).chatWithServiceProveder(
+                          order?.technician?.userId ?? -1,
+                          order?.technician?.user.name ?? "",
+                          order?.technician?.profileImage ?? "",
+                        ),
                     style: ButtonStyle(
                       elevation: WidgetStatePropertyAll(0),
                       backgroundColor: WidgetStatePropertyAll(
@@ -130,7 +124,7 @@ class OrderWidget extends StatelessWidget {
             ),
           ),
           Visibility(
-            visible: state == "completed",
+            visible: order?.status == "completed",
             child: Column(
               children: [
                 SizedBox(height: 5),
