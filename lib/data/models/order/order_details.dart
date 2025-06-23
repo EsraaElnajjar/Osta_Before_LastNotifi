@@ -1,5 +1,3 @@
-import 'package:osta_app/data/models/technicians/technicians_profile.dart';
-
 class OrderDetails {
   //bool status;
   Data data;
@@ -20,7 +18,7 @@ class OrderDetails {
 class Data {
   int id;
   int clientId;
-  int technicianId;
+  int? technicianId;
   int categoryId;
   int governorateId;
   int areaId;
@@ -31,7 +29,7 @@ class Data {
   String status;
   String createdAt;
   String updatedAt;
-  TechnicianProfile technician;
+  Technician? technician;
   Category category;
   List<OrderSubservice> orderSubservices;
   List<OrderImage> orderImages;
@@ -73,7 +71,10 @@ class Data {
       status: json['status'],
       createdAt: json['created_at'],
       updatedAt: json['updated_at'],
-      technician: TechnicianProfile.fromJson(json['technician']),
+      technician:
+          json['technician'] == null
+              ? null
+              : Technician.fromJson(json['technician']),
       category: Category.fromJson(json['category']),
       orderSubservices:
           (json['order_subservices'] as List)
@@ -88,51 +89,51 @@ class Data {
   }
 }
 
-// class Technician {
-//   int id;
-//   int userId;
-//   String providerType;
-//   String document;
-//   int isApproved;
-//   String profileImage;
-//   String description;
-//   String createdAt;
-//   String updatedAt;
-//   User user;
+class Technician {
+  int id;
+  int userId;
+  String providerType;
+  String document;
+  int isApproved;
+  String profileImage;
+  String description;
+  String createdAt;
+  String updatedAt;
+  User user;
 
-//   Technician({
-//     required this.id,
-//     required this.userId,
-//     required this.providerType,
-//     required this.document,
-//     required this.isApproved,
-//     required this.profileImage,
-//     required this.description,
-//     required this.createdAt,
-//     required this.updatedAt,
-//     required this.user,
-//   });
+  Technician({
+    required this.id,
+    required this.userId,
+    required this.providerType,
+    required this.document,
+    required this.isApproved,
+    required this.profileImage,
+    required this.description,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.user,
+  });
 
-//   factory Technician.fromJson(Map<String, dynamic> json) {
-//     return Technician(
-//       id: json['id'],
-//       userId: json['user_id'],
-//       providerType: json['provider_type'],
-//       document: json['document'],
-//       isApproved: json['is_approved'],
-//       profileImage: json['profile_image'],
-//       description: json['description'],
-//       createdAt: json['created_at'],
-//       updatedAt: json['updated_at'],
-//       user: User.fromJson(json['user']),
-//     );
-//   }
-// }
+  factory Technician.fromJson(Map<String, dynamic> json) {
+    return Technician(
+      id: json['id'],
+      userId: json['user_id'],
+      providerType: json['provider_type'],
+      document: json['document'],
+      isApproved: json['is_approved'],
+      profileImage: json['profile_image'],
+      description: json['description'],
+      createdAt: json['created_at'],
+      updatedAt: json['updated_at'],
+      user: User.fromJson(json['user']),
+    );
+  }
+}
 
 class User {
   int id;
   String name;
-  String email;
+  String? email;
   String phone;
   String profileImage;
   String role;
@@ -311,7 +312,7 @@ class Offer {
   String? note;
   String createdAt;
   String updatedAt;
-  TechnicianProfile technician;
+  Technician technician;
 
   Offer({
     required this.id,
@@ -333,7 +334,7 @@ class Offer {
       note: json['note'],
       createdAt: json['created_at'],
       updatedAt: json['updated_at'],
-      technician: TechnicianProfile.fromJson(json['technician']),
+      technician: Technician.fromJson(json['technician']),
     );
   }
 }

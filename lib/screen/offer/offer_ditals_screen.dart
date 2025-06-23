@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/models/order/cubit/order_cubit.dart';
 import 'package:osta_app/data/models/order/order_details.dart';
@@ -7,7 +8,7 @@ import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/setting/image_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
 import 'package:osta_app/screen/chat/chat_screen.dart';
-import 'package:osta_app/screen/chat/widget/chat_person_widget.dart';
+import 'package:osta_app/screen/home_screen/cubit/home_cubit.dart';
 import 'package:osta_app/screen/home_screen/widget/service_provider_card.dart';
 import 'package:osta_app/screen/offer/cubit/offer_cubit.dart';
 import 'package:osta_app/screen/offer/widget/order_widget.dart';
@@ -16,6 +17,7 @@ import 'package:osta_app/screen/widget/screen_app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:osta_app/screen/widget/transition_page.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class OfferDitalsScreen extends StatelessWidget {
@@ -206,14 +208,158 @@ class DitalsBody extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              ChatPersonWidget(),
-                              ChatPersonWidget(),
+                              ListView.builder(
+                                shrinkWrap: true,
+                                itemCount: order?.data.offers.length ?? 0,
+                                itemBuilder: (BuildContext context, int index) {
+                                  return InkWell(
+                                    onTap: () {
+                                      getTo(
+                                        ChatScreen(
+                                          userId:
+                                              order
+                                                  ?.data
+                                                  .offers[index]
+                                                  .technician
+                                                  .userId ??
+                                              -1,
+                                          userName:
+                                              order
+                                                  ?.data
+                                                  .offers[index]
+                                                  .technician
+                                                  .user
+                                                  .name ??
+                                              "",
+                                          userImage:
+                                              order
+                                                  ?.data
+                                                  .offers[index]
+                                                  .technician
+                                                  .profileImage ??
+                                              "",
+                                        ),
+                                      );
+                                    },
+                                    child: Column(
+                                      children: [
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            top: 10,
+                                            left: 10,
+                                            right: 10,
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Row(
+                                                children: [
+                                                  CircleAvatar(
+                                                    backgroundImage: NetworkImage(
+                                                      Api.imagePath +
+                                                          (order
+                                                                  ?.data
+                                                                  .offers[index]
+                                                                  .technician
+                                                                  .profileImage ??
+                                                              ""),
+                                                    ),
+                                                    onBackgroundImageError:
+                                                        (
+                                                          exception,
+                                                          stackTrace,
+                                                        ) => AssetImage(
+                                                          ImageManager
+                                                              .personLogo,
+                                                        ),
+                                                    maxRadius: 25,
+                                                    minRadius: 25,
+                                                  ),
+                                                  SizedBox(width: 10),
+                                                  Column(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    children: [
+                                                      Text(
+                                                        order
+                                                                ?.data
+                                                                .offers[index]
+                                                                .technician
+                                                                .user
+                                                                .name ??
+                                                            "مستخدم بدون اسم",
+                                                        style:
+                                                            FontManager.s14w400(),
+                                                        overflow:
+                                                            TextOverflow
+                                                                .ellipsis,
+                                                      ),
+                                                      Text(
+                                                        "اضغط لتواصل مع الفني",
+                                                        style:
+                                                            FontManager.s12w400(
+                                                              color:
+                                                                  ColorManager
+                                                                      .textHint2,
+                                                            ),
+                                                        overflow:
+                                                            TextOverflow
+                                                                .ellipsis,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ],
+                                              ),
+                                              Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.end,
+                                                children: [
+                                                  Text(
+                                                    DateFormat(
+                                                      'yyyy/MM/dd',
+                                                    ).format(
+                                                      DateTime.parse(
+                                                        order
+                                                                ?.data
+                                                                .offers[index]
+                                                                .createdAt
+                                                                .toString() ??
+                                                            DateTime.now()
+                                                                .toString(),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  Icon(
+                                                    Icons.arrow_forward_ios,
+                                                    size: 15,
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Divider(),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
                             ],
                           );
                         } else {
+                          var serverProvider =
+                              BlocProvider.of<HomeCubit>(context)
+                                  .listServerProviderByRate
+                                  .where(
+                                    (element) =>
+                                        element.id == order?.data.technicianId,
+                                  )
+                                  .singleOrNull;
                           return ServiceProviderCard(
                             withOutAddOrder: true,
-                            serverProviderModel: order?.data.technician,
+                            serverProviderModel: serverProvider,
                           );
                         }
                       }
@@ -230,10 +376,13 @@ class DitalsBody extends StatelessWidget {
                   height: 32,
                   child: ElevatedButton(
                     onPressed:
-                        () => ChatScreen(
-                          userId: order?.data.technicianId ?? -1,
-                          userName: order?.data.technician.name ?? "",
-                          userImage: order?.data.technician.profileImage ?? "",
+                        () => getTo(
+                          ChatScreen(
+                            userId: order?.data.technician?.userId ?? -1,
+                            userName: order?.data.technician?.user.name ?? "",
+                            userImage:
+                                order?.data.technician?.user.profileImage ?? "",
+                          ),
                         ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -247,36 +396,6 @@ class DitalsBody extends StatelessWidget {
                         Text(
                           TextManager.chats,
                           style: FontManager.s10w700(color: ColorManager.white),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                SizedBox(height: 10),
-                SizedBox(
-                  width: MediaQuery.sizeOf(context).width - 80,
-                  height: 32,
-                  child: ElevatedButton(
-                    style: ButtonStyle(
-                      backgroundColor: WidgetStatePropertyAll(
-                        ColorManager.lightPrimary4,
-                      ),
-                    ),
-                    onPressed: () {},
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.cancel_outlined,
-                          size: 18,
-                          color: ColorManager.primary,
-                        ),
-                        SizedBox(width: 10),
-                        Text(
-                          TextManager.cancelRequest,
-                          style: FontManager.s10w700(
-                            color: ColorManager.primary,
-                          ),
                         ),
                       ],
                     ),

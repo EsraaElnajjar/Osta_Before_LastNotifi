@@ -90,4 +90,5 @@ Map<String, String> ar = {
   "aboutOsta": "عن أوسطة",
   "serviceCansell": "خدمة ملغاه",
   "serviceConformed": "الخدمة مؤكدة",
+  "cancelRequest": "إلغاء الطلب",
 };

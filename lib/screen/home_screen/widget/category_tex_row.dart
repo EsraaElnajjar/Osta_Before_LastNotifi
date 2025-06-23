@@ -37,7 +37,7 @@ class CategoryTexRow extends StatelessWidget {
                             text:
                                 snapshot.data == null
                                     ? ""
-                                    : snapshot.data![index].name,
+                                    : snapshot.data?[index].name ?? "",
                             index: snapshot.data?[index].id ?? -1,
                           ),
                         ],

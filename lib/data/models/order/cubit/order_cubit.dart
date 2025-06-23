@@ -19,7 +19,7 @@ class OrderCubit extends Cubit<OrderState> {
   List<OrderTicnical> myOrder = [];
   List<OrderTicnical> publicOrder = [];
   Future<List<Order>> getOrder(BuildContext context) async {
-    if (await BlocProvider.of<AuthCubit>(context).checkToken()) {
+    if (await AuthCubit().checkToken()) {
       if (context.mounted) {
         var ord = await OrderController().getOrder(context);
         emit(OrderReady());

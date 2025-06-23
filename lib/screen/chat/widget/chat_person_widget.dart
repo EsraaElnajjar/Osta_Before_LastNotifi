@@ -1,4 +1,3 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/models/chats/conversation.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
@@ -6,7 +5,8 @@ import 'package:osta_app/data/setting/font_manager.dart';
 import 'package:osta_app/data/setting/image_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:osta_app/screen/service_provider_screen/cubit/service_provider_cubit.dart';
+import 'package:osta_app/screen/chat/chat_screen.dart';
+import 'package:osta_app/screen/widget/transition_page.dart';
 
 class ChatPersonWidget extends StatelessWidget {
   const ChatPersonWidget({super.key, this.chat, this.type});
@@ -25,14 +25,22 @@ class ChatPersonWidget extends StatelessWidget {
       );
     }
     return InkWell(
-      onTap:
-          () => BlocProvider.of<ServiceProviderCubit>(
-            context,
-          ).chatWithServiceProveder(
-            user?.id ?? 0,
-            user?.name ?? "",
-            user?.profileImage ?? "",
+      onTap: () {
+        getTo(
+          ChatScreen(
+            userId: user?.id ?? 0,
+            userName: user?.name ?? "",
+            userImage: user?.profileImage ?? "",
           ),
+        );
+      },
+      // BlocProvider.of<ServiceProviderCubit>(
+      //   context,
+      // ).chatWithServiceProveder(
+      //   user?.id ?? 0,
+      //   user?.name ?? "",
+      //   user?.profileImage ?? "",
+      // ),
       child: Column(
         children: [
           Padding(
