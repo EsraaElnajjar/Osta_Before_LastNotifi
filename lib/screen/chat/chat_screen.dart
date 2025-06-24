@@ -30,7 +30,9 @@ class ChatScreen extends StatelessWidget {
         id: userId,
       ),
       body: FutureBuilder(
-        future: BlocProvider.of<ChatsCubit>(context).startNewChat(userId, true),
+        future: BlocProvider.of<ChatsCubit>(
+          context,
+        ).startNewChat(userId, false),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return Skeletonizer(

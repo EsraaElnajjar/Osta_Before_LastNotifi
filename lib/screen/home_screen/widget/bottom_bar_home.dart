@@ -33,10 +33,13 @@ class BottomBarHome extends StatelessWidget {
               order: 2,
               text: TextManager.orders,
             ),
-            BottomBarBotten(
-              icon: Icons.favorite_border_outlined,
-              order: 3,
-              text: TextManager.favorite,
+            Visibility(
+              visible: !(isServiceProvider ?? false),
+              child: BottomBarBotten(
+                icon: Icons.favorite_border_outlined,
+                order: 3,
+                text: TextManager.favorite,
+              ),
             ),
             BottomBarBotten(
               icon: Icons.person_2_outlined,

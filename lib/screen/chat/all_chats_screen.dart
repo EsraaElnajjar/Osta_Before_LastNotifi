@@ -58,7 +58,7 @@ class AllChatsScreen extends StatelessWidget {
               itemBuilder: (context, index) {
                 return ChatPersonWidget(
                   type: type,
-                  chat: snapshot.data == null ? null : snapshot.data![index],
+                  chat: snapshot.data == null ? null : snapshot.data?[index],
                 );
               },
             ),

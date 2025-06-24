@@ -424,22 +424,23 @@ class HomeCubit extends Cubit<HomeState> {
                     width: double.infinity,
                     height: 36,
                     child: ElevatedButton(
-                      onPressed:
-                          () => getOff(
-                            FilterScreen(
-                              category: "",
-                              type: 'regionSubCAt',
-                              area:
-                                  BlocProvider.of<ServiceProviderCubit>(
-                                    context,
-                                  ).serviseProviderModel.areaId,
-                              region:
-                                  BlocProvider.of<ServiceProviderCubit>(
-                                    context,
-                                  ).serviseProviderModel.governorateId,
-                              subCat: categoryFilter,
-                            ),
+                      onPressed: () {
+                        getOff(
+                          FilterScreen(
+                            category: "",
+                            type: 'regionSubCAt',
+                            area:
+                                BlocProvider.of<ServiceProviderCubit>(
+                                  context,
+                                ).serviseProviderModel.areaId,
+                            region:
+                                BlocProvider.of<ServiceProviderCubit>(
+                                  context,
+                                ).serviseProviderModel.governorateId,
+                            subCat: categoryFilter,
                           ),
+                        );
+                      },
                       child: Text(
                         TextManager.done,
                         style: FontManager.s12w700(color: ColorManager.white),

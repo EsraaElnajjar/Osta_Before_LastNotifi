@@ -16,31 +16,32 @@ class ChatPersonWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     Participant? user;
     if (type == 'client') {
-      user = chat?.participants.singleWhere(
-        (element) => element.participantType == 'App\\Models\\Technician',
-      );
+      user =
+          chat?.participants
+              .where(
+                (element) =>
+                    element.participantType == 'App\\Models\\Technician',
+              )
+              .singleOrNull;
     } else {
-      user = chat?.participants.singleWhere(
-        (element) => element.participantType == 'App\\Models\\User',
-      );
+      user =
+          chat?.participants
+              .where(
+                (element) => element.participantType == 'App\\Models\\User',
+              )
+              .singleOrNull;
     }
     return InkWell(
       onTap: () {
         getTo(
           ChatScreen(
-            userId: user?.id ?? 0,
+            userId: user?.conversationId ?? 0,
             userName: user?.name ?? "",
             userImage: user?.profileImage ?? "",
           ),
         );
       },
-      // BlocProvider.of<ServiceProviderCubit>(
-      //   context,
-      // ).chatWithServiceProveder(
-      //   user?.id ?? 0,
-      //   user?.name ?? "",
-      //   user?.profileImage ?? "",
-      // ),
+
       child: Column(
         children: [
           Padding(
@@ -81,6 +82,7 @@ class ChatPersonWidget extends StatelessWidget {
                     ),
                   ],
                 ),
+
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [

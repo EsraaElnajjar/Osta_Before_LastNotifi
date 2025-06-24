@@ -62,7 +62,7 @@ class ChatsController {
           (error) => dio.Response(
             requestOptions: dio.RequestOptions(path: url),
             statusCode: 500,
-            statusMessage: error.response.data['error'],
+            statusMessage: error.response.data['message'],
           ),
         );
     Conversation? conv;

@@ -181,7 +181,7 @@ class ServerProviderController {
           return dio.Response(
             requestOptions: dio.RequestOptions(path: Api.register),
             statusCode: 500,
-            statusMessage: error.response.data['error'],
+            statusMessage: error.response.data['message'],
           );
         });
     List<TechnicianProfile> list = [];
