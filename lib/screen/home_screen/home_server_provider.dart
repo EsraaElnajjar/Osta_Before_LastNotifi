@@ -25,7 +25,7 @@ class HomeServerProvider extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScreenApp(
       isServiceProvider: true,
-      withoutFloatingButton: false,
+      withoutFloatingButton: true,
       appbar: appBarHome(context, hintSearchBox: "البحث في الطلبات"),
       body: SizedBox(
         width: MediaQuery.sizeOf(context).width,
