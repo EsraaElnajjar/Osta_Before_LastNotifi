@@ -168,6 +168,8 @@ class ServiceProviderScreen extends StatelessWidget {
                                   data?.userId ?? -1,
                                   data?.name ?? "",
                                   data?.profileImage ?? "",
+                                  true,
+                                  data?.id ?? -1,
                                 ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,

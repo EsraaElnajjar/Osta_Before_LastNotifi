@@ -15,7 +15,6 @@ part 'splash_state.dart';
 
 class SplashCubit extends Cubit<SplashState> {
   SplashCubit() : super(SplashInitial());
-
   void startSplash() async {
     //check for update
     //check for login
@@ -25,6 +24,7 @@ class SplashCubit extends Cubit<SplashState> {
     if (type == null) {
       Timer(Duration(seconds: 2), () => getOffAll(ChoiceScreen()));
     } else if (type == 'client') {
+      AuthCubit().checkToken();
       Timer(Duration(seconds: 2), () => getOffAll(HomeClientScreen()));
     } else {
       if (await AuthCubit().checkToken()) {

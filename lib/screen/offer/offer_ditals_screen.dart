@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/models/order/cubit/order_cubit.dart';
@@ -216,6 +217,7 @@ class DitalsBody extends StatelessWidget {
                                     onTap: () {
                                       getTo(
                                         ChatScreen(
+                                          withUserId: true,
                                           userId:
                                               order
                                                   ?.data
@@ -223,21 +225,6 @@ class DitalsBody extends StatelessWidget {
                                                   .technician
                                                   .userId ??
                                               -1,
-                                          userName:
-                                              order
-                                                  ?.data
-                                                  .offers[index]
-                                                  .technician
-                                                  .user
-                                                  .name ??
-                                              "",
-                                          userImage:
-                                              order
-                                                  ?.data
-                                                  .offers[index]
-                                                  .technician
-                                                  .profileImage ??
-                                              "",
                                         ),
                                       );
                                     },
@@ -375,15 +362,21 @@ class DitalsBody extends StatelessWidget {
                   width: MediaQuery.sizeOf(context).width - 80,
                   height: 32,
                   child: ElevatedButton(
-                    onPressed:
-                        () => getTo(
-                          ChatScreen(
-                            userId: order?.data.technician?.userId ?? -1,
-                            userName: order?.data.technician?.user.name ?? "",
-                            userImage:
-                                order?.data.technician?.user.profileImage ?? "",
-                          ),
-                        ),
+                    onPressed: () {
+                      var storage = GetStorage();
+                      var type = storage.read('type');
+                      getTo(
+                        type == 'client'
+                            ? ChatScreen(
+                              withUserId: true,
+                              userId: order?.data.technician?.userId ?? -1,
+                            )
+                            : ChatScreen(
+                              withUserId: true,
+                              userId: order?.data.clientId ?? -1,
+                            ),
+                      );
+                    },
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [

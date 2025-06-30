@@ -1,3 +1,4 @@
+import 'package:get_storage/get_storage.dart';
 import 'package:osta_app/data/models/chats/cubit/chats_cubit.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
@@ -29,6 +30,8 @@ class _ChatListBuilderState extends State<ChatListBuilder> {
 
   @override
   Widget build(BuildContext context) {
+    var storeg = GetStorage();
+    var type = storeg.read('type');
     return BlocConsumer<ChatsCubit, ChatsState>(
       listener: (context, state) {
         WidgetsBinding.instance.addPostFrameCallback(
@@ -51,6 +54,12 @@ class _ChatListBuilderState extends State<ChatListBuilder> {
             controller: BlocProvider.of<ChatsCubit>(context).scrollController,
             itemCount: chats.messages?.length,
             itemBuilder: (context, index) {
+              var testIsMe =
+                  (type == "technical" &&
+                      chats.messages?[index].senderType ==
+                          "App\\Models\\Technician") ||
+                  (type == "client" &&
+                      chats.messages?[index].senderType == "App\\Models\\User");
               if (date.isEmpty) {
                 date = DateFormat("yyyy/MM/dd").format(
                   chats.messages?[index].createdAt.add(Duration(days: -1)) ??
@@ -94,14 +103,14 @@ class _ChatListBuilderState extends State<ChatListBuilder> {
                       ],
                     ),
                     ChatBubble(
-                      isMe: chats.messages?[index].senderId == widget.userId,
+                      isMe: testIsMe,
                       chatMessage: chats.messages?[index],
                     ),
                   ],
                 );
               } else {
                 return ChatBubble(
-                  isMe: chats.messages?[index].senderId == widget.userId,
+                  isMe: testIsMe,
                   chatMessage: chats.messages?[index],
                 );
               }

@@ -8,6 +8,7 @@ import 'package:osta_app/data/setting/image_manager.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
 import 'package:osta_app/screen/Auth/abut_us.dart';
 import 'package:osta_app/screen/Auth/cubit/auth_cubit.dart';
+import 'package:osta_app/screen/Auth/login_screen.dart';
 import 'package:osta_app/screen/Auth/update_profile.dart';
 import 'package:osta_app/screen/service_provider_screen/service_provider_setting.dart';
 import 'package:osta_app/screen/widget/transition_page.dart';
@@ -176,17 +177,27 @@ class ProfileScreen extends StatelessWidget {
                                         MediaQuery.sizeOf(context).width - 80,
                                     height: 40,
                                     child: ElevatedButton(
-                                      onPressed:
-                                          () =>
-                                              BlocProvider.of<AuthCubit>(
-                                                context,
-                                              ).logout(),
+                                      onPressed: () {
+                                        if (snapshot.data != null) {
+                                          BlocProvider.of<AuthCubit>(
+                                            context,
+                                          ).logout();
+                                        } else {
+                                          getOff(
+                                            LoginScreen(
+                                              screen: ProfileScreen(),
+                                            ),
+                                          );
+                                        }
+                                      },
                                       child: Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
                                         children: [
                                           Text(
-                                            TextManager.logout,
+                                            snapshot.data != null
+                                                ? TextManager.logout
+                                                : TextManager.login,
                                             style: FontManager.s12w700(
                                               color: ColorManager.white,
                                             ),
@@ -201,7 +212,9 @@ class ProfileScreen extends StatelessWidget {
                                             ),
                                             child: Center(
                                               child: Icon(
-                                                Icons.arrow_forward_ios,
+                                                snapshot.data != null
+                                                    ? Icons.arrow_forward_ios
+                                                    : Icons.login,
                                                 size: 15,
                                               ),
                                             ),

@@ -8,8 +8,8 @@ part 'chat_state.dart';
 
 class ChatCubit extends Cubit<ChatState> {
   ChatCubit() : super(ChatInitial());
-
   List<MessageChat> messageList = [];
+  int serverProvederId = -1;
   Future<bool> requestAccept(int? id, bool accepted) async {
     Get.back();
     return await ChatsController().acceptOrder(id!, accepted);

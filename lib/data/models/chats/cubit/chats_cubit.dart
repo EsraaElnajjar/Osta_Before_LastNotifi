@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:osta_app/data/models/chats/conversation.dart';
 import 'package:osta_app/data/models/chats/chats_controller.dart';
@@ -14,6 +15,8 @@ class ChatsCubit extends Cubit<ChatsState> {
   int? hasOrder;
   int? orderId;
   XFile? image;
+  String? chatImage;
+  String? chatName;
   Future<List<Conversation>?> getMyChats() async {
     return ChatsController().getMyChats();
   }
@@ -36,9 +39,31 @@ class ChatsCubit extends Cubit<ChatsState> {
   }
 
   Future<Conversation?> startNewChat(int id, bool withUserId) async {
+    chatImage = chatName = null;
     conversation = await ChatsController().startConversation(id, withUserId);
     hasOrder = conversation?.hasOrder;
     orderId = conversation?.orderId;
+    var storage = GetStorage();
+    var type = storage.read('type');
+    Participant? part;
+    if (type == 'client') {
+      part =
+          conversation?.participants
+              .where(
+                (element) =>
+                    element.participantType == "App\\Models\\Technician",
+              )
+              .singleOrNull;
+    } else {
+      part =
+          conversation?.participants
+              .where(
+                (element) => element.participantType == "App\\Models\\User",
+              )
+              .singleOrNull;
+    }
+    chatName = part?.name ?? "لا يوجد اسم للمستخدم";
+    chatImage = part?.profileImage ?? "";
     emit(SendMessageDone());
     return conversation;
   }

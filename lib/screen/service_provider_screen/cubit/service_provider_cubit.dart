@@ -46,10 +46,13 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
   UpdateProfileTechnician serviseProviderModel = UpdateProfileTechnician(
     providerType: 'company',
   );
-  void chatWithServiceProveder(int userId, String userName, String userImage) =>
-      getTo(
-        ChatScreen(userId: userId, userName: userName, userImage: userImage),
-      );
+  void chatWithServiceProveder(
+    int userId,
+    String userName,
+    String userImage,
+    bool withUserId,
+    int serviceProviderId,
+  ) => getTo(ChatScreen(userId: userId, withUserId: withUserId));
 
   void addToActiveCategory(int id) async {
     // if (activeListCategory.isEmpty) {

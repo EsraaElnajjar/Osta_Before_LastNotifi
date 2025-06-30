@@ -29,7 +29,7 @@ part 'auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
   AuthCubit() : super(AuthInitial());
-
+  bool auth = false;
   void register(Widget screen) => getTo(RegisterScreen(screen: screen));
   void login(Widget screen) => getOff(LoginScreen(screen: screen));
   void loginButton({required String phone, required Widget screen}) async {
@@ -65,6 +65,7 @@ class AuthCubit extends Cubit<AuthState> {
       storage.remove('type');
       storage.remove('phone');
     }
+    auth = false;
     getOffAll(Start());
   }
 
@@ -91,6 +92,7 @@ class AuthCubit extends Cubit<AuthState> {
       data: otpModel.verifyOtpData(),
     );
     if (response.statusCode == 200) {
+      auth = true;
       var storage = GetStorage();
       String token = response.data['token'];
       storage.write('token', token.substring(2));
@@ -116,6 +118,8 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   Future<bool> checkToken() async {
+    var storeg = GetStorage();
+    if (storeg.read('token') == null) return false;
     var respone = await Api.dioWithToken.get(Api.testToken).onError((
       error,
       stackTrace,
@@ -126,6 +130,7 @@ class AuthCubit extends Cubit<AuthState> {
       );
     });
     if (respone.statusCode == 200) {
+      auth = true;
       return true;
     }
     return false;

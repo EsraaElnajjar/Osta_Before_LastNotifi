@@ -1,3 +1,4 @@
+import 'package:get_storage/get_storage.dart';
 import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/models/chats/cubit/chats_cubit.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
@@ -12,32 +13,52 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 
-AppBar chatAppbar(
-  BuildContext context, {
-  required String userName,
-  required String userImage,
-  required int id,
-}) {
+AppBar chatAppbar(BuildContext context, {required int id}) {
+  var storeg = GetStorage();
+  var type = storeg.read('type');
   return AppBar(
     toolbarHeight: 102,
     backgroundColor: ColorManager.lightGrey,
     leading: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 5),
-      child: CircleAvatar(
-        maxRadius: 5,
-        minRadius: 5,
-        foregroundImage: NetworkImage(Api.imagePath + userImage),
+      child: BlocBuilder<ChatsCubit, ChatsState>(
+        builder: (context, state) {
+          return CircleAvatar(
+            maxRadius: 5,
+            minRadius: 5,
+            foregroundImage: NetworkImage(
+              Api.imagePath +
+                  (BlocProvider.of<ChatsCubit>(context).chatImage ?? ""),
+            ),
+          );
+        },
       ),
     ),
     title: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(userName, style: FontManager.s16w400()),
-        InkWell(
-          onTap: () => getTo(ServiceProviderScreen(id: id)),
-          child: Text(
-            TextManager.clickToViewDetails,
-            style: FontManager.s12w400(color: ColorManager.textHint2),
+        BlocBuilder<ChatsCubit, ChatsState>(
+          builder: (context, state) {
+            return Text(
+              BlocProvider.of<ChatsCubit>(context).chatName ?? "",
+              style: FontManager.s16w400(),
+            );
+          },
+        ),
+        Visibility(
+          visible: type == 'client',
+          child: InkWell(
+            onTap: () {
+              getTo(
+                ServiceProviderScreen(
+                  id: BlocProvider.of<ChatCubit>(context).serverProvederId,
+                ),
+              );
+            },
+            child: Text(
+              TextManager.clickToViewDetails,
+              style: FontManager.s12w400(color: ColorManager.textHint2),
+            ),
           ),
         ),
       ],

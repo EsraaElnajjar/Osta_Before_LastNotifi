@@ -65,7 +65,7 @@ class OrderController {
       return dio.Response(
         requestOptions: dio.RequestOptions(path: _orderDetales(id)),
         statusCode: 500,
-        statusMessage: error.response.data['error'],
+        statusMessage: error.response.data['message'],
       );
     });
     if (resp.statusCode == 200) {
@@ -75,7 +75,8 @@ class OrderController {
         Get.snackbar('خطأ', resp.data['message']);
       }
     } else {
-      Get.snackbar('خطأ', resp.data['message']);
+      Get.back();
+      Get.snackbar('خطأ', resp.statusMessage ?? "");
     }
     return null;
   }
@@ -90,10 +91,11 @@ class OrderController {
 
   Future<List<OrderTicnical>> _getticnicalOrder(String url) async {
     var resp = await Api.dioWithToken
+        //
         .get(url)
         .catchError(
           (error) => dio.Response(
-            requestOptions: dio.RequestOptions(path: _getOrderUrl),
+            requestOptions: dio.RequestOptions(path: url),
             statusCode: 500,
             statusMessage: error.response.data['error'],
           ),

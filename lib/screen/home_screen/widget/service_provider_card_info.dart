@@ -8,6 +8,7 @@ import 'package:osta_app/data/local/languages/text_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:osta_app/screen/Auth/cubit/auth_cubit.dart';
 
 class ServiceProviderCardInfo extends StatelessWidget {
   const ServiceProviderCardInfo({super.key, this.serverProviderModel});
@@ -49,24 +50,27 @@ class ServiceProviderCardInfo extends StatelessWidget {
                   ),
                 ),
                 SizedBox(width: 5),
-                BlocBuilder<FavoriteCubit, FavoriteState>(
-                  builder: (context, state) {
-                    return InkWell(
-                      onTap:
-                          () => BlocProvider.of<FavoriteCubit>(
-                            context,
-                          ).addToFavorite(serverProviderModel?.id ?? 0),
-                      child:
-                          BlocProvider.of<FavoriteCubit>(
-                                context,
-                              ).listFavorit.any(
-                                (element) =>
-                                    serverProviderModel?.id == element.id,
-                              )
-                              ? Icon(Icons.favorite, color: ColorManager.red)
-                              : Icon(Icons.favorite_border),
-                    );
-                  },
+                Visibility(
+                  visible: BlocProvider.of<AuthCubit>(context).auth,
+                  child: BlocBuilder<FavoriteCubit, FavoriteState>(
+                    builder: (context, state) {
+                      return InkWell(
+                        onTap:
+                            () => BlocProvider.of<FavoriteCubit>(
+                              context,
+                            ).addToFavorite(serverProviderModel?.id ?? 0),
+                        child:
+                            BlocProvider.of<FavoriteCubit>(
+                                  context,
+                                ).listFavorit.any(
+                                  (element) =>
+                                      serverProviderModel?.id == element.id,
+                                )
+                                ? Icon(Icons.favorite, color: ColorManager.red)
+                                : Icon(Icons.favorite_border),
+                      );
+                    },
+                  ),
                 ),
               ],
             ),

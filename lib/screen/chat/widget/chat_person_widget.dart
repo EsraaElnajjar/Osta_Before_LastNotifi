@@ -33,13 +33,7 @@ class ChatPersonWidget extends StatelessWidget {
     }
     return InkWell(
       onTap: () {
-        getTo(
-          ChatScreen(
-            userId: user?.conversationId ?? 0,
-            userName: user?.name ?? "",
-            userImage: user?.profileImage ?? "",
-          ),
-        );
+        getTo(ChatScreen(userId: user?.conversationId ?? 0, withUserId: false));
       },
 
       child: Column(
@@ -53,8 +47,7 @@ class ChatPersonWidget extends StatelessWidget {
                   children: [
                     CircleAvatar(
                       backgroundImage: NetworkImage(
-                        Api.imagePath +
-                            (chat?.participants.last.profileImage ?? ""),
+                        Api.imagePath + (user?.profileImage ?? ""),
                       ),
                       onBackgroundImageError:
                           (exception, stackTrace) =>
@@ -67,7 +60,7 @@ class ChatPersonWidget extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          chat?.participants.last.name ?? "مستخدم بدون اسم",
+                          user?.name ?? "مستخدم بدون اسم",
                           style: FontManager.s14w400(),
                           overflow: TextOverflow.ellipsis,
                         ),

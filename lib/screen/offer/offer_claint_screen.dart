@@ -16,7 +16,11 @@ class OfferClaintScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var storage = GetStorage();
+    var type = storage.read('type');
     return ScreenApp(
+      isServiceProvider: type != 'client',
+      withoutFloatingButton: type != 'client',
       appbar: offerAppBar(context),
       body: FutureBuilder(
         future: BlocProvider.of<OrderCubit>(context).getOrder(context),

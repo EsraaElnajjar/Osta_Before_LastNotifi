@@ -5,8 +5,8 @@ class OrderTicnical {
   final int categoryId;
   final int governorateId;
   final int areaId;
-  final int lat;
-  final int long;
+  final double lat;
+  final double long;
   final String address;
   final String details;
   final String status;
@@ -45,8 +45,8 @@ class OrderTicnical {
       categoryId: json['category_id'],
       governorateId: json['governorate_id'],
       areaId: json['area_id'],
-      lat: json['lat'],
-      long: json['long'],
+      lat: double.parse(json['lat'].toString()),
+      long: double.parse(json['long'].toString()),
       address: json['address'],
       details: json['details'],
       status: json['status'],
