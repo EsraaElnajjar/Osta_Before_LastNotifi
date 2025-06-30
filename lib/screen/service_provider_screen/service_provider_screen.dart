@@ -137,7 +137,10 @@ class ServiceProviderScreen extends StatelessWidget {
                             onPressed:
                                 () => BlocProvider.of<HomeCubit>(
                                   context,
-                                ).addRequst(AddServiceScreen(ticnecal: data)),
+                                ).addRequst(
+                                  AddServiceScreen(ticnecal: data),
+                                  context,
+                                ),
                             child: Text(
                               TextManager.serviceRequest,
                               style: FontManager.s12w700(

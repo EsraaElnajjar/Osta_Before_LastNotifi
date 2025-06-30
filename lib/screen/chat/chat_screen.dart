@@ -18,7 +18,7 @@ class ChatScreen extends StatelessWidget {
   final bool withUserId;
   @override
   Widget build(BuildContext context) {
-    if (!BlocProvider.of<AuthCubit>(context).auth) {
+    if (!(BlocProvider.of<AuthCubit>(context).auth ?? false)) {
       return LoginScreen(
         screen: ChatScreen(userId: userId, withUserId: withUserId),
       );

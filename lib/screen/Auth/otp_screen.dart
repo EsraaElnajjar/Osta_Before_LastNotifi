@@ -39,7 +39,7 @@ class _OTPScreenState extends State<OTPScreen> {
   }
 
   void _verifyOTP(AuthVerifyOtpModel otpModel, Widget screen) async {
-    BlocProvider.of<AuthCubit>(context).submitOtp(otpModel, screen);
+    BlocProvider.of<AuthCubit>(context).submitOtp(otpModel, screen, context);
   }
 
   @override

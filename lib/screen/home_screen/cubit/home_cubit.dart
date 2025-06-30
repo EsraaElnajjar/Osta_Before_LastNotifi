@@ -553,9 +553,9 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   void showDetails(int id) => getTo(ServiceProviderScreen(id: id));
-  void addRequst(Widget screen) async {
+  void addRequst(Widget screen, BuildContext context) async {
     progressDialog();
-    var b = await AuthCubit().checkToken();
+    var b = await BlocProvider.of<AuthCubit>(context).checkToken();
     if (b) {
       getOff(screen);
     } else {

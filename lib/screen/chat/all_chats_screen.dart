@@ -33,7 +33,7 @@ class AllChatsScreen extends StatelessWidget {
         ],
       ),
       body: FutureBuilder(
-        future: ChatsController().getMyChats(),
+        future: ChatsController().getMyChats(context),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.done &&
               snapshot.data == null) {

@@ -11,7 +11,7 @@ class SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    BlocProvider.of<SplashCubit>(context).startSplash();
+    BlocProvider.of<SplashCubit>(context).startSplash(context);
     return Scaffold(
       backgroundColor: ColorManager.primary,
       body: Stack(

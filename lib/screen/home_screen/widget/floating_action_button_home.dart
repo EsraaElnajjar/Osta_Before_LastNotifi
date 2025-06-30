@@ -13,8 +13,9 @@ class FloatingActionButtonHome extends StatelessWidget {
   Widget build(BuildContext context) {
     return FloatingActionButton(
       onPressed:
-          () =>
-              BlocProvider.of<HomeCubit>(context).addRequst(AddServiceScreen()),
+          () => BlocProvider.of<HomeCubit>(
+            context,
+          ).addRequst(AddServiceScreen(), context),
       shape: CircleBorder(eccentricity: 1),
       backgroundColor: ColorManager.primary,
       child: Column(

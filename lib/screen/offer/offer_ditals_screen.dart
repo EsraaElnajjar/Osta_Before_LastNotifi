@@ -176,16 +176,27 @@ class DitalsBody extends StatelessWidget {
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: GoogleMap(
+                              markers: {
+                                Marker(
+                                  markerId: MarkerId('order'),
+                                  position: LatLng(
+                                    order?.data.lat ?? 35,
+                                    order?.data.long ?? 38.5,
+                                  ),
+                                ),
+                              },
                               mapToolbarEnabled: false,
                               compassEnabled: false,
                               liteModeEnabled: false,
                               indoorViewEnabled: false,
+                              myLocationButtonEnabled: true,
+                              myLocationEnabled: true,
                               initialCameraPosition: CameraPosition(
                                 target: LatLng(
                                   order?.data.lat ?? 35,
                                   order?.data.long ?? 38.5,
                                 ),
-                                zoom: order?.data.lat != null ? 8 : 6,
+                                zoom: order?.data.lat != null ? 16 : 6,
                               ),
                             ),
                           ),

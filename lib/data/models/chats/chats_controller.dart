@@ -1,3 +1,5 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:osta_app/data/hostting/api.dart';
@@ -18,8 +20,8 @@ class ChatsController {
   final String _acceptOffer = "/api/client/accept-offer";
   final String _sendMessage = "/api/messages/send";
 
-  Future<List<Conversation>?> getMyChats() async {
-    var checkLogin = await AuthCubit().checkToken();
+  Future<List<Conversation>?> getMyChats(BuildContext context) async {
+    var checkLogin = await BlocProvider.of<AuthCubit>(context).checkToken();
     if (!checkLogin) {
       Get.snackbar('خطأ', 'الرجاء تسجيل الدخول لعرض المحادثات');
       return null;

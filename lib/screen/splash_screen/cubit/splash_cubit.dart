@@ -15,7 +15,7 @@ part 'splash_state.dart';
 
 class SplashCubit extends Cubit<SplashState> {
   SplashCubit() : super(SplashInitial());
-  void startSplash() async {
+  void startSplash(BuildContext context) async {
     //check for update
     //check for login
     //check for type
@@ -24,14 +24,16 @@ class SplashCubit extends Cubit<SplashState> {
     if (type == null) {
       Timer(Duration(seconds: 2), () => getOffAll(ChoiceScreen()));
     } else if (type == 'client') {
-      AuthCubit().checkToken();
+      await BlocProvider.of<AuthCubit>(context).checkToken();
       Timer(Duration(seconds: 2), () => getOffAll(HomeClientScreen()));
     } else {
-      if (await AuthCubit().checkToken()) {
-        if (await ServerProviderController().checkProfile()) {
-          getOffAll(HomeServerProvider());
-        } else {
-          getOffAll(ServiceProviderSetting());
+      if (await BlocProvider.of<AuthCubit>(context).checkToken()) {
+        if (context.mounted) {
+          if (await ServerProviderController().checkProfile(context)) {
+            getOffAll(HomeServerProvider());
+          } else {
+            getOffAll(ServiceProviderSetting());
+          }
         }
       } else {
         getOffAll(LoginScreen(screen: HomeServerProvider()));

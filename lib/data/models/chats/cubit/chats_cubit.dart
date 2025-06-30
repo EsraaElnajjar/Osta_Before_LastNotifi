@@ -17,8 +17,8 @@ class ChatsCubit extends Cubit<ChatsState> {
   XFile? image;
   String? chatImage;
   String? chatName;
-  Future<List<Conversation>?> getMyChats() async {
-    return ChatsController().getMyChats();
+  Future<List<Conversation>?> getMyChats(BuildContext context) async {
+    return ChatsController().getMyChats(context);
   }
 
   Future<bool> acceptOffer(int id, bool accepted) async {

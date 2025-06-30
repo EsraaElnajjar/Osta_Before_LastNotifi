@@ -19,8 +19,8 @@ import 'package:get_storage/get_storage.dart';
 
 class ServerProviderController {
   final String _url = '/api/technician/update-profile';
-  Future<bool> checkProfile() async {
-    if (await AuthCubit().checkToken()) {
+  Future<bool> checkProfile(BuildContext context) async {
+    if (await BlocProvider.of<AuthCubit>(context).checkToken()) {
       var responce = await Api.dioWithToken.get(Api.checkProfile).catchError((
         error,
       ) {

@@ -50,27 +50,35 @@ class ServiceProviderCardInfo extends StatelessWidget {
                   ),
                 ),
                 SizedBox(width: 5),
-                Visibility(
-                  visible: BlocProvider.of<AuthCubit>(context).auth,
-                  child: BlocBuilder<FavoriteCubit, FavoriteState>(
-                    builder: (context, state) {
-                      return InkWell(
-                        onTap:
-                            () => BlocProvider.of<FavoriteCubit>(
-                              context,
-                            ).addToFavorite(serverProviderModel?.id ?? 0),
-                        child:
-                            BlocProvider.of<FavoriteCubit>(
+                BlocBuilder<AuthCubit, AuthState>(
+                  builder: (context, state) {
+                    return Visibility(
+                      visible:
+                          BlocProvider.of<AuthCubit>(context).auth ?? false,
+                      child: BlocBuilder<FavoriteCubit, FavoriteState>(
+                        builder: (context, state) {
+                          return InkWell(
+                            onTap:
+                                () => BlocProvider.of<FavoriteCubit>(
                                   context,
-                                ).listFavorit.any(
-                                  (element) =>
-                                      serverProviderModel?.id == element.id,
-                                )
-                                ? Icon(Icons.favorite, color: ColorManager.red)
-                                : Icon(Icons.favorite_border),
-                      );
-                    },
-                  ),
+                                ).addToFavorite(serverProviderModel?.id ?? 0),
+                            child:
+                                BlocProvider.of<FavoriteCubit>(
+                                      context,
+                                    ).listFavorit.any(
+                                      (element) =>
+                                          serverProviderModel?.id == element.id,
+                                    )
+                                    ? Icon(
+                                      Icons.favorite,
+                                      color: ColorManager.red,
+                                    )
+                                    : Icon(Icons.favorite_border),
+                          );
+                        },
+                      ),
+                    );
+                  },
                 ),
               ],
             ),

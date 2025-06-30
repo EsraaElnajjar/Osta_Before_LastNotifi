@@ -89,6 +89,7 @@ class AddServiceScreen extends StatelessWidget {
                     ),
                     padding: EdgeInsets.all(3),
                     height: 200,
+                    width: MediaQuery.sizeOf(context).width - 26,
                     child: Container(
                       color: ColorManager.white2,
                       child: FutureBuilder(
@@ -114,23 +115,26 @@ class AddServiceScreen extends StatelessWidget {
                             ServiceProviderState
                           >(
                             builder: (context, state) {
-                              return GoogleMap(
-                                markers:
+                              return GestureDetector(
+                                child: GoogleMap(
+                                  markers:
+                                      BlocProvider.of<ServiceProviderCubit>(
+                                        context,
+                                      ).markers,
+                                  myLocationButtonEnabled: true,
+                                  myLocationEnabled: true,
+                                  onCameraMove: (position) {
                                     BlocProvider.of<ServiceProviderCubit>(
                                       context,
-                                    ).markers,
-                                myLocationButtonEnabled: true,
-                                onCameraMove: (position) {
-                                  BlocProvider.of<ServiceProviderCubit>(
-                                    context,
-                                  ).changeLocation(position.target);
-                                  location = position.target;
-                                },
-                                initialCameraPosition: CameraPosition(
-                                  zoom: 8,
-                                  target: LatLng(
-                                    snapshot.data?.latitude ?? 0,
-                                    snapshot.data?.longitude ?? 0,
+                                    ).changeLocation(position.target);
+                                    location = position.target;
+                                  },
+                                  initialCameraPosition: CameraPosition(
+                                    zoom: 8,
+                                    target: LatLng(
+                                      snapshot.data?.latitude ?? 0,
+                                      snapshot.data?.longitude ?? 0,
+                                    ),
                                   ),
                                 ),
                               );
