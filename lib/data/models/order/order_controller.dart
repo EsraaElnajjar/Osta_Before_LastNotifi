@@ -13,7 +13,8 @@ import 'package:osta_app/screen/widget/progress_dialog.dart';
 import 'review.dart';
 
 class OrderController {
-  final String _myOrderUrl = '/api/client/my-orders';
+  final String _myOrderUrlClient = '/api/client/my-orders';
+  final String _myOrderUrlTechnical = '/api/technician/orders';
   String _orderDetales(int id) => '/api/show_order_details?order_id=$id';
   final String _getOrderUrl = "/api/technician/orders";
   final String _getPublicOrderUrl = "/api/technician/open-orders";
@@ -23,10 +24,14 @@ class OrderController {
   final String _addOrderWithTechnician = '/api/orders/with-technician';
   final String _addOrderWithOutTechnician = '/api/orders/without-technician';
   final String _addReview = "/api/client/rate-order";
-  Future<List<Order>> getOrder(BuildContext context) async {
-    var res = await Api.dioWithToken.get(_myOrderUrl).catchError((error) {
+  Future<List<Order>> getOrder(BuildContext context, String type) async {
+    String url = _myOrderUrlClient;
+    if (type == 'technical') {
+      url = _myOrderUrlTechnical;
+    }
+    var res = await Api.dioWithToken.get(url).catchError((error) {
       return dio.Response(
-        requestOptions: dio.RequestOptions(path: _myOrderUrl),
+        requestOptions: dio.RequestOptions(path: url),
         statusCode: 500,
         statusMessage: error.response.data['error'],
       );

@@ -13,7 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 
-AppBar chatAppbar(BuildContext context, {required int id}) {
+AppBar chatAppbar(BuildContext context) {
   var storeg = GetStorage();
   var type = storeg.read('type');
   return AppBar(
@@ -85,24 +85,38 @@ AppBar chatAppbar(BuildContext context, {required int id}) {
     ],
     bottom: PreferredSize(
       preferredSize:
-          BlocProvider.of<ChatsCubit>(context).hasOrder == 1
+          BlocProvider.of<ChatsCubit>(context).hasOrder != 0
               ? Size(MediaQuery.sizeOf(context).width, 27)
               : Size(MediaQuery.sizeOf(context).width, 0),
-      child: BlocBuilder<ChatsCubit, ChatsState>(
+      child: AcceptOrder(isTechnical: type == 'technical'),
+    ),
+  );
+}
+
+class AcceptOrder extends StatelessWidget {
+  const AcceptOrder({super.key, required this.isTechnical});
+  final bool isTechnical;
+  @override
+  Widget build(BuildContext context) {
+    if (isTechnical) {
+      return BlocBuilder<ChatsCubit, ChatsState>(
         builder:
             (context, state) => Visibility(
-              visible: BlocProvider.of<ChatsCubit>(context).hasOrder == 1,
+              visible: BlocProvider.of<ChatsCubit>(context).hasOrder != 0,
               child: SizedBox(
                 height: 27,
                 child: Row(
                   children: [
                     ElevatedButton(
-                      onPressed:
-                          () =>
-                              BlocProvider.of<ChatCubit>(context).requestAccept(
-                                BlocProvider.of<ChatsCubit>(context).orderId,
-                                true,
-                              ),
+                      onPressed: () {
+                        if (BlocProvider.of<ChatsCubit>(context).hasOrder ==
+                            1) {
+                          BlocProvider.of<ChatCubit>(context).requestAccept(
+                            BlocProvider.of<ChatsCubit>(context).orderId,
+                            true,
+                          );
+                        }
+                      },
                       style: ButtonStyle(
                         padding: WidgetStatePropertyAll(EdgeInsets.zero),
                         shadowColor: WidgetStatePropertyAll(Colors.transparent),
@@ -117,7 +131,9 @@ AppBar chatAppbar(BuildContext context, {required int id}) {
                         ),
                       ),
                       child: Text(
-                        TextManager.requestAccept,
+                        BlocProvider.of<ChatsCubit>(context).hasOrder == 1
+                            ? TextManager.requestAccept
+                            : "تقديم طلب",
                         style: FontManager.s12w700(color: ColorManager.white),
                       ),
                     ),
@@ -154,7 +170,9 @@ AppBar chatAppbar(BuildContext context, {required int id}) {
                 ),
               ),
             ),
-      ),
-    ),
-  );
+      );
+    } else {
+      return Container();
+    }
+  }
 }

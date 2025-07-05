@@ -4,6 +4,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:osta_app/data/models/chats/conversation.dart';
 import 'package:osta_app/data/models/chats/chats_controller.dart';
+import 'package:osta_app/screen/widget/progress_dialog.dart';
 
 part 'chats_state.dart';
 
@@ -22,6 +23,7 @@ class ChatsCubit extends Cubit<ChatsState> {
   }
 
   Future<bool> acceptOffer(int id, bool accepted) async {
+    progressDialog();
     var b = await ChatsController().acceptOrder(id, accepted);
     if (b) {
       hasOrder = null;
@@ -40,6 +42,8 @@ class ChatsCubit extends Cubit<ChatsState> {
 
   Future<Conversation?> startNewChat(int id, bool withUserId) async {
     chatImage = chatName = null;
+    hasOrder = 0;
+    orderId = null;
     conversation = await ChatsController().startConversation(id, withUserId);
     hasOrder = conversation?.hasOrder;
     orderId = conversation?.orderId;

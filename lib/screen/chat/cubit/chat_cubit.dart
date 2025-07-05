@@ -11,8 +11,12 @@ class ChatCubit extends Cubit<ChatState> {
   List<MessageChat> messageList = [];
   int serverProvederId = -1;
   Future<bool> requestAccept(int? id, bool accepted) async {
-    Get.back();
     return await ChatsController().acceptOrder(id!, accepted);
+  }
+
+  Future<bool> addOffer(int? id) async {
+    Get.back();
+    return await ChatsController().addOffer(id!);
   }
 
   void showImage(String url) {

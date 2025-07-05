@@ -32,6 +32,8 @@ class ServerProviderController {
       });
 
       if (responce.statusCode == 200) {
+        var storage = GetStorage();
+        storage.write('tId', responce.data['technician_id']);
         return true;
       }
       return false;

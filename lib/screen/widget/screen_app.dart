@@ -22,7 +22,7 @@ class ScreenApp extends StatelessWidget {
           withoutFloatingButton ?? false ? null : FloatingActionButtonHome(),
       appBar: appbar,
       body: body,
-      bottomNavigationBar: BottomBarHome(isServiceProvider: isServiceProvider),
+      bottomNavigationBar: BottomBarHome(),
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 import 'package:osta_app/data/hostting/api.dart';
@@ -82,330 +83,488 @@ class DitalsBody extends StatelessWidget {
           children: [
             Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    children: [
-                      isServerProveder ?? false
-                          ? RowOfferServiesCategory(
-                            catygory:
-                                order
-                                    ?.data
-                                    .category
-                                    .translations
-                                    .firstOrNull
-                                    ?.name ??
-                                "",
-                            subCategory:
-                                order
-                                    ?.data
-                                    .orderSubservices
-                                    .firstOrNull
-                                    ?.subcategory
-                                    .translations
-                                    .firstOrNull
-                                    ?.name ??
-                                "",
-                            ditals: order?.data.details ?? "",
-                          )
-                          : RowOfferCategory(
-                            color: ColorManager.lightGrey,
-                            catygory:
-                                order
-                                    ?.data
-                                    .category
-                                    .translations
-                                    .firstOrNull
-                                    ?.name ??
-                                "",
-                            subCategory:
-                                order
-                                    ?.data
-                                    .orderSubservices
-                                    .firstOrNull
-                                    ?.subcategory
-                                    .translations
-                                    .firstOrNull
-                                    ?.name ??
-                                "",
-                            state: order?.data.status ?? "",
-                            ditals: order?.data.details ?? "",
-                          ),
-                      SizedBox(height: 10),
-                      Row(
+                Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
                         children: [
-                          SvgPicture.asset(ImageManager.attach),
-                          Text(
-                            "${order?.data.orderImages.length} ${TextManager.attachedFiles}",
-                            style: FontManager.s10w400(
-                              color: ColorManager.primary,
-                            ),
+                          isServerProveder ?? false
+                              ? RowOfferServiesCategory(
+                                catygory:
+                                    order
+                                        ?.data
+                                        .category
+                                        .translations
+                                        .firstOrNull
+                                        ?.name ??
+                                    "",
+                                subCategory:
+                                    order
+                                        ?.data
+                                        .orderSubservices
+                                        .firstOrNull
+                                        ?.subcategory
+                                        .translations
+                                        .firstOrNull
+                                        ?.name ??
+                                    "",
+                                ditals: order?.data.details ?? "",
+                              )
+                              : RowOfferCategory(
+                                color: ColorManager.lightGrey,
+                                catygory:
+                                    order
+                                        ?.data
+                                        .category
+                                        .translations
+                                        .firstOrNull
+                                        ?.name ??
+                                    "",
+                                subCategory:
+                                    order
+                                        ?.data
+                                        .orderSubservices
+                                        .firstOrNull
+                                        ?.subcategory
+                                        .translations
+                                        .firstOrNull
+                                        ?.name ??
+                                    "",
+                                state: order?.data.status ?? "",
+                                ditals: order?.data.details ?? "",
+                              ),
+                          SizedBox(height: 10),
+                          Row(
+                            children: [
+                              SvgPicture.asset(ImageManager.attach),
+                              Text(
+                                "${order?.data.orderImages.length} ${TextManager.attachedFiles}",
+                                style: FontManager.s10w400(
+                                  color: ColorManager.primary,
+                                ),
+                              ),
+                            ],
+                          ),
+                          ListView.builder(
+                            shrinkWrap: true,
+                            itemCount: order?.data.orderImages.length ?? 0,
+                            itemBuilder:
+                                (context, index) => ImageFile(
+                                  url:
+                                      (Api.imagePath +
+                                          (order
+                                                  ?.data
+                                                  .orderImages[index]
+                                                  .imagePath ??
+                                              "")),
+                                ),
                           ),
                         ],
                       ),
-                      ListView.builder(
-                        shrinkWrap: true,
-                        itemCount: order?.data.orderImages.length ?? 0,
-                        itemBuilder:
-                            (context, index) => ImageFile(
-                              url:
-                                  (Api.imagePath +
-                                      (order
-                                              ?.data
-                                              .orderImages[index]
-                                              .imagePath ??
-                                          "")),
-                            ),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(
-                  width: MediaQuery.sizeOf(context).width,
-                  child: Builder(
-                    builder: (context) {
-                      if (isServerProveder ?? false) {
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: Container(
-                            width: MediaQuery.sizeOf(context).width - 40,
-                            height: MediaQuery.sizeOf(context).width - 40,
-                            padding: EdgeInsets.all(2),
-                            decoration: BoxDecoration(
-                              color: ColorManager.primary,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: GoogleMap(
-                              markers: {
-                                Marker(
-                                  markerId: MarkerId('order'),
-                                  position: LatLng(
-                                    order?.data.lat ?? 35,
-                                    order?.data.long ?? 38.5,
-                                  ),
-                                ),
-                              },
-                              mapToolbarEnabled: false,
-                              compassEnabled: false,
-                              liteModeEnabled: false,
-                              indoorViewEnabled: false,
-                              myLocationButtonEnabled: true,
-                              myLocationEnabled: true,
-                              initialCameraPosition: CameraPosition(
-                                target: LatLng(
-                                  order?.data.lat ?? 35,
-                                  order?.data.long ?? 38.5,
-                                ),
-                                zoom: order?.data.lat != null ? 16 : 6,
+                    ),
+                    SizedBox(
+                      width: MediaQuery.sizeOf(context).width,
+                      child: Builder(
+                        builder: (context) {
+                          if (isServerProveder ?? false) {
+                            var storage = GetStorage();
+                            var tId = storage.read('tId');
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
                               ),
-                            ),
-                          ),
-                        );
-                      } else {
-                        if (withOffer) {
-                          return Column(
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 20,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Text(
-                                      "${TextManager.youHave} ${order?.data.offers.length ?? 0} ${TextManager.pendingOffer}",
-                                      style: FontManager.s12w700(
-                                        color: ColorManager.primary,
+                              child: Column(
+                                children: [
+                                  Container(
+                                    width:
+                                        MediaQuery.sizeOf(context).width - 40,
+                                    height:
+                                        MediaQuery.sizeOf(context).width - 40,
+                                    padding: EdgeInsets.all(2),
+                                    decoration: BoxDecoration(
+                                      color: ColorManager.primary,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: GoogleMap(
+                                      markers: {
+                                        Marker(
+                                          markerId: MarkerId('order'),
+                                          position: LatLng(
+                                            order?.data.lat ?? 35,
+                                            order?.data.long ?? 38.5,
+                                          ),
+                                        ),
+                                      },
+                                      mapToolbarEnabled: false,
+                                      compassEnabled: false,
+                                      liteModeEnabled: false,
+                                      indoorViewEnabled: false,
+                                      myLocationButtonEnabled: true,
+                                      myLocationEnabled: true,
+                                      initialCameraPosition: CameraPosition(
+                                        target: LatLng(
+                                          order?.data.lat ?? 35,
+                                          order?.data.long ?? 38.5,
+                                        ),
+                                        zoom: order?.data.lat != null ? 16 : 6,
                                       ),
                                     ),
-                                  ],
-                                ),
-                              ),
-                              ListView.builder(
-                                shrinkWrap: true,
-                                itemCount: order?.data.offers.length ?? 0,
-                                itemBuilder: (BuildContext context, int index) {
-                                  return InkWell(
-                                    onTap: () {
-                                      getTo(
-                                        ChatScreen(
-                                          withUserId: true,
-                                          userId:
-                                              order
-                                                  ?.data
-                                                  .offers[index]
-                                                  .technician
-                                                  .userId ??
-                                              -1,
+                                  ),
+                                  SizedBox(height: 10),
+                                  Visibility(
+                                    visible:
+                                        (withOffer &&
+                                            !(order?.data.offers.any(
+                                                  (element) =>
+                                                      element.technicianId ==
+                                                      tId,
+                                                ) ??
+                                                false)),
+                                    child: SizedBox(
+                                      height: 32,
+                                      width:
+                                          MediaQuery.sizeOf(context).width - 80,
+                                      child: ElevatedButton(
+                                        style: ButtonStyle(
+                                          backgroundColor:
+                                              WidgetStatePropertyAll(
+                                                ColorManager.lightPrimary4,
+                                              ),
                                         ),
-                                      );
-                                    },
-                                    child: Column(
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            top: 10,
-                                            left: 10,
-                                            right: 10,
+                                        onPressed:
+                                            () => BlocProvider.of<OfferCubit>(
+                                              context,
+                                            ).sendOffer(order?.data.id),
+
+                                        child: Text(
+                                          'إرسال عرض',
+                                          style: FontManager.s14w700(
+                                            color: ColorManager.primary,
                                           ),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Row(
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          } else {
+                            if (withOffer) {
+                              return Column(
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 20,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Text(
+                                          "${TextManager.youHave} ${order?.data.offers.length ?? 0} ${TextManager.pendingOffer}",
+                                          style: FontManager.s12w700(
+                                            color: ColorManager.primary,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  ListView.builder(
+                                    shrinkWrap: true,
+                                    itemCount: order?.data.offers.length ?? 0,
+                                    itemBuilder: (
+                                      BuildContext context,
+                                      int index,
+                                    ) {
+                                      return InkWell(
+                                        onTap: () {
+                                          getTo(
+                                            ChatScreen(
+                                              withUserId: true,
+                                              userId:
+                                                  order
+                                                      ?.data
+                                                      .offers[index]
+                                                      .technician
+                                                      .userId ??
+                                                  -1,
+                                            ),
+                                          );
+                                        },
+                                        child: Column(
+                                          children: [
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                top: 10,
+                                                left: 10,
+                                                right: 10,
+                                              ),
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
                                                 children: [
-                                                  CircleAvatar(
-                                                    backgroundImage: NetworkImage(
-                                                      Api.imagePath +
-                                                          (order
-                                                                  ?.data
-                                                                  .offers[index]
-                                                                  .technician
-                                                                  .profileImage ??
-                                                              ""),
-                                                    ),
-                                                    onBackgroundImageError:
-                                                        (
-                                                          exception,
-                                                          stackTrace,
-                                                        ) => AssetImage(
-                                                          ImageManager
-                                                              .personLogo,
-                                                        ),
-                                                    maxRadius: 25,
-                                                    minRadius: 25,
-                                                  ),
-                                                  SizedBox(width: 10),
-                                                  Column(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
+                                                  Row(
                                                     children: [
-                                                      Text(
-                                                        order
-                                                                ?.data
-                                                                .offers[index]
-                                                                .technician
-                                                                .user
-                                                                .name ??
-                                                            "مستخدم بدون اسم",
-                                                        style:
-                                                            FontManager.s14w400(),
-                                                        overflow:
-                                                            TextOverflow
-                                                                .ellipsis,
+                                                      CircleAvatar(
+                                                        backgroundImage: NetworkImage(
+                                                          Api.imagePath +
+                                                              (order
+                                                                      ?.data
+                                                                      .offers[index]
+                                                                      .technician
+                                                                      .profileImage ??
+                                                                  ""),
+                                                        ),
+                                                        onBackgroundImageError:
+                                                            (
+                                                              exception,
+                                                              stackTrace,
+                                                            ) => AssetImage(
+                                                              ImageManager
+                                                                  .personLogo,
+                                                            ),
+                                                        maxRadius: 25,
+                                                        minRadius: 25,
                                                       ),
-                                                      Text(
-                                                        "اضغط لتواصل مع الفني",
-                                                        style:
-                                                            FontManager.s12w400(
+                                                      SizedBox(width: 10),
+                                                      Column(
+                                                        crossAxisAlignment:
+                                                            CrossAxisAlignment
+                                                                .start,
+                                                        children: [
+                                                          Text(
+                                                            order
+                                                                    ?.data
+                                                                    .offers[index]
+                                                                    .technician
+                                                                    .user
+                                                                    .name ??
+                                                                "مستخدم بدون اسم",
+                                                            style:
+                                                                FontManager.s14w400(),
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                          ),
+                                                          Text(
+                                                            "اضغط لتواصل مع الفني",
+                                                            style: FontManager.s12w400(
                                                               color:
                                                                   ColorManager
                                                                       .textHint2,
                                                             ),
-                                                        overflow:
-                                                            TextOverflow
-                                                                .ellipsis,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  Column(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment.end,
+                                                    children: [
+                                                      Text(
+                                                        DateFormat(
+                                                          'yyyy/MM/dd',
+                                                        ).format(
+                                                          DateTime.parse(
+                                                            order
+                                                                    ?.data
+                                                                    .offers[index]
+                                                                    .createdAt
+                                                                    .toString() ??
+                                                                DateTime.now()
+                                                                    .toString(),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      Icon(
+                                                        Icons.arrow_forward_ios,
+                                                        size: 15,
                                                       ),
                                                     ],
                                                   ),
                                                 ],
                                               ),
-                                              Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.end,
-                                                children: [
-                                                  Text(
-                                                    DateFormat(
-                                                      'yyyy/MM/dd',
-                                                    ).format(
-                                                      DateTime.parse(
-                                                        order
-                                                                ?.data
-                                                                .offers[index]
-                                                                .createdAt
-                                                                .toString() ??
-                                                            DateTime.now()
-                                                                .toString(),
+                                            ),
+                                            SizedBox(height: 10),
+                                            Visibility(
+                                              visible:
+                                                  order?.data.status ==
+                                                  'pending',
+                                              child: SizedBox(
+                                                height: 25,
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceAround,
+                                                  children: [
+                                                    ElevatedButton(
+                                                      style: ButtonStyle(
+                                                        fixedSize:
+                                                            WidgetStatePropertyAll(
+                                                              Size(
+                                                                MediaQuery.sizeOf(
+                                                                          context,
+                                                                        ).width /
+                                                                        2 -
+                                                                    10,
+                                                                25,
+                                                              ),
+                                                            ),
+                                                      ),
+                                                      onPressed: () async {
+                                                        var b =
+                                                            await BlocProvider.of<
+                                                              OfferCubit
+                                                            >(
+                                                              context,
+                                                            ).requestAccept(
+                                                              order
+                                                                  ?.data
+                                                                  .offers[index]
+                                                                  .id,
+                                                              true,
+                                                            );
+                                                        if (b) {
+                                                          Get.back();
+                                                        }
+                                                      },
+                                                      child: Text(
+                                                        'قبول',
+                                                        style:
+                                                            FontManager.s14w700(
+                                                              color:
+                                                                  ColorManager
+                                                                      .white,
+                                                            ),
                                                       ),
                                                     ),
-                                                  ),
-                                                  Icon(
-                                                    Icons.arrow_forward_ios,
-                                                    size: 15,
-                                                  ),
-                                                ],
+                                                    ElevatedButton(
+                                                      style: ButtonStyle(
+                                                        backgroundColor:
+                                                            WidgetStatePropertyAll(
+                                                              ColorManager
+                                                                  .lightPrimary2,
+                                                            ),
+                                                        fixedSize:
+                                                            WidgetStatePropertyAll(
+                                                              Size(
+                                                                MediaQuery.sizeOf(
+                                                                          context,
+                                                                        ).width /
+                                                                        2 -
+                                                                    10,
+                                                                25,
+                                                              ),
+                                                            ),
+                                                      ),
+                                                      onPressed: () async {
+                                                        var b =
+                                                            await BlocProvider.of<
+                                                              OfferCubit
+                                                            >(
+                                                              context,
+                                                            ).requestAccept(
+                                                              order
+                                                                  ?.data
+                                                                  .offers[index]
+                                                                  .id,
+                                                              false,
+                                                            );
+                                                        if (b) {
+                                                          Get.back();
+                                                        }
+                                                      },
+                                                      child: Text(
+                                                        'رفض',
+                                                        style:
+                                                            FontManager.s14w700(
+                                                              color:
+                                                                  ColorManager
+                                                                      .primary,
+                                                            ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
                                               ),
-                                            ],
-                                          ),
+                                            ),
+                                            Divider(),
+                                          ],
                                         ),
-                                        Divider(),
-                                      ],
-                                    ),
-                                  );
-                                },
-                              ),
-                            ],
-                          );
-                        } else {
-                          var serverProvider =
-                              BlocProvider.of<HomeCubit>(context)
-                                  .listServerProviderByRate
-                                  .where(
-                                    (element) =>
-                                        element.id == order?.data.technicianId,
-                                  )
-                                  .singleOrNull;
-                          return ServiceProviderCard(
-                            withOutAddOrder: true,
-                            serverProviderModel: serverProvider,
-                          );
-                        }
-                      }
-                    },
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: 10),
-            Column(
-              children: [
-                SizedBox(
-                  width: MediaQuery.sizeOf(context).width - 80,
-                  height: 32,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      var storage = GetStorage();
-                      var type = storage.read('type');
-                      getTo(
-                        type == 'client'
-                            ? ChatScreen(
-                              withUserId: true,
-                              userId: order?.data.technician?.userId ?? -1,
-                            )
-                            : ChatScreen(
-                              withUserId: true,
-                              userId: order?.data.clientId ?? -1,
-                            ),
-                      );
-                    },
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        SvgPicture.asset(
-                          ImageManager.chat,
-                          height: 18,
-                          width: 18,
-                        ),
-                        SizedBox(width: 10),
-                        Text(
-                          TextManager.chats,
-                          style: FontManager.s10w700(color: ColorManager.white),
-                        ),
-                      ],
+                                      );
+                                    },
+                                  ),
+                                ],
+                              );
+                            } else {
+                              var serverProvider =
+                                  BlocProvider.of<HomeCubit>(context)
+                                      .listServerProviderByRate
+                                      .where(
+                                        (element) =>
+                                            element.id ==
+                                            order?.data.technicianId,
+                                      )
+                                      .singleOrNull;
+                              return ServiceProviderCard(
+                                withOutAddOrder: true,
+                                serverProviderModel: serverProvider,
+                              );
+                            }
+                          }
+                        },
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-                SizedBox(height: 20),
+                SizedBox(height: 10),
+                Column(
+                  children: [
+                    SizedBox(
+                      width: MediaQuery.sizeOf(context).width - 80,
+                      height: 32,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          var storage = GetStorage();
+                          var type = storage.read('type');
+                          getTo(
+                            type == 'client'
+                                ? ChatScreen(
+                                  withUserId: true,
+                                  userId: order?.data.technician?.userId ?? -1,
+                                )
+                                : ChatScreen(
+                                  withUserId: true,
+                                  userId: order?.data.clientId ?? -1,
+                                ),
+                          );
+                        },
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SvgPicture.asset(
+                              ImageManager.chat,
+                              height: 18,
+                              width: 18,
+                            ),
+                            SizedBox(width: 10),
+                            Text(
+                              TextManager.chats,
+                              style: FontManager.s10w700(
+                                color: ColorManager.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 20),
+                  ],
+                ),
               ],
             ),
           ],

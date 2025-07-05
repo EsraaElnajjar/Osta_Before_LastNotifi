@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:dio/dio.dart' as dio;
+import 'package:get/get.dart';
 import 'package:osta_app/data/models/categories/cubit/categories_cubit.dart';
 import 'package:osta_app/data/models/order/order.dart';
 import 'package:osta_app/data/models/order/order_controller.dart';
@@ -8,20 +10,24 @@ import 'package:osta_app/data/models/order/order_ticnical.dart';
 import 'package:osta_app/screen/Auth/cubit/auth_cubit.dart';
 import 'package:osta_app/screen/Auth/login_screen.dart';
 import 'package:osta_app/screen/offer/offer_claint_screen.dart';
+import 'package:osta_app/screen/widget/progress_dialog.dart';
 import 'package:osta_app/screen/widget/transition_page.dart';
 
+import '../../../hostting/api.dart';
 import '../review.dart';
 
 part 'order_state.dart';
 
 class OrderCubit extends Cubit<OrderState> {
+  final String _acceptOffer = "/api/client/accept-offer";
+  final String _sendOffer = "/api/technician/send-offer";
   OrderCubit() : super(OrderInitial());
   List<OrderTicnical> myOrder = [];
   List<OrderTicnical> publicOrder = [];
-  Future<List<Order>> getOrder(BuildContext context) async {
+  Future<List<Order>> getOrder(BuildContext context, String type) async {
     if (await BlocProvider.of<AuthCubit>(context).checkToken()) {
       if (context.mounted) {
-        var ord = await OrderController().getOrder(context);
+        var ord = await OrderController().getOrder(context, type);
         emit(OrderReady());
         return ord;
       } else {
@@ -51,5 +57,53 @@ class OrderCubit extends Cubit<OrderState> {
 
   Future<Review?> getReview({String? url, int? userId}) async {
     return await OrderController().getReview(url, userId);
+  }
+
+  Future<bool> acceptOrder(int offerId, bool accepted) async {
+    progressDialog();
+    String type = accepted ? 'accepted' : 'canceled';
+    var body = dio.FormData.fromMap({'offer_id': offerId, 'decision': type});
+    var resp = await Api.dioWithToken.post(_acceptOffer, data: body).catchError(
+      (error) {
+        return dio.Response(
+          requestOptions: dio.RequestOptions(),
+          statusCode: 500,
+          statusMessage: error.response.data['error'],
+        );
+      },
+    );
+
+    if (resp.statusCode == 200) {
+      Get.back();
+      Get.snackbar("ملاحظة", resp.data['message']);
+      return true;
+    }
+    Get.back();
+    Get.snackbar("خطأ", resp.statusMessage.toString());
+    return false;
+  }
+
+  Future<bool> sendOffer(int offerId) async {
+    progressDialog();
+    var body = dio.FormData.fromMap({'order_id': offerId});
+    var resp = await Api.dioWithToken.post(_sendOffer, data: body).catchError((
+      error,
+    ) {
+      return dio.Response(
+        requestOptions: dio.RequestOptions(),
+        statusCode: 500,
+        statusMessage: error.response.data['error'],
+      );
+    });
+
+    if (resp.statusCode == 200) {
+      Get.back();
+      Get.back();
+      Get.snackbar("ملاحظة", resp.data['message']);
+      return true;
+    }
+    Get.back();
+    Get.snackbar("خطأ", resp.statusMessage.toString());
+    return false;
   }
 }

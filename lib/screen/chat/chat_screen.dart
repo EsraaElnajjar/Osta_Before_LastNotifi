@@ -25,7 +25,7 @@ class ChatScreen extends StatelessWidget {
     } else {
       return ScreenApp(
         withoutFloatingButton: true,
-        appbar: chatAppbar(context, id: userId),
+        appbar: chatAppbar(context),
         body: FutureBuilder(
           future: BlocProvider.of<ChatsCubit>(
             context,

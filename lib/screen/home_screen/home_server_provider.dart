@@ -231,7 +231,7 @@ class TicnicalOrder extends StatelessWidget {
                         order: snapshot.data?[index],
                       );
                     }
-                    if (index == 4) {
+                    if (index == snapshot.data?.length) {
                       return ServesProviderOrder(
                         isLast: true,
                         order: snapshot.data?[index],

@@ -107,7 +107,10 @@ class Order {
           (json['order_images'] as List)
               .map((e) => OrderImage.fromJson(e))
               .toList(),
-      offers: (json['offers'] as List).map((e) => Offer.fromJson(e)).toList(),
+      offers:
+          json.containsKey('offers')
+              ? (json['offers'] as List).map((e) => Offer.fromJson(e)).toList()
+              : [],
       subCategoryName: subCategoryName,
       technicianName: json['technician']?['user']['name'],
     );

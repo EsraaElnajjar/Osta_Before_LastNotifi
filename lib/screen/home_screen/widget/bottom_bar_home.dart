@@ -1,12 +1,14 @@
+import 'package:get_storage/get_storage.dart';
 import 'package:osta_app/data/local/languages/text_manager.dart';
 import 'package:osta_app/screen/home_screen/widget/bottom_bar_botten.dart';
 import 'package:flutter/material.dart';
 
 class BottomBarHome extends StatelessWidget {
-  const BottomBarHome({super.key, this.isServiceProvider});
-  final bool? isServiceProvider;
+  const BottomBarHome({super.key});
   @override
   Widget build(BuildContext context) {
+    var storage = GetStorage();
+    bool isServiceProvider = storage.read('type') == 'technical';
     return SizedBox(
       height: 62,
       child: Padding(
@@ -23,10 +25,7 @@ class BottomBarHome extends StatelessWidget {
               isServiceProvider: isServiceProvider,
               icon: Icons.apps,
               order: 1,
-              text:
-                  isServiceProvider ?? false
-                      ? "التقييمات"
-                      : TextManager.categories,
+              text: isServiceProvider ? "التقييمات" : TextManager.categories,
             ),
             BottomBarBotten(
               icon: Icons.shopping_cart_outlined,
@@ -34,7 +33,7 @@ class BottomBarHome extends StatelessWidget {
               text: TextManager.orders,
             ),
             Visibility(
-              visible: !(isServiceProvider ?? false),
+              visible: !isServiceProvider,
               child: BottomBarBotten(
                 icon: Icons.favorite_border_outlined,
                 order: 3,

@@ -17,7 +17,9 @@ class ChatsController {
       "/api/messages/start-conversation?user_id=$userId";
   String _startConversationConversationId(int? conversationId) =>
       "/api/messages/start-conversation?conversation_id=$conversationId";
-  final String _acceptOffer = "/api/client/accept-offer";
+  String _acceptOffer(String status, int orderId) =>
+      "/api/technician/order-status?status=$status&order_id=$orderId";
+  final String _addOffer = "/api/technician/send-offer";
   final String _sendMessage = "/api/messages/send";
 
   Future<List<Conversation>?> getMyChats(BuildContext context) async {
@@ -69,9 +71,9 @@ class ChatsController {
         );
     Conversation? conv;
     if (resp.statusCode == 200) {
-      int? orderId =
-          resp.data.containsKey('hasOrder') ? resp.data['hasOrder'] : null;
       int? hasOrder =
+          resp.data.containsKey('hasOrder') ? resp.data['hasOrder'] : null;
+      int? orderId =
           resp.data.containsKey('order_id') ? resp.data['order_id'] : null;
       conv = Conversation.fromJson(resp.data['data'], false, hasOrder, orderId);
     } else {
@@ -113,21 +115,47 @@ class ChatsController {
 
   Future<bool> acceptOrder(int id, bool accepted) async {
     progressDialog();
-    String type = accepted ? 'accepted' : 'rejected';
-    var body = dio.FormData.fromMap({'offer_id': id, 'decision': type});
-    var resp = await Api.dioWithToken.post(_acceptOffer, data: body).catchError(
-      (error) {
-        return dio.Response(
-          requestOptions: dio.RequestOptions(),
-          statusCode: 500,
-          statusMessage: error.response.data['error'],
-        );
-      },
-    );
-    Get.back();
+    String type = accepted ? 'confirmed' : 'canceled';
+    var body = dio.FormData.fromMap({'order_id': id, 'status': type});
+    var resp = await Api.dioWithToken
+        .post(_acceptOffer(type, id), data: body)
+        .catchError((error) {
+          return dio.Response(
+            requestOptions: dio.RequestOptions(),
+            statusCode: 500,
+            statusMessage: error.response.data['error'],
+          );
+        });
+
     if (resp.statusCode == 200) {
+      Get.back();
+      Get.snackbar("ملاحظة", resp.data['message']);
       return true;
     }
+    Get.back();
+    Get.snackbar("خطأ", resp.statusMessage.toString());
+    return false;
+  }
+
+  Future<bool> addOffer(int id) async {
+    progressDialog();
+    var body = dio.FormData.fromMap({'order_id': id});
+    var resp = await Api.dioWithToken.post(_addOffer, data: body).catchError((
+      error,
+    ) {
+      return dio.Response(
+        requestOptions: dio.RequestOptions(),
+        statusCode: 500,
+        statusMessage: error.response.data['error'],
+      );
+    });
+
+    if (resp.statusCode == 200) {
+      Get.back();
+      Get.snackbar("ملاحظة", resp.data['message']);
+      return true;
+    }
+    Get.back();
     Get.snackbar("خطأ", resp.statusMessage.toString());
     return false;
   }

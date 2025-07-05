@@ -4,6 +4,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:osta_app/data/model/report_model/report_model.dart';
 import 'package:osta_app/data/models/order/add_order.dart';
+import 'package:osta_app/data/models/order/cubit/order_cubit.dart';
 import 'package:osta_app/data/models/order/order_controller.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
@@ -505,5 +506,13 @@ class OfferCubit extends Cubit<OfferState> {
     var image = ImagePicker();
     listImage = await image.pickMultiImage(limit: 3);
     emit(AddImage());
+  }
+
+  Future<bool> requestAccept(int? id, bool accepted) async {
+    return await OrderCubit().acceptOrder(id!, accepted);
+  }
+
+  Future<bool> sendOffer(int? id) async {
+    return await OrderCubit().sendOffer(id!);
   }
 }
