@@ -22,7 +22,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:osta_app/screen/widget/transition_page.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-class OfferDitalsScreen extends StatelessWidget {
+class OfferDitalsScreen extends StatefulWidget {
   const OfferDitalsScreen({
     super.key,
     required this.withOffer,
@@ -32,16 +32,22 @@ class OfferDitalsScreen extends StatelessWidget {
   final bool withOffer;
   final bool? isServerProveder;
   final int id;
+
+  @override
+  State<OfferDitalsScreen> createState() => _OfferDitalsScreenState();
+}
+
+class _OfferDitalsScreenState extends State<OfferDitalsScreen> {
   @override
   Widget build(BuildContext context) {
     return FutureBuilder(
-      future: BlocProvider.of<OrderCubit>(context).getOrderDetails(id),
+      future: BlocProvider.of<OrderCubit>(context).getOrderDetails(widget.id),
       builder: (context, snapshot) {
         return Skeletonizer(
           enabled: snapshot.connectionState == ConnectionState.waiting,
           child: DitalsBody(
-            isServerProveder: isServerProveder,
-            withOffer: withOffer,
+            isServerProveder: widget.isServerProveder,
+            withOffer: widget.withOffer,
             order: snapshot.data,
           ),
         );
@@ -50,7 +56,7 @@ class OfferDitalsScreen extends StatelessWidget {
   }
 }
 
-class DitalsBody extends StatelessWidget {
+class DitalsBody extends StatefulWidget {
   const DitalsBody({
     super.key,
     required this.isServerProveder,
@@ -61,6 +67,18 @@ class DitalsBody extends StatelessWidget {
   final bool? isServerProveder;
   final bool withOffer;
   final OrderDetails? order;
+
+  @override
+  State<DitalsBody> createState() => _DitalsBodyState();
+}
+
+class _DitalsBodyState extends State<DitalsBody> {
+  late OrderDetails? order;
+  @override
+  void initState() {
+    super.initState();
+    order = widget.order;
+  }
   @override
   Widget build(BuildContext context) {
     return ScreenApp(
@@ -89,10 +107,10 @@ class DitalsBody extends StatelessWidget {
                       padding: const EdgeInsets.all(20),
                       child: Column(
                         children: [
-                          isServerProveder ?? false
+                          widget.isServerProveder ?? false
                               ? RowOfferServiesCategory(
                                 catygory:
-                                    order
+                                order
                                         ?.data
                                         .category
                                         .translations
@@ -100,7 +118,7 @@ class DitalsBody extends StatelessWidget {
                                         ?.name ??
                                     "",
                                 subCategory:
-                                    order
+                                order
                                         ?.data
                                         .orderSubservices
                                         .firstOrNull
@@ -114,7 +132,7 @@ class DitalsBody extends StatelessWidget {
                               : RowOfferCategory(
                                 color: ColorManager.lightGrey,
                                 catygory:
-                                    order
+                                order
                                         ?.data
                                         .category
                                         .translations
@@ -122,7 +140,7 @@ class DitalsBody extends StatelessWidget {
                                         ?.name ??
                                     "",
                                 subCategory:
-                                    order
+                                order
                                         ?.data
                                         .orderSubservices
                                         .firstOrNull
@@ -167,7 +185,7 @@ class DitalsBody extends StatelessWidget {
                       width: MediaQuery.sizeOf(context).width,
                       child: Builder(
                         builder: (context) {
-                          if (isServerProveder ?? false) {
+                          if (widget.isServerProveder ?? false) {
                             var storage = GetStorage();
                             var tId = storage.read('tId');
                             return Padding(
@@ -214,7 +232,7 @@ class DitalsBody extends StatelessWidget {
                                   SizedBox(height: 10),
                                   Visibility(
                                     visible:
-                                        (withOffer &&
+                                        (widget.withOffer &&
                                             !(order?.data.offers.any(
                                                   (element) =>
                                                       element.technicianId ==
@@ -250,7 +268,7 @@ class DitalsBody extends StatelessWidget {
                               ),
                             );
                           } else {
-                            if (withOffer) {
+                            if (widget.withOffer) {
                               return Column(
                                 children: [
                                   Padding(
@@ -281,7 +299,7 @@ class DitalsBody extends StatelessWidget {
                                             ChatScreen(
                                               withUserId: true,
                                               userId:
-                                                  order
+                                              order
                                                       ?.data
                                                       .offers[index]
                                                       .technician
@@ -392,7 +410,7 @@ class DitalsBody extends StatelessWidget {
                                             SizedBox(height: 10),
                                             Visibility(
                                               visible:
-                                                  order?.data.status ==
+                                              order?.data.status ==
                                                   'pending',
                                               child: SizedBox(
                                                 height: 25,
@@ -415,24 +433,20 @@ class DitalsBody extends StatelessWidget {
                                                               ),
                                                             ),
                                                       ),
-                                                      onPressed: () async {
-                                                        var b =
-                                                            await BlocProvider.of<
-                                                              OfferCubit
-                                                            >(
-                                                              context,
-                                                            ).requestAccept(
-                                                              order
-                                                                  ?.data
-                                                                  .offers[index]
-                                                                  .id,
-                                                              true,
-                                                            );
-                                                        if (b) {
-                                                          Get.back();
-                                                        }
-                                                      },
-                                                      child: Text(
+                                                              onPressed: () async {
+                                      final offerId = order?.data.offers[index].id;
+                                      final orderId = order?.data.id;
+                                      if (offerId == null || orderId == null) return;
+
+                                      final accepted = await BlocProvider.of<OfferCubit>(context).requestAccept(offerId, true);
+                                      if (accepted) {
+                                      final updatedOrder = await BlocProvider.of<OrderCubit>(context).getOrderDetails(orderId);
+                                      setState(() {
+                                      order = updatedOrder;
+                                      });
+                                      }
+                                      },
+                                      child: Text(
                                                         'قبول',
                                                         style:
                                                             FontManager.s14w700(
@@ -507,7 +521,7 @@ class DitalsBody extends StatelessWidget {
                                       .where(
                                         (element) =>
                                             element.id ==
-                                            order?.data.technicianId,
+                                                order?.data.technicianId,
                                       )
                                       .singleOrNull;
                               return ServiceProviderCard(

@@ -60,12 +60,46 @@ class OrderWidget extends StatelessWidget {
             style: FontManager.s10w400(color: ColorManager.textHint2),
           ),
           SizedBox(height: 5),
-          Text(
-            order?.technicianId == null
-                ? (order?.offers.length.toString() ?? "")
-                : (order?.technicianName ?? ""),
+          // Text(
+          //   order?.technicianId == null
+          //       ? (order?.offers.length.toString() ?? "")
+          //       : (order?.technicianName ?? ""),
+          //   style: FontManager.s12w700(),
+          // ),
+          // Text(
+          //   order?.technicianId != null
+          //       ? (order?.technicianName ?? "")
+          //       : ((order?.offers.isEmpty ?? true)
+          //       ? "لا يوجد عروض حتى الآن"
+          //       : "لديك عروض الآن (${order?.offers.length} عروض)"),
+          //   style: FontManager.s12w700(),
+          // ),
+          order?.technicianId != null
+              ? Text(
+            order?.technicianName ?? "",
             style: FontManager.s12w700(),
-          ),
+          )
+              : ((order?.offers.isEmpty ?? true)
+              ? Text(
+            "لا يوجد عروض حتى الآن",
+            style: FontManager.s12w700(),
+          )
+              : Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: "لديك عروض الآن ",
+                  style: FontManager.s12w700(),
+                ),
+                TextSpan(
+                  text: "( ${order?.offers.length} عروض )",
+                  style: FontManager.s12w700(
+                    color: ColorManager.darkPrimary,
+                  ),
+                ),
+              ],
+            ),
+          )),
           SizedBox(height: 10),
           SizedBox(
             height: 27,

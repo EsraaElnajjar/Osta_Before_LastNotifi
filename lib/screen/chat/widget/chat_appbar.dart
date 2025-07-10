@@ -108,13 +108,15 @@ class AcceptOrder extends StatelessWidget {
                 child: Row(
                   children: [
                     ElevatedButton(
-                      onPressed: () {
-                        if (BlocProvider.of<ChatsCubit>(context).hasOrder ==
-                            1) {
-                          BlocProvider.of<ChatCubit>(context).requestAccept(
+                      onPressed: () async {
+                        if (BlocProvider.of<ChatsCubit>(context).hasOrder == 1) {
+                          bool success = await BlocProvider.of<ChatCubit>(context).requestAccept(
                             BlocProvider.of<ChatsCubit>(context).orderId,
                             true,
                           );
+                          if (success) {
+                            BlocProvider.of<ChatsCubit>(context).changeHasOrder(0);
+                          }
                         }
                       },
                       style: ButtonStyle(
@@ -138,20 +140,49 @@ class AcceptOrder extends StatelessWidget {
                       ),
                     ),
                     SizedBox(width: 2),
+                    // ElevatedButton(
+                    //   onPressed:
+                    //       () =>
+                    //           BlocProvider.of<ChatCubit>(context).requestAccept(
+                    //             BlocProvider.of<ChatsCubit>(context).orderId,
+                    //             false,
+                    //           ),
+                    //   style: ButtonStyle(
+                    //     padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                    //     shadowColor: WidgetStatePropertyAll(Colors.transparent),
+                    //     elevation: WidgetStatePropertyAll(0),
+                    //     backgroundColor: WidgetStatePropertyAll(
+                    //       ColorManager.lightPrimary4,
+                    //     ),
+                    //     shape: WidgetStatePropertyAll(
+                    //       ContinuousRectangleBorder(
+                    //         borderRadius: BorderRadius.circular(0),
+                    //       ),
+                    //     ),
+                    //     fixedSize: WidgetStatePropertyAll(
+                    //       Size(MediaQuery.sizeOf(context).width / 2 - 1, 27),
+                    //     ),
+                    //   ),
+                    //   child: Text(
+                    //     TextManager.requestRejected,
+                    //     style: FontManager.s12w700(color: ColorManager.primary),
+                    //   ),
+                    // ),
                     ElevatedButton(
-                      onPressed:
-                          () =>
-                              BlocProvider.of<ChatCubit>(context).requestAccept(
-                                BlocProvider.of<ChatsCubit>(context).orderId,
-                                false,
-                              ),
+                      onPressed: () async {
+                        bool success = await BlocProvider.of<ChatCubit>(context).requestAccept(
+                          BlocProvider.of<ChatsCubit>(context).orderId,
+                          false,
+                        );
+                        if (success) {
+                          BlocProvider.of<ChatsCubit>(context).changeHasOrder(0);
+                        }
+                      },
                       style: ButtonStyle(
                         padding: WidgetStatePropertyAll(EdgeInsets.zero),
                         shadowColor: WidgetStatePropertyAll(Colors.transparent),
                         elevation: WidgetStatePropertyAll(0),
-                        backgroundColor: WidgetStatePropertyAll(
-                          ColorManager.lightPrimary4,
-                        ),
+                        backgroundColor: WidgetStatePropertyAll(ColorManager.lightPrimary4),
                         shape: WidgetStatePropertyAll(
                           ContinuousRectangleBorder(
                             borderRadius: BorderRadius.circular(0),

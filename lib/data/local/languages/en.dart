@@ -13,6 +13,7 @@ Map<String, String> en = {
       "Here we list all the important information that users need to know before requesting any service. This includes essential guidelines, requirements, and important considerations that users should be aware of before proceeding with any service request. Understanding these points will help ensure a smooth service experience and proper communication between users and service providers.",
   "ok": "OK",
   "login": "Login",
+  "loginSmall": "back",
   "noAccount": "No account?",
   "createAccount": "Create account",
   "username": "Username",

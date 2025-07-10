@@ -8,6 +8,7 @@ import 'package:osta_app/screen/widget/screen_app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_storage/get_storage.dart';
+import 'dart:typed_data';
 
 class ServiceProviderSetting2 extends StatelessWidget {
   const ServiceProviderSetting2({super.key, this.technician});
@@ -328,12 +329,15 @@ AppBar setting2Appbar(BuildContext context, TechnicianProfile? technician) {
                                   backgroundImage: AssetImage(
                                     ImageManager.profileEmpty,
                                   ),
-                                  foregroundImage:
-                                      snapshot.data != null
-                                          ? MemoryImage(snapshot.data!)
-                                          : AssetImage(
-                                            ImageManager.profileEmpty,
-                                          ),
+                                  // foregroundImage:
+                                  //     snapshot.data != null
+                                  //         ? MemoryImage(snapshot.data!)
+                                  //         : AssetImage(
+                                  //           ImageManager.profileEmpty,
+                                  //         ),
+                                  foregroundImage: snapshot.data != null
+                                      ? MemoryImage(snapshot.data as Uint8List)
+                                      : AssetImage(ImageManager.profileEmpty) as ImageProvider,
                                   radius: 50,
                                 ),
                           );

@@ -99,4 +99,9 @@ class ChatsCubit extends Cubit<ChatsState> {
     }
     return chat;
   }
+  void changeHasOrder(int value) {
+    hasOrder = value;
+    emit(SendMessageDone());
+  }
+
 }

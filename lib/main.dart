@@ -11,6 +11,7 @@ import 'package:osta_app/screen/choice_screen/cubit/choice_cubit.dart';
 import 'package:osta_app/screen/filter_screen/cubit/filter_cubit.dart';
 import 'package:osta_app/screen/home_screen/cubit/home_cubit.dart';
 import 'package:osta_app/screen/offer/cubit/offer_cubit.dart';
+import 'package:osta_app/screen/service_provider_screen/add_service.dart';
 import 'package:osta_app/screen/service_provider_screen/cubit/service_provider_cubit.dart';
 import 'package:osta_app/screen/splash_screen/cubit/splash_cubit.dart';
 import 'package:flutter/material.dart';
@@ -62,6 +63,7 @@ class MyApp extends StatelessWidget {
       darkTheme: ThemeManager.dark,
       themeMode: ThemeMode.light,
       home: Start(),
+      //home: AddServiceScreen(),
     );
   }
 }

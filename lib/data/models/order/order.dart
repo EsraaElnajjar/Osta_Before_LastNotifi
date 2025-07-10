@@ -32,7 +32,7 @@ class Order {
   final double lat;
   final double long;
   final String address;
-  final String details;
+  final String? details;
   final String status;
   final String createdAt;
   final String updatedAt;

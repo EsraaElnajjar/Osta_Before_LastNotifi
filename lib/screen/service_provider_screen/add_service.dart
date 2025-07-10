@@ -20,6 +20,8 @@ class AddServiceScreen extends StatelessWidget {
   final TechnicianProfile? ticnecal;
   @override
   Widget build(BuildContext context) {
+    //BlocProvider.of<OfferCubit>(context).clearImages();
+    BlocProvider.of<OfferCubit>(context).clearImages();
     TextEditingController details = TextEditingController();
     TextEditingController adress = TextEditingController();
 
@@ -66,19 +68,21 @@ class AddServiceScreen extends StatelessWidget {
                     visible: ticnecal == null,
                     child: Column(
                       children: [
-                        TextRowSize12(text: 'اختر المحافظة'),
+                        TextRowSize12(text: ' اختر المحافظة *'),
                         RegionDropdown(),
                         SizedBox(height: 10),
-                        TextRowSize12(text: 'اختر المنطقة'),
+                        TextRowSize12(text: 'اختر المنطقة *'),
                         ArrayDropdown(),
                         SizedBox(height: 10),
                       ],
                     ),
                   ),
+                  TextRowSize12(text: ' ادخل العنوان بالتفصيل *'),
+                  SizedBox(height: 5),
                   TextFormField(
                     controller: adress,
                     decoration: InputDecoration(
-                      hintText: "ادخل العنوان بالتفصيل",
+                      hintText: " العنوان بالتفصيل",
                     ),
                   ),
                   SizedBox(height: 10),
@@ -145,7 +149,8 @@ class AddServiceScreen extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 20),
-                  TextRowSize12(text: 'لماذا تحتاج هذه الخدمة'),
+                  //TextRowSize12(text: 'لماذا تحتاج هذه الخدمة'),
+                  TextRowSize12(text: 'لماذا تحتاج هذه الخدمة (اختياري)'),
                   SizedBox(height: 5),
                   Container(
                     margin: EdgeInsets.all(5),
@@ -168,7 +173,8 @@ class AddServiceScreen extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 20),
-                  TextRowSize12(text: 'وثق هذه الحالة بالصور'),
+                  //TextRowSize12(text: 'وثق هذه الحالة بالصور'),
+                  TextRowSize12(text: 'وثق هذه الحالة بالصور (اختياري)'),
                   SizedBox(height: 5),
                   Container(
                     padding: EdgeInsets.all(10),
@@ -240,6 +246,8 @@ class AddServiceScreen extends StatelessWidget {
                       ],
                     ),
                   ),
+
+
                   SizedBox(height: 20),
                   ElevatedButton(
                     onPressed: () {
@@ -290,7 +298,8 @@ class ServiceProviderCategory extends StatelessWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  TextRowSize12(text: TextManager.whatServices),
+                  //TextRowSize12(text: TextManager.whatServices),
+                  TextRowSize12(text: '${TextManager.whatServices} *'),
                   Container(
                     width: MediaQuery.sizeOf(context).width - 40,
                     margin: EdgeInsets.all(5),
@@ -341,7 +350,8 @@ class ServiceProviderCategory extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 20),
-                  TextRowSize12(text: TextManager.chooseSubCategory),
+                  //TextRowSize12(text: TextManager.chooseSubCategory),
+                  TextRowSize12(text: '${TextManager.chooseSubCategory} *'),
                   Container(
                     width: MediaQuery.sizeOf(context).width - 40,
                     margin: EdgeInsets.all(5),

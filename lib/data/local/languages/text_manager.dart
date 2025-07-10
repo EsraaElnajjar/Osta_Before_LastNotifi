@@ -26,6 +26,7 @@ class TextManager {
   static String whenInsertMobile = "whenInsertMobile".tr;
   static String termToUsed = "termToUsed".tr;
   static String login = "login".tr;
+  static String loginSmall = "loginSmall".tr;
   static String noAccount = "noAccount".tr;
   static String createAccount = "createAccount".tr;
   static String username = "username".tr;

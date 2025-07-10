@@ -7,6 +7,7 @@ import 'package:osta_app/screen/Auth/widget/term_to_used.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:osta_app/screen/choice_screen/choice_screen.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -39,14 +40,50 @@ class LoginScreen extends StatelessWidget {
                           width: MediaQuery.sizeOf(context).width * 0.8,
                         ),
                       ),
+                      // Positioned(
+                      //   top: 70,
+                      //   right: 20,
+                      //   child: GestureDetector(
+                      //     onTap: () {
+                      //       Navigator.push(
+                      //         context,
+                      //         MaterialPageRoute(builder: (context) => ChoiceScreen()),
+                      //       );
+                      //     },
+                      //     child: Text(
+                      //       TextManager.loginSmall,
+                      //       style: FontManager.s12w700(),
+                      //     ),
+                      //   ),
+                      // ),
                       Positioned(
                         top: 70,
                         right: 20,
-                        child: Text(
-                          TextManager.login,
-                          style: FontManager.s12w700(),
+                        child: GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (context) => ChoiceScreen()),
+                            );
+                          },
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.arrow_back_ios,
+                                size: 14,
+                                color: Colors.black,
+                              ),
+                              //SizedBox(width: 1),
+                              Text(
+                                TextManager.loginSmall,
+                                style: FontManager.s12w700(),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
+
                       Positioned(
                         top: 50,
                         left: 0,

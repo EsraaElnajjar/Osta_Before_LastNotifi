@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:osta_app/data/models/technicians/technicians_controller.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
@@ -115,7 +116,7 @@ class ServiceProviderScreen extends StatelessWidget {
                           runSpacing: 5,
                           children: BlocProvider.of<HomeCubit>(
                             context,
-                          ).notesListWithBorder(data),
+                          ).notesList(data),
                         ),
                       ],
                     ),
@@ -202,9 +203,10 @@ class ServiceProviderScreen extends StatelessWidget {
                   InkWell(
                     onTap: () => getTo(ReviewScreen(userId: data?.id)),
                     child: Container(
+                      padding: EdgeInsets.symmetric(horizontal: 10),
                       height: 32,
-                      width: 100,
-                      margin: EdgeInsets.symmetric(vertical: 10),
+                      width: 120,
+                      margin: EdgeInsets.symmetric(vertical: 10,horizontal: 10),
                       decoration: BoxDecoration(
                         border: Border.all(color: ColorManager.lightPrimary2),
                         borderRadius: BorderRadius.circular(4),
@@ -213,12 +215,14 @@ class ServiceProviderScreen extends StatelessWidget {
                       child: Center(
                         child: Row(
                           children: [
+                            SizedBox(width: 5,),
                             Text(
                               TextManager.allComments,
                               style: FontManager.s10w700(
                                 color: ColorManager.primary,
                               ),
                             ),
+                            SizedBox(width: 8,),
                             Container(
                               padding: EdgeInsets.all(3),
                               decoration: BoxDecoration(

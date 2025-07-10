@@ -18,6 +18,10 @@ class OfferClaintScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     var storage = GetStorage();
     var type = storage.read('type');
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      BlocProvider.of<OrderCubit>(context).getOrder(context, type);
+    });
+
     return ScreenApp(
       isServiceProvider: type != 'client',
       withoutFloatingButton: type != 'client',

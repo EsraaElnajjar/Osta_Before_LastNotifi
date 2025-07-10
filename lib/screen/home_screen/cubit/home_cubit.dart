@@ -514,19 +514,45 @@ class HomeCubit extends Cubit<HomeState> {
     return list;
   }
 
+  // List<Widget> notesList(TechnicianProfile? serverProvider) {
+  //   List<Widget> list = [];
+  //   if (serverProvider != null) {
+  //     if (serverProvider.features != null) {
+  //       for (var element in serverProvider.features!) {
+  //         list.add(
+  //           NotestWidget(text: element.translations?.firstOrNull?.name ?? ""),
+  //         );
+  //       }
+  //     }
+  //   }
+  //   return list;
+  // }
   List<Widget> notesList(TechnicianProfile? serverProvider) {
     List<Widget> list = [];
     if (serverProvider != null) {
       if (serverProvider.features != null) {
         for (var element in serverProvider.features!) {
           list.add(
-            NotestWidget(text: element.translations?.firstOrNull?.name ?? ""),
+            Container(
+              height: 23,
+              padding: EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+              decoration: BoxDecoration(
+                color: ColorManager.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: ColorManager.lightGrey),
+              ),
+              child: Text(
+                element.translations?.firstOrNull?.name ?? "",
+                style: FontManager.s10w400(color: ColorManager.textHint),
+              ),
+            ),
           );
         }
       }
     }
     return list;
   }
+
 
   List<Widget> notesListWithBorder(TechnicianProfile? technician) {
     List<Widget> list = [];

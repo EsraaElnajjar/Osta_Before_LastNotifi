@@ -508,6 +508,12 @@ class OfferCubit extends Cubit<OfferState> {
     emit(AddImage());
   }
 
+  void clearImages() {
+    listImage?.clear();
+    emit(OfferInitial());
+  }
+
+
   Future<bool> requestAccept(int? id, bool accepted) async {
     return await OrderCubit().acceptOrder(id!, accepted);
   }
