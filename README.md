@@ -1,4 +1,5 @@
 # osta_app
+![photo_2025-07-10_15-16-58](https://github.com/user-attachments/assets/d34eebfa-1b71-4bad-9197-f7bdd2b66276)
 
 A new Flutter project.
 
