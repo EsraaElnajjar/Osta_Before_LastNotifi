@@ -17,21 +17,35 @@ AppBar chatAppbar(BuildContext context) {
   var storeg = GetStorage();
   var type = storeg.read('type');
   return AppBar(
-    toolbarHeight: 102,
+    toolbarHeight: 70,
     backgroundColor: ColorManager.lightGrey,
     leading: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 5),
       child: BlocBuilder<ChatsCubit, ChatsState>(
+        // builder: (context, state) {
+        //   return CircleAvatar(
+        //     maxRadius: 5,
+        //     minRadius: 5,
+        //     foregroundImage: NetworkImage(
+        //       Api.imagePath +
+        //           (BlocProvider.of<ChatsCubit>(context).chatImage ?? ""),
+        //     ),
+        //   );
+        // },
         builder: (context, state) {
+          final image = BlocProvider.of<ChatsCubit>(context).chatImage ?? "";
+          final cleanImage = image.startsWith("storage/") ? image.replaceFirst("storage/", "") : image;
+          final fullImageUrl = Api.imagePath + cleanImage;
+          print("🔍 Chat image URL: $fullImageUrl");
           return CircleAvatar(
             maxRadius: 5,
             minRadius: 5,
-            foregroundImage: NetworkImage(
-              Api.imagePath +
-                  (BlocProvider.of<ChatsCubit>(context).chatImage ?? ""),
-            ),
+            backgroundImage: (image != null && image.isNotEmpty)
+                ? NetworkImage(fullImageUrl)
+                : AssetImage(ImageManager.personLogo) as ImageProvider,
           );
         },
+
       ),
     ),
     title: Column(
@@ -107,95 +121,77 @@ class AcceptOrder extends StatelessWidget {
                 height: 27,
                 child: Row(
                   children: [
-                    ElevatedButton(
-                      onPressed: () async {
-                        if (BlocProvider.of<ChatsCubit>(context).hasOrder == 1) {
-                          bool success = await BlocProvider.of<ChatCubit>(context).requestAccept(
-                            BlocProvider.of<ChatsCubit>(context).orderId,
-                            true,
-                          );
-                          if (success) {
-                            BlocProvider.of<ChatsCubit>(context).changeHasOrder(0);
-                          }
-                        }
-                      },
-                      style: ButtonStyle(
-                        padding: WidgetStatePropertyAll(EdgeInsets.zero),
-                        shadowColor: WidgetStatePropertyAll(Colors.transparent),
-                        elevation: WidgetStatePropertyAll(0),
-                        shape: WidgetStatePropertyAll(
-                          ContinuousRectangleBorder(
-                            borderRadius: BorderRadius.circular(0),
+                    Row(
+                      children: [
+                        /// زر القبول
+                        ElevatedButton(
+                          onPressed: () async {
+                            if (BlocProvider.of<ChatsCubit>(context).hasOrder == 1) {
+                              bool success = await BlocProvider.of<ChatCubit>(context).requestAccept(
+                                BlocProvider.of<ChatsCubit>(context).orderId,
+                                true, // قبول
+                              );
+                              if (success) {
+                                BlocProvider.of<ChatsCubit>(context).changeHasOrder(0);
+                              }
+                            }
+                          },
+                          style: ButtonStyle(
+                            padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                            shadowColor: WidgetStatePropertyAll(Colors.transparent),
+                            elevation: WidgetStatePropertyAll(0),
+                            shape: WidgetStatePropertyAll(
+                              ContinuousRectangleBorder(
+                                borderRadius: BorderRadius.circular(0),
+                              ),
+                            ),
+                            fixedSize: WidgetStatePropertyAll(
+                              Size(MediaQuery.sizeOf(context).width / 2 - 1, 27),
+                            ),
+                          ),
+                          child: Text(
+                            BlocProvider.of<ChatsCubit>(context).hasOrder == 1
+                                ? TextManager.requestAccept
+                                : "تقديم طلب",
+                            style: FontManager.s12w700(color: ColorManager.white),
                           ),
                         ),
-                        fixedSize: WidgetStatePropertyAll(
-                          Size(MediaQuery.sizeOf(context).width / 2 - 1, 27),
-                        ),
-                      ),
-                      child: Text(
-                        BlocProvider.of<ChatsCubit>(context).hasOrder == 1
-                            ? TextManager.requestAccept
-                            : "تقديم طلب",
-                        style: FontManager.s12w700(color: ColorManager.white),
-                      ),
-                    ),
-                    SizedBox(width: 2),
-                    // ElevatedButton(
-                    //   onPressed:
-                    //       () =>
-                    //           BlocProvider.of<ChatCubit>(context).requestAccept(
-                    //             BlocProvider.of<ChatsCubit>(context).orderId,
-                    //             false,
-                    //           ),
-                    //   style: ButtonStyle(
-                    //     padding: WidgetStatePropertyAll(EdgeInsets.zero),
-                    //     shadowColor: WidgetStatePropertyAll(Colors.transparent),
-                    //     elevation: WidgetStatePropertyAll(0),
-                    //     backgroundColor: WidgetStatePropertyAll(
-                    //       ColorManager.lightPrimary4,
-                    //     ),
-                    //     shape: WidgetStatePropertyAll(
-                    //       ContinuousRectangleBorder(
-                    //         borderRadius: BorderRadius.circular(0),
-                    //       ),
-                    //     ),
-                    //     fixedSize: WidgetStatePropertyAll(
-                    //       Size(MediaQuery.sizeOf(context).width / 2 - 1, 27),
-                    //     ),
-                    //   ),
-                    //   child: Text(
-                    //     TextManager.requestRejected,
-                    //     style: FontManager.s12w700(color: ColorManager.primary),
-                    //   ),
-                    // ),
-                    ElevatedButton(
-                      onPressed: () async {
-                        bool success = await BlocProvider.of<ChatCubit>(context).requestAccept(
-                          BlocProvider.of<ChatsCubit>(context).orderId,
-                          false,
-                        );
-                        if (success) {
-                          BlocProvider.of<ChatsCubit>(context).changeHasOrder(0);
-                        }
-                      },
-                      style: ButtonStyle(
-                        padding: WidgetStatePropertyAll(EdgeInsets.zero),
-                        shadowColor: WidgetStatePropertyAll(Colors.transparent),
-                        elevation: WidgetStatePropertyAll(0),
-                        backgroundColor: WidgetStatePropertyAll(ColorManager.lightPrimary4),
-                        shape: WidgetStatePropertyAll(
-                          ContinuousRectangleBorder(
-                            borderRadius: BorderRadius.circular(0),
+
+                        SizedBox(width: 2),
+
+                        /// زر الرفض (بنفس الطريقة)
+                        ElevatedButton(
+                          onPressed: () async {
+                            if (BlocProvider.of<ChatsCubit>(context).hasOrder == 1) {
+                              bool success = await BlocProvider.of<ChatCubit>(context).requestAccept(
+                                BlocProvider.of<ChatsCubit>(context).orderId,
+                                false, // رفض
+                              );
+                              if (success) {
+                                BlocProvider.of<ChatsCubit>(context).changeHasOrder(0);
+                              }
+                            }
+                          },
+                          style: ButtonStyle(
+                            padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                            shadowColor: WidgetStatePropertyAll(Colors.transparent),
+                            elevation: WidgetStatePropertyAll(0),
+                            backgroundColor: WidgetStatePropertyAll(ColorManager.lightPrimary4),
+                            shape: WidgetStatePropertyAll(
+                              ContinuousRectangleBorder(
+                                borderRadius: BorderRadius.circular(0),
+                              ),
+                            ),
+                            fixedSize: WidgetStatePropertyAll(
+                              Size(MediaQuery.sizeOf(context).width / 2 - 1, 27),
+                            ),
+                          ),
+                          child: Text(
+                            TextManager.requestRejected,
+                            style: FontManager.s12w700(color: ColorManager.primary),
                           ),
                         ),
-                        fixedSize: WidgetStatePropertyAll(
-                          Size(MediaQuery.sizeOf(context).width / 2 - 1, 27),
-                        ),
-                      ),
-                      child: Text(
-                        TextManager.requestRejected,
-                        style: FontManager.s12w700(color: ColorManager.primary),
-                      ),
+                      ],
                     ),
                   ],
                 ),

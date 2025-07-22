@@ -14,6 +14,39 @@ class ChatPersonWidget extends StatelessWidget {
   final String? type;
   @override
   Widget build(BuildContext context) {
+
+    String buildImageUrl(String? path) {
+      if (path == null || path.isEmpty) return '';
+
+      // لو الصورة كاملة من السيرفر
+      if (path.startsWith('http')) return path;
+
+      // نشيل storage/ لو موجود لأنها موجودة أصلاً في imagePath
+      if (path.startsWith('storage/')) {
+        path = path.replaceFirst('storage/', '');
+      }
+
+      return Api.imagePath + path;
+    }
+
+
+    ImageProvider getImage(String? image) {
+      if (image == null || image.isEmpty) {
+        return AssetImage(ImageManager.personLogo);
+      } else {
+        String cleanPath = image;
+        if (image.startsWith('storage/')) {
+          cleanPath = image.replaceFirst('storage/', '');
+        }
+        final fullUrl = Api.imagePath + cleanPath;
+        print("✅ Corrected URL: $fullUrl");
+        return NetworkImage(fullUrl);
+      }
+    }
+
+
+
+
     Participant? user;
     if (type == 'client') {
       user =
@@ -31,6 +64,29 @@ class ChatPersonWidget extends StatelessWidget {
               )
               .singleOrNull;
     }
+    print("📢 ChatPersonWidget build called");
+    print("=== ALL PARTICIPANTS ===");
+    chat?.participants.forEach((p) {
+      print("Type: ${p.participantType}");
+      print("Name: ${p.name}");
+      print("Image: ${p.profileImage}");
+    });
+     String cleanImagePath(String? path) {
+      if (path == null || path.isEmpty) return '';
+      // إزالة "storage/" من البداية إذا كانت موجودة
+      return path.startsWith('storage/')
+          ? path.replaceFirst('storage/', '')
+          : path;
+    }
+   // final imageUrl = Api.imagePath + cleanImagePath(user?.profileImage);
+    final imageUrl = buildImageUrl(user?.profileImage);
+
+   // print("🎯 Final Image URL: $imageUrl");
+    print('🖼️ Cleaned path: ${user?.profileImage}');
+    print('🌐 Final URL: ${buildImageUrl(user?.profileImage)}');
+
+
+
     return InkWell(
       onTap: () {
         getTo(ChatScreen(userId: user?.conversationId ?? 0, withUserId: false));
@@ -45,16 +101,34 @@ class ChatPersonWidget extends StatelessWidget {
               children: [
                 Row(
                   children: [
+                    // CircleAvatar(
+                    //   backgroundImage: NetworkImage(
+                    //     Api.imagePath + (user?.profileImage ?? ""),
+                    //   ),
+                    //   onBackgroundImageError:
+                    //       (exception, stackTrace) =>
+                    //           AssetImage(ImageManager.personLogo),
+                    //   maxRadius: 25,
+                    //   minRadius: 25,
+                    // ),
+                    // CircleAvatar(
+                    //   backgroundImage: (imageUrl != null && imageUrl.isNotEmpty)
+                    //       ? NetworkImage(Api.imagePath + imageUrl)
+                    //       : AssetImage(ImageManager.personLogo) as ImageProvider,
+                    //   radius: 25,
+                    // ),
+                    // CircleAvatar(
+                    //   backgroundImage: NetworkImage(imageUrl),
+                    //   onBackgroundImageError: (exception, stackTrace) {
+                    //     print("❌ Error loading image: $exception");
+                    //   },
+                    //   radius: 25,
+                    // ),
                     CircleAvatar(
-                      backgroundImage: NetworkImage(
-                        Api.imagePath + (user?.profileImage ?? ""),
-                      ),
-                      onBackgroundImageError:
-                          (exception, stackTrace) =>
-                              AssetImage(ImageManager.personLogo),
-                      maxRadius: 25,
-                      minRadius: 25,
+                      backgroundImage: getImage(user?.profileImage),
+                      radius: 25,
                     ),
+
                     SizedBox(width: 10),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

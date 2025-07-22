@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_storage/get_storage.dart';
@@ -72,36 +74,109 @@ class ChatsCubit extends Cubit<ChatsState> {
     return conversation;
   }
 
+  // Future<Message?> sendMessage(int id, String text, XFile? file) async {
+  //   var ch = Message(
+  //     id: messageInvChat - 1,
+  //     conversationId: id,
+  //     senderId: -1,
+  //     message: text,
+  //     createdAt: DateTime.now(),
+  //     updatedAt: DateTime.now(),
+  //     senderType: '',
+  //     isSend: 'waiting',
+  //     image: file?.path,
+  //   );
+  //   conversation!.messages?.add(ch);
+  //   emit(SendMessageWait());
+  //   Message? chat = await ChatsController().sendMessage(id, text, file);
+  //   if (conversation != null && chat != null) {
+  //     conversation!.messages?.remove(ch);
+  //     conversation!.messages?.add(chat);
+  //     image = null;
+  //     emit(SendMessageDone());
+  //   } else {
+  //     conversation!.messages?.remove(ch);
+  //     ch.isSend = 'error';
+  //     conversation!.messages?.add(ch);
+  //     emit(SendMessageError());
+  //   }
+  //   return chat;
+  // }
+  // Future<Message?> sendMessage(int id, String text, XFile? file) async {
+  //   var ch = Message(
+  //     id: messageInvChat - 1,
+  //     conversationId: id,
+  //     senderId: -1,
+  //     message: text,
+  //     createdAt: DateTime.now(),
+  //     updatedAt: DateTime.now(),
+  //     senderType: '',
+  //     isSend: 'waiting',
+  //     image: file?.path,
+  //   );
+  //   conversation!.messages?.add(ch);
+  //   emit(SendMessageWait());
+  //
+  //   Message? chat = await ChatsController().sendMessage(id, text, file);
+  //
+  //   if (conversation != null && chat != null) {
+  //     conversation!.messages?.remove(ch);
+  //     conversation!.messages?.add(chat);
+  //     emit(SendMessageDone());
+  //   } else {
+  //     conversation!.messages?.remove(ch);
+  //     ch.isSend = 'error';
+  //     conversation!.messages?.add(ch);
+  //     emit(SendMessageError());
+  //   }
+  //
+  //   image = null; // ✅ امسحي الصورة بعد أي محاولة إرسال
+  //   return chat;
+  // }
   Future<Message?> sendMessage(int id, String text, XFile? file) async {
-    var ch = Message(
-      id: messageInvChat - 1,
-      conversationId: id,
-      senderId: -1,
-      message: text,
-      createdAt: DateTime.now(),
-      updatedAt: DateTime.now(),
-      senderType: '',
-      isSend: 'waiting',
-      image: file?.path,
-    );
-    conversation!.messages?.add(ch);
     emit(SendMessageWait());
+
     Message? chat = await ChatsController().sendMessage(id, text, file);
+
     if (conversation != null && chat != null) {
-      conversation!.messages?.remove(ch);
-      conversation!.messages?.add(chat);
+      conversation!.messages?.add(chat); // فقط أضف الرسالة اللي رجعت من السيرفر
       emit(SendMessageDone());
     } else {
-      conversation!.messages?.remove(ch);
-      ch.isSend = 'error';
+      var ch = Message(
+        id: messageInvChat - 1,
+        conversationId: id,
+        senderId: -1,
+        message: text,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+        senderType: '',
+        isSend: 'error',
+        image: file?.path,
+      );
       conversation!.messages?.add(ch);
       emit(SendMessageError());
     }
+
+    image = null;
     return chat;
   }
+
+
   void changeHasOrder(int value) {
     hasOrder = value;
     emit(SendMessageDone());
   }
+
+  Future<void> sendImageMessage(int conversationId) async {
+    final picker = ImagePicker();
+    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
+
+    if (pickedFile != null) {
+      image = pickedFile;
+      await sendMessage(conversationId, "", image);
+    }
+  }
+
+
 
 }

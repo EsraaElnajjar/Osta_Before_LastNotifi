@@ -454,49 +454,83 @@ class ServiceProviderCubit extends Cubit<ServiceProviderState> {
     }
   }
 
+  // void contenueBotton(BuildContext context, TechnicianProfile? technician) {
+  //   serviseProviderModel.governorateId =
+  //       BlocProvider.of<HomeCubit>(context).regionId;
+  //   serviseProviderModel.areaId = BlocProvider.of<HomeCubit>(context).areaId;
+  //   if (serviseProviderModel.categoryId == null) {
+  //     Get.snackbar(
+  //       'خطأ',
+  //       'الرجاء اخيار صنف',
+  //       colorText: ColorManager.white,
+  //       backgroundColor: ColorManager.red,
+  //     );
+  //   } else if (serviseProviderModel.subcategories?.isEmpty ?? true) {
+  //     Get.snackbar(
+  //       'خطأ',
+  //       'الرجاء اخيار صنف فرعي',
+  //       colorText: ColorManager.white,
+  //       backgroundColor: ColorManager.red,
+  //     );
+  //   } else if (serviseProviderModel.governorateId == null) {
+  //     Get.snackbar(
+  //       'خطأ',
+  //       'الرجاء اخيار محافظة',
+  //       colorText: ColorManager.white,
+  //       backgroundColor: ColorManager.red,
+  //     );
+  //   } else if (serviseProviderModel.areaId == null) {
+  //     Get.snackbar(
+  //       'خطأ',
+  //       'الرجاء اخيار منطقة',
+  //       colorText: ColorManager.white,
+  //       backgroundColor: ColorManager.red,
+  //     );
+  //   } else if (serviseProviderModel.document == null) {
+  //     Get.snackbar(
+  //       'خطأ',
+  //       'الرجاء تحميل مرفق واحد على الاٌقل',
+  //       colorText: ColorManager.white,
+  //       backgroundColor: ColorManager.red,
+  //     );
+  //   } else {
+  //     getTo(ServiceProviderSetting2(technician: technician));
+  //   }
+  // }
   void contenueBotton(BuildContext context, TechnicianProfile? technician) {
     serviseProviderModel.governorateId =
         BlocProvider.of<HomeCubit>(context).regionId;
     serviseProviderModel.areaId = BlocProvider.of<HomeCubit>(context).areaId;
+
     if (serviseProviderModel.categoryId == null) {
-      Get.snackbar(
-        'خطأ',
-        'الرجاء اخيار صنف',
-        colorText: ColorManager.white,
-        backgroundColor: ColorManager.red,
-      );
-    } else if (serviseProviderModel.subcategories?.isEmpty ?? true) {
-      Get.snackbar(
-        'خطأ',
-        'الرجاء اخيار صنف فرعي',
-        colorText: ColorManager.white,
-        backgroundColor: ColorManager.red,
-      );
-    } else if (serviseProviderModel.governorateId == null) {
-      Get.snackbar(
-        'خطأ',
-        'الرجاء اخيار محافظة',
-        colorText: ColorManager.white,
-        backgroundColor: ColorManager.red,
-      );
-    } else if (serviseProviderModel.areaId == null) {
-      Get.snackbar(
-        'خطأ',
-        'الرجاء اخيار منطقة',
-        colorText: ColorManager.white,
-        backgroundColor: ColorManager.red,
-      );
-    } else if (serviseProviderModel.document == null) {
-      Get.snackbar(
-        'خطأ',
-        'الرجاء تحميل مرفق واحد على الاٌقل',
-        colorText: ColorManager.white,
-        backgroundColor: ColorManager.red,
-      );
-    } else {
+      Get.snackbar('خطأ', 'الرجاء اخيار صنف',
+          colorText: ColorManager.white, backgroundColor: ColorManager.red);
+    }
+    else if (serviseProviderModel.subcategories?.isEmpty ?? true) {
+      Get.snackbar('خطأ', 'الرجاء اخيار صنف فرعي',
+          colorText: ColorManager.white, backgroundColor: ColorManager.red);
+    }
+    else if (serviseProviderModel.address == null || serviseProviderModel.address!.trim().isEmpty) {
+      Get.snackbar('خطأ', 'الرجاء إدخال العنوان بالتفصيل',
+          colorText: ColorManager.white, backgroundColor: ColorManager.red);
+    }
+    else if (serviseProviderModel.governorateId == null || serviseProviderModel.governorateId! <= 0) {
+      Get.snackbar('خطأ', 'الرجاء اختيار محافظة',
+          colorText: ColorManager.white, backgroundColor: ColorManager.red);
+    }
+    else if (serviseProviderModel.areaId == null || serviseProviderModel.areaId! <= 0) {
+      Get.snackbar('خطأ', 'الرجاء اختيار منطقة',
+          colorText: ColorManager.white, backgroundColor: ColorManager.red);
+    }
+    else if (serviseProviderModel.document == null) {
+      Get.snackbar('خطأ', 'الرجاء تحميل مرفق واحد على الاٌقل',
+          colorText: ColorManager.white, backgroundColor: ColorManager.red);
+    }
+    else {
       getTo(ServiceProviderSetting2(technician: technician));
     }
   }
+
 
   void saveInfo() async {
     if (serviseProviderModel.profileImage == null) {

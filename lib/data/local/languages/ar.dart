@@ -83,7 +83,7 @@ Map<String, String> ar = {
   "region": "المنطقة",
   "byLocation": "حسب المكان",
   "byProvince": "حسب المحافظة",
-  "byCategory": "حسب الفئة",
+  "byCategory": "حسب المنطقة",
   "all": "الكل",
   "account": "الحساب",
   "email": "البريد الإلكتروني",

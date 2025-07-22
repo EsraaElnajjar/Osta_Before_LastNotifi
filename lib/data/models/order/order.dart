@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
 import 'package:osta_app/data/models/categories/cubit/categories_cubit.dart';
 
+import 'ClientModel.dart';
+
 class OrderList {
   final bool status;
   final List<Order> data;
@@ -43,6 +45,7 @@ class Order {
   final List<Offer> offers;
   final Technician? technician;
   final TechnicianInfo? technicianInfo;
+  //final ClientModel client;
 
   Order({
     required this.id,
@@ -67,6 +70,7 @@ class Order {
     required this.technicianName,
     this.technician,
     this.technicianInfo,
+    //required this.client,
   });
 
   factory Order.fromJson(BuildContext context, Map<String, dynamic> json) {
@@ -86,8 +90,36 @@ class Order {
             .firstOrNull
             ?.name ??
         "";
+    // return Order(
+    //   categoryName: catName,
+    //   id: json['id'],
+    //   clientId: json['client_id'],
+    //   technicianId: json['technician_id'],
+    //   categoryId: json['category_id'],
+    //   governorateId: json['governorate_id'],
+    //   areaId: json['area_id'],
+    //   lat: (json['lat'] as num).toDouble(),
+    //   long: (json['long'] as num).toDouble(),
+    //   address: json['address'],
+    //   details: json['details'],
+    //   status: json['status'],
+    //   createdAt: json['created_at'],
+    //   updatedAt: json['updated_at'],
+    //   category: OrderCategory.fromJson(json['category']),
+    //   orderSubservices: subcat,
+    //   orderImages:
+    //       (json['order_images'] as List)
+    //           .map((e) => OrderImage.fromJson(e))
+    //           .toList(),
+    //   offers:
+    //       json.containsKey('offers')
+    //           ? (json['offers'] as List).map((e) => Offer.fromJson(e)).toList()
+    //           : [],
+    //   subCategoryName: subCategoryName,
+    //   //technicianName: json['technician']?['user']['name'],
+    //   technician: json['technician'] != null ? Technician.fromJson(json['technician']) : null,
+    // );
     return Order(
-      categoryName: catName,
       id: json['id'],
       clientId: json['client_id'],
       technicianId: json['technician_id'],
@@ -99,22 +131,67 @@ class Order {
       address: json['address'],
       details: json['details'],
       status: json['status'],
+      //client: ClientModel.fromJson(json['client']),
       createdAt: json['created_at'],
       updatedAt: json['updated_at'],
       category: OrderCategory.fromJson(json['category']),
       orderSubservices: subcat,
-      orderImages:
-          (json['order_images'] as List)
-              .map((e) => OrderImage.fromJson(e))
-              .toList(),
-      offers:
-          json.containsKey('offers')
-              ? (json['offers'] as List).map((e) => Offer.fromJson(e)).toList()
-              : [],
+      orderImages: (json['order_images'] as List)
+          .map((e) => OrderImage.fromJson(e))
+          .toList(),
+      offers: json.containsKey('offers')
+          ? (json['offers'] as List).map((e) => Offer.fromJson(e)).toList()
+          : [],
+      categoryName: catName,
       subCategoryName: subCategoryName,
-      technicianName: json['technician']?['user']['name'],
+      technicianName: json['technician']?['user']?['name'],
+      technician: json['technician'] != null
+          ? Technician.fromJson(json['technician'])
+          : null,
+    );
+
+  }
+
+
+  factory Order.fromJsonWithoutContext(Map<String, dynamic> json) {
+    return Order(
+      id: json['id'],
+      clientId: json['client_id'],
+      technicianId: json['technician_id'],
+      categoryId: json['category_id'],
+      governorateId: json['governorate_id'],
+      areaId: json['area_id'],
+      lat: (json['lat'] as num).toDouble(),
+      long: (json['long'] as num).toDouble(),
+      address: json['address'],
+      details: json['details'],
+      status: json['status'],
+      //client: ClientModel.fromJson(json['client']),
+      createdAt: json['created_at'],
+      updatedAt: json['updated_at'],
+      category: OrderCategory.fromJson(json['category']),
+      orderSubservices: (json['order_subservices'] as List)
+          .map((e) => OrderSubservice.fromJson(e))
+          .toList(),
+      orderImages: (json['order_images'] as List)
+          .map((e) => OrderImage.fromJson(e))
+          .toList(),
+      offers: json.containsKey('offers')
+          ? (json['offers'] as List).map((e) => Offer.fromJson(e)).toList()
+          : [],
+      categoryName: '', // أو حطي json['category']?['name'] لو موجود
+      subCategoryName: '',
+      technicianName: json['technician']?['user']?['name'],
+      technician: json['technician'] != null
+          ? Technician.fromJson(json['technician'])
+          : null,
+      technicianInfo: json['technician_info'] != null
+          ? TechnicianInfo.fromJson(json['technician_info'])
+          : null,
     );
   }
+
+
 }
 
 class OrderCategory {
@@ -172,6 +249,21 @@ class Subcategory {
     );
   }
 }
+
+class ChatUserInfo {
+  final int userId;
+  final String name;
+  final String image;
+  final int technicianId;
+
+  ChatUserInfo({
+    required this.userId,
+    required this.name,
+    required this.image,
+    required this.technicianId,
+  });
+}
+
 
 class Offer {
   final int id;
@@ -233,6 +325,7 @@ class OrderImage {
     );
   }
 }
+
 
 class Technician {
   final int id;
@@ -304,6 +397,8 @@ class TechnicianUser {
     required this.updatedAt,
   });
 
+
+
   factory TechnicianUser.fromJson(Map<String, dynamic> json) {
     return TechnicianUser(
       id: json['id'],
@@ -344,3 +439,7 @@ class TechnicianInfo {
     );
   }
 }
+
+
+
+

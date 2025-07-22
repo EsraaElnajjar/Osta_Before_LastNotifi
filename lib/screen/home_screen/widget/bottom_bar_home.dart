@@ -23,9 +23,9 @@ class BottomBarHome extends StatelessWidget {
             ),
             BottomBarBotten(
               isServiceProvider: isServiceProvider,
-              icon: Icons.apps,
+              icon: isServiceProvider ? Icons.chat_outlined : Icons.apps,
               order: 1,
-              text: isServiceProvider ? "التقييمات" : TextManager.categories,
+              text: isServiceProvider ? "المحادثات" : TextManager.categories,
             ),
             BottomBarBotten(
               icon: Icons.shopping_cart_outlined,

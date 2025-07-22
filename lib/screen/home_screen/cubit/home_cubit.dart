@@ -1,3 +1,4 @@
+import 'package:http/http.dart';
 import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/model/help_category_model/help_category_model.dart';
 import 'package:osta_app/data/models/order/order_controller.dart';
@@ -36,7 +37,11 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:osta_app/data/models/order/review.dart' as review;
+import 'package:osta_app/data/hostting/api.dart';
+import '../../../data/hostting/dio_helper.dart';
+import '../../../data/models/order/order.dart';
 part 'home_state.dart';
+
 
 class HomeCubit extends Cubit<HomeState> {
   HomeCubit() : super(HomeInitial());
@@ -51,10 +56,14 @@ class HomeCubit extends Cubit<HomeState> {
   List<TechnicianProfile> listServerProviderByLocationWithFilter = [];
   List<TechnicianProfile> listServerProviderByRate = [];
   int? categoryFilter;
+
   //appbar
   void alertButtom() {}
+
   void allMessageButtom() => getTo(AllChatsScreen());
+
   bool haveYouMessage() => true;
+
   void locationButton(BuildContext context) {
     dialog(
       title: Row(
@@ -94,7 +103,8 @@ class HomeCubit extends Cubit<HomeState> {
           ElevatedButton(
             onPressed: () {
               var storeg = GetStorage();
-              var rr = BlocProvider.of<GovernoratesCubit>(context)
+              var rr = BlocProvider
+                  .of<GovernoratesCubit>(context)
                   .listGovernorate
                   .singleWhere((element) => element.id == regionId);
               var aa = rr.areas.singleWhere((element) => element.id == areaId);
@@ -106,20 +116,28 @@ class HomeCubit extends Cubit<HomeState> {
                   subCategory: aa.name,
                   type: 'region',
                   region:
-                      BlocProvider.of<ServiceProviderCubit>(
-                        context,
-                      ).serviseProviderModel.governorateId,
+                  BlocProvider
+                      .of<ServiceProviderCubit>(
+                    context,
+                  )
+                      .serviseProviderModel
+                      .governorateId,
                   area:
-                      BlocProvider.of<ServiceProviderCubit>(
-                        context,
-                      ).serviseProviderModel.areaId,
+                  BlocProvider
+                      .of<ServiceProviderCubit>(
+                    context,
+                  )
+                      .serviseProviderModel
+                      .areaId,
                 ),
               );
               emit(ChangeArea());
             },
             style: ButtonStyle(
               fixedSize: WidgetStatePropertyAll(
-                Size(MediaQuery.sizeOf(context).width - 60, 40),
+                Size(MediaQuery
+                    .sizeOf(context)
+                    .width - 60, 40),
               ),
             ),
             child: Text(
@@ -142,9 +160,118 @@ class HomeCubit extends Cubit<HomeState> {
     return "${rr['name']} - ${aa['name']}";
   }
 
-  void searchTextInput(String val) {
-    getTo(FilterScreen(category: val, type: 'text'));
+  // void searchTextInput(String val) {
+  //   getTo(FilterScreen(category: val, type: 'text'));
+  // }
+
+  // void searchTextInput(String val) {
+  //   getTo(FilterScreen(
+  //     category: val,
+  //     type: 'text',
+  //     text: val,
+  //   ));
+  // }
+  static HomeCubit get(BuildContext context) =>
+      BlocProvider.of<HomeCubit>(context);
+
+  String? getToken() {
+    final storage = GetStorage();
+    return storage.read('token');
   }
+
+
+  // void searchTechnicianOrders(String searchText) async {
+  //   emit(LoadingSearchOrdersState());
+  //
+  //   try {
+  //     final token = await getToken(); // لو دي موجودة عندك
+  //     final response = await DioHelper.getData(
+  //       url: Api.searchOrders,
+  //       token: token,
+  //       query: {'search': searchText},
+  //     );
+  //
+  //     final orders = (response.data['data'] as List)
+  //         .map((e) => Order.fromJsonWithoutContext(e))
+  //         .toList();
+  //
+  //     emit(SuccessSearchOrdersState(orders));
+  //   } catch (e) {
+  //     print('❌ Error: $e');
+  //     emit(ErrorSearchOrdersState());
+  //   }
+  // }
+  Future<List<Order>> searchTechnicianOrders(String val) async {
+    try {
+      emit(LoadingSearchOrdersState());
+
+      final response = await DioHelper.getData(
+        url: Api.searchOrders,
+        //query: {'search': val},
+        query: {'query': val},
+
+      );
+
+      final orders = (response.data['data'] as List)
+          .map((e) => Order.fromJsonWithoutContext(e))
+          .toList();
+      print("📦 response data: ${response.data}");
+
+
+      emit(SuccessSearchOrdersState(orders));
+      return orders;
+    } catch (error) {
+      print('❌ Error while fetching technician orders: $error');
+      emit(ErrorSearchOrdersState());
+      return [];
+    }
+  }
+
+
+  // Future<void> searchTextInput(String val) async {
+  //   final type = GetStorage().read('type');
+  //
+  //   if (type == 'technical') {
+  //      //HomeCubit.get(Get.context!).searchTechnicianOrders(val);
+  //   //  final results = await HomeCubit.get(Get.context!).searchTechnicianOrders(
+  //     //    val);
+  //     final results = await HomeCubit.get(Get.context!).searchTechnicianOrders(val);
+  //
+  //
+  //     getTo(FilterScreen(
+  //       type: 'text',
+  //       orders: results,
+  //       category: '', // new param
+  //     ));
+  //   } else {
+  //     getTo(FilterScreen(
+  //       category: val,
+  //       type: 'text',
+  //       text: val,
+  //     ));
+  //   }
+  // }
+  Future<void> searchTextInput(String val) async {
+    final type = GetStorage().read('type');
+
+    if (type == 'technical') {
+      final results = await HomeCubit.get(Get.context!).searchTechnicianOrders(val);
+
+      getTo(FilterScreen(
+        type: 'text',
+        orders: results,
+        category: '', // new param
+      ));
+    } else {
+      getTo(FilterScreen(
+        category: val,
+        type: 'text',
+        text: val,
+      ));
+    }
+  }
+
+
 
   //ADS
   void adsButton(int? id) {
@@ -156,24 +283,29 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   //Category
-  void categoriesButton(
-    Category category,
-    BuildContext context, {
-    bool? isMoreButton,
-  }) {
+  void categoriesButton(Category category,
+      BuildContext context, {
+        bool? isMoreButton,
+      }) {
     if (category.subcategories.isEmpty) {
       getOff(
         FilterScreen(
           category: category.translations.firstOrNull?.name ?? "",
           type: 'regionSubCAt',
           region:
-              BlocProvider.of<ServiceProviderCubit>(
-                context,
-              ).serviseProviderModel.governorateId,
+          BlocProvider
+              .of<ServiceProviderCubit>(
+            context,
+          )
+              .serviseProviderModel
+              .governorateId,
           area:
-              BlocProvider.of<ServiceProviderCubit>(
-                context,
-              ).serviseProviderModel.areaId,
+          BlocProvider
+              .of<ServiceProviderCubit>(
+            context,
+          )
+              .serviseProviderModel
+              .areaId,
           subCat: category.id,
         ),
       );
@@ -197,7 +329,7 @@ class HomeCubit extends Cubit<HomeState> {
                         type: 'regionSubCAt',
                         category: category.translations.firstOrNull?.name ?? "",
                         subCategory:
-                            element.translations.firstOrNull?.name ?? "",
+                        element.translations.firstOrNull?.name ?? "",
                         subCat: element.id,
                       ),
                     );
@@ -295,21 +427,21 @@ class HomeCubit extends Cubit<HomeState> {
                         onPressed: () => Get.back(),
                         icon: Icon(Icons.close, size: 30),
                       ),
-                      Row(
-                        children: [
-                          Text(
-                            TextManager.filter,
-                            style: FontManager.s12w700(
-                              color: ColorManager.primary,
-                            ),
-                          ),
-                          Icon(
-                            Icons.filter_alt,
-                            size: 22,
-                            color: ColorManager.primary,
-                          ),
-                        ],
-                      ),
+                      // Row(
+                      //   children: [
+                      //     Text(
+                      //       TextManager.filter,
+                      //       style: FontManager.s12w700(
+                      //         color: ColorManager.primary,
+                      //       ),
+                      //     ),
+                      //     Icon(
+                      //       Icons.filter_alt,
+                      //       size: 22,
+                      //       color: ColorManager.primary,
+                      //     ),
+                      //   ],
+                      // ),
                     ],
                   ),
                   Text(TextManager.byLocation, style: FontManager.s12w700()),
@@ -345,7 +477,8 @@ class HomeCubit extends Cubit<HomeState> {
                         ),
                         itemCount: categoryCubit.categoryList.length,
                         itemBuilder:
-                            (context, index) => InkWell(
+                            (context, index) =>
+                            InkWell(
                               onTap: () {
                                 changeCategoryInMoreButton(
                                   categoryCubit.categoryList[index].id,
@@ -367,15 +500,15 @@ class HomeCubit extends Cubit<HomeState> {
                                         padding: EdgeInsets.all(10),
                                         decoration: BoxDecoration(
                                           border:
-                                              categoryCubit
-                                                          .categoryList[index]
-                                                          .id ==
-                                                      catChoise
-                                                  ? Border.all(
-                                                    color: ColorManager.primary,
-                                                    width: 2,
-                                                  )
-                                                  : null,
+                                          categoryCubit
+                                              .categoryList[index]
+                                              .id ==
+                                              catChoise
+                                              ? Border.all(
+                                            color: ColorManager.primary,
+                                            width: 2,
+                                          )
+                                              : null,
                                           borderRadius: BorderRadius.circular(
                                             10,
                                           ),
@@ -392,7 +525,7 @@ class HomeCubit extends Cubit<HomeState> {
                                             width: 36,
                                             errorBuilder:
                                                 (context, error, stackTrace) =>
-                                                    Icon(Icons.error),
+                                                Icon(Icons.error),
                                           ),
                                         ),
                                       );
@@ -402,10 +535,10 @@ class HomeCubit extends Cubit<HomeState> {
                                     width: 60,
                                     child: Text(
                                       categoryCubit
-                                              .categoryList[index]
-                                              .translations
-                                              .firstOrNull
-                                              ?.name ??
+                                          .categoryList[index]
+                                          .translations
+                                          .firstOrNull
+                                          ?.name ??
                                           "",
                                       overflow: TextOverflow.ellipsis,
                                       style: FontManager.s11w400(
@@ -430,13 +563,19 @@ class HomeCubit extends Cubit<HomeState> {
                             category: "",
                             type: 'regionSubCAt',
                             area:
-                                BlocProvider.of<ServiceProviderCubit>(
-                                  context,
-                                ).serviseProviderModel.areaId,
+                            BlocProvider
+                                .of<ServiceProviderCubit>(
+                              context,
+                            )
+                                .serviseProviderModel
+                                .areaId,
                             region:
-                                BlocProvider.of<ServiceProviderCubit>(
-                                  context,
-                                ).serviseProviderModel.governorateId,
+                            BlocProvider
+                                .of<ServiceProviderCubit>(
+                              context,
+                            )
+                                .serviseProviderModel
+                                .governorateId,
                             subCat: categoryFilter,
                           ),
                         );
@@ -482,16 +621,16 @@ class HomeCubit extends Cubit<HomeState> {
       var b = textCategory.where((element) => element.id == id).toList();
       String s =
           b.firstOrNull?.name ??
-          ""; // textCategory.singleWhere((element) => element.id == id).name;
+              ""; // textCategory.singleWhere((element) => element.id == id).name;
       listServerProviderByLocationWithFilter =
           listServerProviderByLocation
               .where(
                 (element) =>
-                    element.services?.any(
-                      (element) => element.categoryName == s,
-                    ) ??
-                    false,
-              )
+            element.services?.any(
+                  (element) => element.categoryName == s,
+            ) ??
+                false,
+          )
               .toList();
     }
     emit(HomeInitial());
@@ -579,6 +718,7 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   void showDetails(int id) => getTo(ServiceProviderScreen(id: id));
+
   void addRequst(Widget screen, BuildContext context) async {
     progressDialog();
     var b = await BlocProvider.of<AuthCubit>(context).checkToken();
@@ -598,10 +738,8 @@ class HomeCubit extends Cubit<HomeState> {
     return await OrderController().getReview(url, userId);
   }
 
-  Future<List<TechnicianProfile>> getServirProvider(
-    BuildContext context,
-    bool byRate,
-  ) async {
+  Future<List<TechnicianProfile>> getServirProvider(BuildContext context,
+      bool byRate,) async {
     BlocProvider.of<FavoriteCubit>(context).getFavorite();
     if (byRate) {
       if (listServerProviderByRate.isNotEmpty) {
@@ -629,11 +767,11 @@ class HomeCubit extends Cubit<HomeState> {
             listServerProviderByLocation
                 .where(
                   (element) =>
-                      element.services?.any(
-                        (element) => element.categoryName == s,
-                      ) ??
-                      false,
-                )
+              element.services?.any(
+                    (element) => element.categoryName == s,
+              ) ??
+                  false,
+            )
                 .toList();
       }
       return listServerProviderByLocationWithFilter;
@@ -641,26 +779,61 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   //BottomBar
+//   void bottomBarButton(BuildContext context, int num, bool isServiceProvider) {
+//     page = num;
+//     switch (num) {
+//       case 0:
+//         {
+//           var storage = GetStorage();
+//           if (storage.read('type') == 'technical') {
+//             getOffAll(HomeServerProvider());
+//           } else {
+//             getOffAll(HomeClientScreen());
+//           }
+//         }
+//       case 1:
+//         categoriesMoreButton(context);
+//       case 2:
+//         getTo(OfferClaintScreen());
+//       case 3:
+//         getTo(FavoriteScreen());
+//       case 4:
+//         getTo(ProfileScreen());
+//     }
+//     emit(ChangeButtomBar());
+//   }
+// }
   void bottomBarButton(BuildContext context, int num, bool isServiceProvider) {
     page = num;
+    var storage = GetStorage();
     switch (num) {
       case 0:
-        {
-          var storage = GetStorage();
-          if (storage.read('type') == 'technical') {
-            getOffAll(HomeServerProvider());
-          } else {
-            getOffAll(HomeClientScreen());
-          }
+        if (storage.read('type') == 'technical') {
+          getOffAll(HomeServerProvider());
+        } else {
+          getOffAll(HomeClientScreen());
         }
+        return;
+
       case 1:
-        categoriesMoreButton(context);
+        if (isServiceProvider) {
+          BlocProvider.of<HomeCubit>(context).allMessageButtom();
+        } else {
+          categoriesMoreButton(context);
+        }
+        return;
+
       case 2:
         getTo(OfferClaintScreen());
+        return;
+
       case 3:
         getTo(FavoriteScreen());
+        return;
+
       case 4:
         getTo(ProfileScreen());
+        return;
     }
     emit(ChangeButtomBar());
   }

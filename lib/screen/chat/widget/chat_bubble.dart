@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:osta_app/data/hostting/api.dart';
 import 'package:osta_app/data/models/chats/conversation.dart';
@@ -38,31 +40,87 @@ class ChatBubble extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Visibility(
-                    visible: chatMessage?.image != null,
-                    child: InkWell(
-                      onTap:
-                          () => BlocProvider.of<ChatCubit>(context).showImage(
-                            Api.imagePath + (chatMessage?.image ?? ""),
-                          ),
-                      child: CachedNetworkImage(
-                        imageUrl: Api.imagePath + (chatMessage?.image ?? ""),
-                        //height: 100,
-                        width: MediaQuery.sizeOf(context).width - 125,
-                        fit: BoxFit.contain,
-                        errorWidget: (context, url, error) => Icon(Icons.error),
-                      ),
+                  // Visibility(
+                  //   visible: chatMessage?.image != null,
+                  //   child: InkWell(
+                  //     onTap:
+                  //         () => BlocProvider.of<ChatCubit>(context).showImage(
+                  //           Api.imagePath + (chatMessage?.image ?? ""),
+                  //         ),
+                  //     child: CachedNetworkImage(
+                  //       imageUrl: Api.imagePath + (chatMessage?.image ?? ""),
+                  //       //height: 100,
+                  //       width: MediaQuery.sizeOf(context).width - 125,
+                  //       fit: BoxFit.contain,
+                  //       errorWidget: (context, url, error) => Icon(Icons.error),
+                  //     ),
+                  //   ),
+                  // ),
+                  // Visibility(
+                  //   visible: chatMessage?.image != null,
+                  //   child: InkWell(
+                  //     onTap: () {
+                  //       BlocProvider.of<ChatCubit>(context).showImage(
+                  //         chatMessage!.image!.startsWith("/data/")
+                  //             ? chatMessage!.image!
+                  //             : Api.imagePath + chatMessage!.image!,
+                  //       );
+                  //     },
+                  //     child: chatMessage!.image!.startsWith("/data/")
+                  //         ? Image.file(
+                  //       File(chatMessage!.image!),
+                  //       width: MediaQuery.sizeOf(context).width - 125,
+                  //       fit: BoxFit.cover,
+                  //     )
+                  //         : CachedNetworkImage(
+                  //       imageUrl: Api.imagePath + chatMessage!.image!,
+                  //       width: MediaQuery.sizeOf(context).width - 125,
+                  //       fit: BoxFit.cover,
+                  //       placeholder: (context, url) => Center(child: CircularProgressIndicator()),
+                  //       errorWidget: (context, url, error) => Icon(Icons.error),
+                  //     ),
+                  //   ),
+                  // ),
+                  // Visibility(
+                  //   visible: chatMessage?.image == null,
+                  //   child: SizedBox(
+                  //     width: MediaQuery.sizeOf(context).width - 120,
+                  //     child: Text(
+                  //       chatMessage?.message ?? "",
+                  //       overflow: TextOverflow.fade,
+                  //       style: FontManager.s12w400(),
+                  //     ),
+                  //   ),
+                  // ),
+                  (chatMessage?.image != null && chatMessage!.image!.isNotEmpty)
+                      ? InkWell(
+                    onTap: () {
+                      final imageUrl = chatMessage!.image!.startsWith("/data/")
+                          ? chatMessage!.image!
+                          : Api.imagePath + chatMessage!.image!;
+                      BlocProvider.of<ChatCubit>(context).showImage(imageUrl);
+                    },
+                    child: chatMessage!.image!.startsWith("/data/")
+                        ? Image.file(
+                      File(chatMessage!.image!),
+                      width: MediaQuery.sizeOf(context).width - 125,
+                      fit: BoxFit.cover,
+                    )
+                        : CachedNetworkImage(
+                      imageUrl: Api.imagePath + chatMessage!.image!,
+                      width: MediaQuery.sizeOf(context).width - 125,
+                      fit: BoxFit.cover,
+                      placeholder: (context, url) =>
+                          Center(child: CircularProgressIndicator()),
+                      errorWidget: (context, url, error) => Icon(Icons.error),
                     ),
-                  ),
-                  Visibility(
-                    visible: chatMessage?.image == null,
-                    child: SizedBox(
-                      width: MediaQuery.sizeOf(context).width - 120,
-                      child: Text(
-                        chatMessage?.message ?? "",
-                        overflow: TextOverflow.fade,
-                        style: FontManager.s12w400(),
-                      ),
+                  )
+                      : SizedBox(
+                    width: MediaQuery.sizeOf(context).width - 120,
+                    child: Text(
+                      chatMessage?.message ?? "",
+                      overflow: TextOverflow.fade,
+                      style: FontManager.s12w400(),
                     ),
                   ),
                   BlocBuilder<ChatsCubit, ChatsState>(
@@ -91,10 +149,10 @@ class ChatBubble extends StatelessWidget {
                           children: [
                             chatMessage?.createdAt != null
                                 ? Text(
-                                  DateFormat(
-                                    "hh:mm",
-                                  ).format(chatMessage!.createdAt),
-                                  style: FontManager.s11w400(
+                        DateFormat("hh:mm").format(
+                            chatMessage!.createdAt.add(Duration(hours: 3))
+                        ),
+                        style: FontManager.s11w400(
                                     color: ColorManager.textHint2,
                                   ),
                                 )

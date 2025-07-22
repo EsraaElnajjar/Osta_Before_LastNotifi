@@ -27,16 +27,16 @@ AppBar filterAppbar(BuildContext context, String category, String subGategory) {
       child: Column(
         children: [
           Divider(),
-          Padding(
-            padding: const EdgeInsets.only(left: 20, right: 20, bottom: 10),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Icon(Icons.filter_list, size: 20, color: ColorManager.primary),
-                Text(TextManager.filter, style: FontManager.s12w700()),
-              ],
-            ),
-          ),
+          // Padding(
+          //   padding: const EdgeInsets.only(left: 20, right: 20, bottom: 10),
+          //   child: Row(
+          //     mainAxisAlignment: MainAxisAlignment.start,
+          //     children: [
+          //       Icon(Icons.filter_list, size: 20, color: ColorManager.primary),
+          //       Text(TextManager.filter, style: FontManager.s12w700()),
+          //     ],
+          //   ),
+          // ),
         ],
       ),
     ),

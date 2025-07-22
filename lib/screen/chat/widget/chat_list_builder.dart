@@ -17,31 +17,51 @@ class ChatListBuilder extends StatefulWidget {
 
 class _ChatListBuilderState extends State<ChatListBuilder> {
   @override
+  // void initState() {
+  //   WidgetsBinding.instance.addPostFrameCallback(
+  //     (_) => BlocProvider.of<ChatsCubit>(context).scrollController.jumpTo(
+  //       BlocProvider.of<ChatsCubit>(
+  //         context,
+  //       ).scrollController.position.maxScrollExtent,
+  //     ),
+  //   );
+  //   super.initState();
+  // }
+  @override
   void initState() {
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => BlocProvider.of<ChatsCubit>(context).scrollController.jumpTo(
-        BlocProvider.of<ChatsCubit>(
-          context,
-        ).scrollController.position.maxScrollExtent,
-      ),
-    );
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final scrollController = BlocProvider.of<ChatsCubit>(context).scrollController;
+      if (scrollController.hasClients) {
+        scrollController.jumpTo(scrollController.position.maxScrollExtent);
+      }
+    });
   }
+
 
   @override
   Widget build(BuildContext context) {
     var storeg = GetStorage();
     var type = storeg.read('type');
     return BlocConsumer<ChatsCubit, ChatsState>(
+      // listener: (context, state) {
+      //   WidgetsBinding.instance.addPostFrameCallback(
+      //     (_) => BlocProvider.of<ChatsCubit>(context).scrollController.jumpTo(
+      //       BlocProvider.of<ChatsCubit>(
+      //         context,
+      //       ).scrollController.position.maxScrollExtent,
+      //     ),
+      //   );
+      // },
       listener: (context, state) {
-        WidgetsBinding.instance.addPostFrameCallback(
-          (_) => BlocProvider.of<ChatsCubit>(context).scrollController.jumpTo(
-            BlocProvider.of<ChatsCubit>(
-              context,
-            ).scrollController.position.maxScrollExtent,
-          ),
-        );
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final scrollController = BlocProvider.of<ChatsCubit>(context).scrollController;
+          if (scrollController.hasClients) {
+            scrollController.jumpTo(scrollController.position.maxScrollExtent);
+          }
+        });
       },
+
       builder: (context, state) {
         String date = "";
         var chats = BlocProvider.of<ChatsCubit>(context).conversation;

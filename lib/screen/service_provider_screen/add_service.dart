@@ -250,15 +250,92 @@ class AddServiceScreen extends StatelessWidget {
 
                   SizedBox(height: 20),
                   ElevatedButton(
+                    // onPressed: () {
+                    //   BlocProvider.of<OfferCubit>(context).addOrder(
+                    //     context,
+                    //     adress.text,
+                    //     //details.text,
+                    //     details.text.trim().isEmpty ? 'لا يوجد تفاصيل لعرضها فى هذا الطلب' : details.text,
+                    //     location ?? LatLng(0, 0),
+                    //     tId: ticnecal?.id,
+                    //   );
+                    // },
                     onPressed: () {
-                      BlocProvider.of<OfferCubit>(context).addOrder(
-                        context,
-                        adress.text,
-                        details.text,
-                        location ?? LatLng(0, 0),
-                        tId: ticnecal?.id,
+                      final offerCubit = BlocProvider.of<OfferCubit>(context);
+                      final serviceCubit = BlocProvider.of<ServiceProviderCubit>(context);
+                      final homeCubit = BlocProvider.of<HomeCubit>(context);
+
+                      // بناء البيانات
+                      String region = homeCubit.regionId?.toString() ?? 'غير محددة';
+                      String area = homeCubit.areaId?.toString() ?? 'غير محددة';
+                      String addressText = adress.text.trim().isEmpty ? 'غير مدخل' : adress.text;
+                      String detailsText = details.text.trim().isEmpty ? 'لا يوجد تفاصيل' : details.text;
+                      String locationText = location == null
+                          ? 'لم يتم تحديد الموقع'
+                          : '${location!.latitude}, ${location!.longitude}';
+                      String categories = serviceCubit.activeListCategory.map((e) => e.name).join(', ');
+                      String subCategories = serviceCubit.activeListSubCategory.map((e) => e.name).join(', ');
+                      String images = (offerCubit.listImage?.isEmpty ?? true)
+                          ? 'لا يوجد صور'
+                          : '${offerCubit.listImage!.length} صورة مرفوعة';
+
+                      // عرض التنبيه قبل الإرسال
+                      showDialog(
+                        context: context,
+                        builder: (context) {
+                          return AlertDialog(
+                            title: Center(child: Text('هل انت متأكد من هذا الطلب ؟ فى حال إضافته لا يمكنك التعديل عليه !',
+                              style: TextStyle(
+                                fontSize: 18,
+                                color: ColorManager.primary,
+                              ),)),
+                            content: SingleChildScrollView(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(' العنوان: $addressText'),
+                                  // Text('🧭 الموقع: $locationText'),
+                                  // Text('🏙️ المحافظة: $region'),
+                                  // Text('🗺️ المنطقة: $area'),
+                                  Text(' الفئات: $categories'),
+                                  Text(' الفئات الفرعية: $subCategories'),
+                                  Text(' تفاصيل الطلب : $detailsText'),
+                                  // Text('🖼️ الصور: $images'),
+                                ],
+                              ),
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context),
+                                child: Text(
+                                  'الغاء',
+                                  style: TextStyle(color: Colors.black),
+                                ),
+                              ),
+                              ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: ColorManager.primary,
+                                  foregroundColor: Colors.white,
+                                ),
+                                onPressed: () {
+                                  Navigator.pop(context);
+                                  offerCubit.addOrder(
+                                    context,
+                                    addressText,
+                                    detailsText,
+                                    location ?? LatLng(0, 0),
+                                    tId: ticnecal?.id,
+                                  );
+                                },
+                                child: Text('تأكيد الإرسال'),
+                              ),
+                            ],
+
+                          );
+                        },
                       );
                     },
+
                     style: ButtonStyle(
                       fixedSize: WidgetStatePropertyAll(
                         Size(MediaQuery.sizeOf(context).width - 40, 42),

@@ -73,6 +73,8 @@ class DitalsBody extends StatefulWidget {
 }
 
 class _DitalsBodyState extends State<DitalsBody> {
+  bool isLoading = false;
+  Set<int> hiddenOfferIds = {};
   late OrderDetails? order;
   @override
   void initState() {
@@ -81,6 +83,7 @@ class _DitalsBodyState extends State<DitalsBody> {
   }
   @override
   Widget build(BuildContext context) {
+
     return ScreenApp(
       appbar: AppBar(
         leading: LeadingButton(),
@@ -293,6 +296,8 @@ class _DitalsBodyState extends State<DitalsBody> {
                                       BuildContext context,
                                       int index,
                                     ) {
+                                      final offerId = order?.data.offers[index].id;
+                                      final showButtons = order?.data.offers[index].status == 'pending';
                                       return InkWell(
                                         onTap: () {
                                           getTo(
@@ -409,9 +414,10 @@ class _DitalsBodyState extends State<DitalsBody> {
                                             ),
                                             SizedBox(height: 10),
                                             Visibility(
-                                              visible:
-                                              order?.data.status ==
-                                                  'pending',
+                                              // visible:
+                                              // order?.data.status ==
+                                              //     'pending',
+                                            visible:showButtons,
                                               child: SizedBox(
                                                 height: 25,
                                                 child: Row(
@@ -433,20 +439,41 @@ class _DitalsBodyState extends State<DitalsBody> {
                                                               ),
                                                             ),
                                                       ),
-                                                              onPressed: () async {
-                                      final offerId = order?.data.offers[index].id;
-                                      final orderId = order?.data.id;
-                                      if (offerId == null || orderId == null) return;
+                                      //                         onPressed: () async {
+                                      // final offerId = order?.data.offers[index].id;
+                                      // final orderId = order?.data.id;
+                                      // if (offerId == null || orderId == null) return;
+                                      //
+                                      // final accepted = await BlocProvider.of<OfferCubit>(context).requestAccept(offerId, true);
+                                      // if (accepted) {
+                                      // final updatedOrder = await BlocProvider.of<OrderCubit>(context).getOrderDetails(orderId);
+                                      // setState(() {
+                                      // order = updatedOrder;
+                                      // });
+                                      // }
+                                      // },
+                                                      onPressed: isLoading ? null : () async {
+                                                        setState(() => isLoading = true);
 
-                                      final accepted = await BlocProvider.of<OfferCubit>(context).requestAccept(offerId, true);
-                                      if (accepted) {
-                                      final updatedOrder = await BlocProvider.of<OrderCubit>(context).getOrderDetails(orderId);
-                                      setState(() {
-                                      order = updatedOrder;
-                                      });
-                                      }
-                                      },
-                                      child: Text(
+                                                        final offerId = order?.data.offers[index].id;
+                                                        final orderId = order?.data.id;
+                                                        if (offerId == null || orderId == null) {
+                                                          setState(() => isLoading = false);
+                                                          return;
+                                                        }
+
+                                                        final accepted = await BlocProvider.of<OfferCubit>(context).requestAccept(offerId, true);
+                                                        if (accepted) {
+                                                          final updatedOrder = await BlocProvider.of<OrderCubit>(context).getOrderDetails(orderId);
+                                                          setState(() {
+                                                            order = updatedOrder;
+                                                            isLoading = false;
+                                                          });
+                                                        } else {
+                                                          setState(() => isLoading = false);
+                                                        }
+                                                      },
+                                                      child: Text(
                                                         'قبول',
                                                         style:
                                                             FontManager.s14w700(
@@ -475,22 +502,44 @@ class _DitalsBodyState extends State<DitalsBody> {
                                                               ),
                                                             ),
                                                       ),
-                                                      onPressed: () async {
-                                                        var b =
-                                                            await BlocProvider.of<
-                                                              OfferCubit
-                                                            >(
-                                                              context,
-                                                            ).requestAccept(
-                                                              order
-                                                                  ?.data
-                                                                  .offers[index]
-                                                                  .id,
-                                                              false,
-                                                            );
-                                                        if (b) {
-                                                          Get.back();
+                                                      // onPressed: () async {
+                                                      //   final offerId = order?.data.offers[index].id;
+                                                      //   final orderId = order?.data.id;
+                                                      //   if (offerId == null || orderId == null) return;
+                                                      //
+                                                      //   final rejected = await BlocProvider.of<OfferCubit>(context).requestAccept(
+                                                      //     offerId,
+                                                      //     false,
+                                                      //   );
+                                                      //
+                                                      //   if (rejected) {
+                                                      //     final updatedOrder = await BlocProvider.of<OrderCubit>(context).getOrderDetails(orderId);
+                                                      //     setState(() {
+                                                      //       order = updatedOrder;
+                                                      //       //order?.data.offers.removeWhere((e) => e.id == offerId);
+                                                      //     });
+                                                      //   }
+                                                      //
+                                                      // },
+                                                      onPressed: isLoading ? null : () async {
+                                                        setState(() => isLoading = true);
+
+                                                        final offerId = order?.data.offers[index].id;
+                                                        final orderId = order?.data.id;
+                                                        if (offerId == null || orderId == null) {
+                                                          setState(() => isLoading = false);
+                                                          return;
                                                         }
+
+                                                        final rejected = await BlocProvider.of<OfferCubit>(context).requestAccept(offerId, false);
+                                                        if (rejected) {
+                                                          final updatedOrder = await BlocProvider.of<OrderCubit>(context).getOrderDetails(orderId);
+                                                          setState(() {
+                                                            order = updatedOrder;
+                                                          });
+                                                        }
+
+                                                        setState(() => isLoading = false);
                                                       },
                                                       child: Text(
                                                         'رفض',
@@ -542,21 +591,67 @@ class _DitalsBodyState extends State<DitalsBody> {
                       width: MediaQuery.sizeOf(context).width - 80,
                       height: 32,
                       child: ElevatedButton(
+                        // onPressed: () {
+                        //   var storage = GetStorage();
+                        //   var type = storage.read('type');
+                        //   print('Clientttttttttttttttttttttt ID: ${order?.data.clientId}');
+                        //   print('Tech Userrrrrrrrrrrrrrr ID: ${order?.data.technician?.userId}');
+                        //   getTo(
+                        //     type == 'client'
+                        //         ? ChatScreen(
+                        //           withUserId: true,
+                        //           userId: order?.data.technician?.userId ?? -1,
+                        //         )
+                        //         : ChatScreen(
+                        //           withUserId: true,
+                        //           userId: order?.data.clientId ?? -1,
+                        //         ),
+                        //   );
+                        // },
+                        // onPressed: () {
+                        //   var storage = GetStorage();
+                        //   var type = storage.read('type');
+                        //   int? userId = type == 'client'
+                        //       ? order?.data.technician?.userId
+                        //       : order?.data.clientId;
+                        //
+                        //   print("🔍 Navigating to ChatScreen with userId: $userId");
+                        //
+                        //   if (userId != null && userId != -1) {
+                        //     Get.to(() => ChatScreen(
+                        //       withUserId: true,
+                        //       userId: userId,
+                        //     ));
+                        //   } else {
+                        //     print("⚠️ userId is null or invalid");
+                        //     Get.snackbar("خطأ", "لا يمكن بدء المحادثة، البيانات غير مكتملة");
+                        //   }
+                        // },
                         onPressed: () {
                           var storage = GetStorage();
                           var type = storage.read('type');
-                          getTo(
-                            type == 'client'
-                                ? ChatScreen(
-                                  withUserId: true,
-                                  userId: order?.data.technician?.userId ?? -1,
-                                )
-                                : ChatScreen(
-                                  withUserId: true,
-                                  userId: order?.data.clientId ?? -1,
-                                ),
-                          );
+                          int? userId;
+
+                          if (type == 'client') {
+                            final acceptedOffer = order?.data.offers.firstWhereOrNull(
+                                  (offer) => offer.status == 'accepted',
+                            );
+                            userId = acceptedOffer?.technician?.userId;
+                          } else {
+                            userId = order?.data.clientId;
+                          }
+                          if (userId != null && userId != -1) {
+                            getTo(
+                              ChatScreen(
+                                withUserId: true,
+                                userId: userId!,
+                              ),
+                            );
+                          } else {
+                            Get.snackbar("خطأ", "لا يمكن بدء المحادثة، البيانات غير مكتملة");
+                          }
                         },
+
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [

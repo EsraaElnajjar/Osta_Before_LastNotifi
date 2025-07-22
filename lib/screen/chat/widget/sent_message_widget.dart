@@ -17,14 +17,14 @@ class SentMessageWidget extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
-            onPressed: () async {
-              BlocProvider.of<ChatsCubit>(context).uplodeImage(conversationId);
+            icon: Icon(Icons.image, color: Colors.grey),
+            onPressed: () {
+              BlocProvider.of<ChatsCubit>(context).sendImageMessage(
+                BlocProvider.of<ChatsCubit>(context).conversation?.id ?? 0,
+              );
             },
-            icon: Icon(
-              Icons.camera_enhance_outlined,
-              color: ColorManager.primary,
-            ),
           ),
+
           SizedBox(
             height: 32,
             width: MediaQuery.sizeOf(context).width - 100,

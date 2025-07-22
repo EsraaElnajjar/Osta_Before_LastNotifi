@@ -6,3 +6,5 @@ sealed class OrderState {}
 final class OrderInitial extends OrderState {}
 
 final class OrderReady extends OrderState {}
+
+class OrderLoading extends OrderState {}

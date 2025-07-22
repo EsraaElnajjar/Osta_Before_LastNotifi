@@ -12,15 +12,33 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-class ChatScreen extends StatelessWidget {
+class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key, required this.userId, required this.withUserId});
   final int userId;
   final bool withUserId;
+
+  @override
+  State<ChatScreen> createState() => _ChatScreenState();
+}
+
+class _ChatScreenState extends State<ChatScreen> {
   @override
   Widget build(BuildContext context) {
+    final ScrollController _scrollController = ScrollController();
+
+    @override
+    void initState() {
+      super.initState();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_scrollController.hasClients) {
+          _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+        }
+      });
+    }
+
     if (!(BlocProvider.of<AuthCubit>(context).auth ?? false)) {
       return LoginScreen(
-        screen: ChatScreen(userId: userId, withUserId: withUserId),
+        screen: ChatScreen(userId: widget.userId, withUserId: widget.withUserId),
       );
     } else {
       return ScreenApp(
@@ -29,12 +47,13 @@ class ChatScreen extends StatelessWidget {
         body: FutureBuilder(
           future: BlocProvider.of<ChatsCubit>(
             context,
-          ).startNewChat(userId, withUserId),
+          ).startNewChat(widget.userId, widget.withUserId),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return Skeletonizer(
                 enabled: true,
                 child: ListView.builder(
+                 controller: ScrollController(),
                   itemCount: snapshot.data?.messages?.length,
                   itemBuilder:
                       (context, index) => Column(
@@ -70,7 +89,7 @@ class ChatScreen extends StatelessWidget {
                 -1;
             return Column(
               children: [
-                ChatListBuilder(userId: userId),
+                ChatListBuilder(userId: widget.userId),
                 SentMessageWidget(conversationId: snapshot.data?.id ?? -1),
               ],
             );

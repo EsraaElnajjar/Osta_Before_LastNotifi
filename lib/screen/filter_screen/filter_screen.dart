@@ -1,3 +1,4 @@
+import 'package:osta_app/data/models/order/order.dart';
 import 'package:osta_app/screen/filter_screen/widget/body_filter_screen.dart';
 import 'package:osta_app/screen/filter_screen/widget/filter_appbar.dart';
 import 'package:osta_app/screen/widget/screen_app.dart';
@@ -13,6 +14,7 @@ class FilterScreen extends StatelessWidget {
     this.region,
     this.subCat,
     this.text,
+    this.orders,
   });
   final String category;
   final String? subCategory;
@@ -21,6 +23,7 @@ class FilterScreen extends StatelessWidget {
   final int? region;
   final int? area;
   final int? subCat;
+  final List<Order>? orders;
   @override
   Widget build(BuildContext context) {
     return ScreenApp(
@@ -31,6 +34,7 @@ class FilterScreen extends StatelessWidget {
         region: region,
         subCat: subCat,
         text: text,
+        orders: orders ?? [],
       ),
     );
   }

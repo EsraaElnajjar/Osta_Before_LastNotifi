@@ -2,33 +2,55 @@ import 'package:dio/dio.dart';
 import 'package:get_storage/get_storage.dart';
 
 class Api {
-  static String imagePath = 'https://osta.salezeus.com/storage/app/public/';
+  static String imagePath = 'https://osta.me/storage/app/public/';
+
+  // static String imagePath = 'https://osta.salezeus.com/storage/app/public/';
+  // static Dio get dioWithToken {
+  //   var storage = GetStorage();
+  //   var token = storage.read('token') ?? "";
+  //   return Dio(
+  //     BaseOptions(
+  //       baseUrl: 'https://osta.salezeus.com',
+  //       // connectTimeout: Duration(seconds: 5),
+  //       // receiveTimeout: Duration(seconds: 3),
+  //       headers: {
+  //         "authorization": "Bearer $token",
+  //         "Accept": "application/vnd.api+json",
+  //       },
+  //     ),
+  //   );
+  // }
   static Dio get dioWithToken {
-    var storage = GetStorage();
-    var token = storage.read('token') ?? "";
+    final storage = GetStorage();
+    final token = storage.read('token') ?? "";
+
+    print('🛡️ Dio using token: Bearer $token'); // اطبعيه للتأكيد
+
     return Dio(
       BaseOptions(
-        baseUrl: 'https://osta.salezeus.com',
-        // connectTimeout: Duration(seconds: 5),
-        // receiveTimeout: Duration(seconds: 3),
+        baseUrl: 'https://osta.me',
+        //baseUrl: 'https://paleturquoise-hawk-448502.hostingersite.com/',
         headers: {
-          "authorization": "Bearer $token",
+          "Authorization": "Bearer $token",
           "Accept": "application/vnd.api+json",
         },
       ),
     );
   }
 
+
   static Dio get dioWithOutToken {
     return Dio(
       BaseOptions(
-        baseUrl: 'https://osta.salezeus.com',
+        baseUrl: 'https://osta.me',
+        //baseUrl: 'https://paleturquoise-hawk-448502.hostingersite.com/',
         // connectTimeout: Duration(seconds: 5),
         // receiveTimeout: Duration(seconds: 3),
         headers: {"Accept": "application/vnd.api+json"},
       ),
     );
   }
+
 
   //Auth
   static String login = "/api/auth/login";
@@ -63,4 +85,8 @@ class Api {
   static String complaints = "/api/complaints";
   static String clientOrder = "/api/client/my-orders";
   static String getUserProFile = '/api/user/profile';
+  static String searchTextInput = '/api/search-technicians';
+  static String searchOrders = '/api/technician/search-orders';
+
+
 }

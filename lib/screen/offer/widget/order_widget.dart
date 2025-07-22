@@ -7,7 +7,7 @@ import 'package:osta_app/screen/service_provider_screen/cubit/service_provider_c
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-class OrderWidget extends StatelessWidget {
+class OrderWidget extends StatefulWidget {
   const OrderWidget({
     super.key,
     required this.order,
@@ -15,8 +15,83 @@ class OrderWidget extends StatelessWidget {
   });
   final Order? order;
   final bool? isServiesProvider;
+
+  @override
+  State<OrderWidget> createState() => _OrderWidgetState();
+}
+
+class _OrderWidgetState extends State<OrderWidget> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+
+    if (widget.order == null) {
+      return Container(
+        height: 150,
+        margin: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        decoration: BoxDecoration(
+          color: ColorManager.white,
+          borderRadius: BorderRadius.circular(10),
+        ),
+      );
+    }
+
+    bool shouldShowChatButton(Order order, bool isServiceProvider) {
+      if (isServiceProvider) {
+        // الفني بيتكلم مع العميل
+        return order.clientId != null;
+      } else {
+        // العميل بيتكلم مع الفني
+        return order.technician != null;
+      }
+    }
+
+
+    ChatUserInfo buildChatInfo(Order order, bool isServiceProvider) {
+      if (isServiceProvider) {
+        // الفني بيتكلم مع العميل
+        return ChatUserInfo(
+         // userId: (order.clientId ?? 1) - 1,
+          userId: order.clientId ?? -1,
+          name: "العميل",
+          image: "",
+          technicianId: order.technician?.id ?? -1,
+        );
+      } else {
+        // العميل بيتكلم مع الفني
+        return ChatUserInfo(
+          userId: order.technician?.userId ?? -1,
+          name: order.technician?.user?.name ?? "الفني",
+          image: order.technician?.profileImage ?? "",
+          technicianId: order.technician?.id ?? -1,
+        );
+      }
+    }
+
+    final chatInfo = buildChatInfo(widget.order!, widget.isServiesProvider ?? false);
+
+
+
+
+
+    debugPrint("=== DEBUG ORDER INFO ===");
+    debugPrint("Technician ID: ${widget.order?.technician?.userId}");
+    debugPrint("Technician User ID: ${widget.order?.technician?.id}");
+    debugPrint("Technician User: ${widget.order?.technician?.user}");
+    debugPrint("client Name: ${widget.order?.clientId}");
+    debugPrint("Technician Profile Image: ${widget.order?.technician?.profileImage}");
     return Container(
       margin: EdgeInsets.only(left: 20, right: 20, top: 10),
       padding: EdgeInsets.all(15),
@@ -28,17 +103,17 @@ class OrderWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          isServiesProvider ?? false
+          widget.isServiesProvider ?? false
               ? RowOfferServiesCategory(
-                catygory: order?.categoryName ?? "",
-                subCategory: order?.subCategoryName ?? "",
-                ditals: order?.details ?? "",
+                catygory: widget.order?.categoryName ?? "",
+                subCategory: widget.order?.subCategoryName ?? "",
+                ditals: widget.order?.details ?? "",
               )
               : RowOfferCategory(
-                catygory: order?.categoryName ?? "",
-                subCategory: order?.subCategoryName ?? "",
-                state: order?.status ?? "",
-                ditals: order?.details ?? "",
+                catygory: widget.order?.categoryName ?? "",
+                subCategory: widget.order?.subCategoryName ?? "",
+                state: widget.order?.status ?? "",
+                ditals: widget.order?.details ?? "",
               ),
           SizedBox(height: 10),
           Row(
@@ -49,14 +124,14 @@ class OrderWidget extends StatelessWidget {
                 size: 10,
               ),
               Text(
-                "${order?.orderImages.length ?? ""} ${TextManager.attachedFiles}",
+                "${widget.order?.orderImages.length ?? ""} ${TextManager.attachedFiles}",
                 style: FontManager.s8w400wC(color: ColorManager.primary),
               ),
             ],
           ),
           SizedBox(height: 5),
           Text(
-            order?.address ?? "",
+            widget.order?.address ?? "",
             style: FontManager.s10w400(color: ColorManager.textHint2),
           ),
           SizedBox(height: 5),
@@ -74,12 +149,12 @@ class OrderWidget extends StatelessWidget {
           //       : "لديك عروض الآن (${order?.offers.length} عروض)"),
           //   style: FontManager.s12w700(),
           // ),
-          order?.technicianId != null
+          widget.order?.technicianId != null
               ? Text(
-            order?.technicianName ?? "",
+            widget.order?.technicianName ?? "",
             style: FontManager.s12w700(),
           )
-              : ((order?.offers.isEmpty ?? true)
+              : ((widget.order?.offers.isEmpty ?? true)
               ? Text(
             "لا يوجد عروض حتى الآن",
             style: FontManager.s12w700(),
@@ -92,7 +167,7 @@ class OrderWidget extends StatelessWidget {
                   style: FontManager.s12w700(),
                 ),
                 TextSpan(
-                  text: "( ${order?.offers.length} عروض )",
+                  text: "( ${widget.order?.offers.length} عروض )",
                   style: FontManager.s12w700(
                     color: ColorManager.darkPrimary,
                   ),
@@ -105,16 +180,16 @@ class OrderWidget extends StatelessWidget {
             height: 27,
             child: Row(
               mainAxisAlignment:
-                  order?.technicianId == null
+                  widget.order?.technicianId == null
                       ? MainAxisAlignment.start
                       : MainAxisAlignment.spaceBetween,
               children: [
                 ElevatedButton(
                   onPressed:
                       () => BlocProvider.of<OfferCubit>(context).viewDetails(
-                        withOrder: order?.technicianId == null,
-                        isServerProveder: isServiesProvider,
-                        id: order?.id ?? -1,
+                        withOrder: widget.order?.technicianId == null,
+                        isServerProveder: widget.isServiesProvider,
+                        id: widget.order?.id ?? -1,
                       ),
                   style: ButtonStyle(
                     padding: WidgetStatePropertyAll(EdgeInsets.all(0)),
@@ -127,24 +202,23 @@ class OrderWidget extends StatelessWidget {
                     style: FontManager.s10w700(color: ColorManager.white),
                   ),
                 ),
-                Visibility(
-                  visible: order?.technicianId != null,
-                  child: ElevatedButton(
-                    onPressed:
-                        () => BlocProvider.of<ServiceProviderCubit>(
-                          context,
-                        ).chatWithServiceProveder(
-                          order?.technician?.userId ?? -1,
-                          order?.technician?.user.name ?? "",
-                          order?.technician?.profileImage ?? "",
-                          true,
-                          order?.technician?.id ?? -1,
-                        ),
+
+               Visibility(
+                 visible: shouldShowChatButton(widget.order!, widget.isServiesProvider ?? false),
+                 child: ElevatedButton(
+                    onPressed: () {
+                      BlocProvider.of<ServiceProviderCubit>(context).chatWithServiceProveder(
+                        chatInfo.userId,
+                        chatInfo.name,
+                        chatInfo.image,
+                        true,
+                        chatInfo.technicianId,
+                      );
+                    },
+
                     style: ButtonStyle(
                       elevation: WidgetStatePropertyAll(0),
-                      backgroundColor: WidgetStatePropertyAll(
-                        ColorManager.lightPrimary2,
-                      ),
+                      backgroundColor: WidgetStatePropertyAll(ColorManager.lightPrimary2),
                       padding: WidgetStatePropertyAll(EdgeInsets.all(0)),
                       fixedSize: WidgetStatePropertyAll(
                         Size(MediaQuery.sizeOf(context).width / 2 - 40, 27),
@@ -155,12 +229,13 @@ class OrderWidget extends StatelessWidget {
                       style: FontManager.s10w700(color: ColorManager.primary),
                     ),
                   ),
-                ),
+                )
+
               ],
             ),
           ),
           Visibility(
-            visible: order?.status == "completed",
+            visible: widget.order?.status == "completed",
             child: Column(
               children: [
                 SizedBox(height: 5),

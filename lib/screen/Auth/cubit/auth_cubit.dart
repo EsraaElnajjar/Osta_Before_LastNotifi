@@ -110,7 +110,8 @@ class AuthCubit extends Cubit<AuthState> {
         if (await ServerProviderController().checkProfile(context)) {
           getOffAll(HomeServerProvider());
           getTo(screen);
-        } else {
+        }
+        else {
           getOffAll(HomeServerProvider());
           getTo(ServiceProviderSetting());
         }

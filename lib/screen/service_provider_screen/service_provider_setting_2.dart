@@ -25,6 +25,8 @@ class ServiceProviderSetting2 extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Text('الاسم الكامل *', style: FontManager.s14w700()),
+              SizedBox(height: 5),
               TextFormField(
                 initialValue: technician?.name,
                 onChanged:
@@ -33,18 +35,22 @@ class ServiceProviderSetting2 extends StatelessWidget {
                             .serviseProviderModel
                             .name = val,
                 decoration: InputDecoration(
-                  hintText: 'الاسم الكامل',
-                  hintStyle: FontManager.s12w400(color: ColorManager.textHint2),
+                  hintText: 'ادخل الاسم كامل',
+                  hintStyle: FontManager.s12w400(color: ColorManager.black),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
               ),
               SizedBox(height: 20),
+              Text('رقم الهاتف', style: FontManager.s14w700()),
+              SizedBox(height: 5),
               TextFormField(
                 enabled: false,
                 initialValue: storge.read('phone'),
                 decoration: InputDecoration(
+                  filled: true,
+                  fillColor: ColorManager.grey.withOpacity(0.4),
                   hintText: TextManager.mobileHint,
                   hintStyle: FontManager.s12w400(color: ColorManager.textHint2),
                   border: OutlineInputBorder(
@@ -53,7 +59,7 @@ class ServiceProviderSetting2 extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 20),
-              Text('الوصف', style: FontManager.s14w700()),
+              Text(' الوصف *', style: FontManager.s14w700()),
               SizedBox(height: 5),
               Container(
                 height: 124,
@@ -72,6 +78,8 @@ class ServiceProviderSetting2 extends StatelessWidget {
                   maxLines: 5,
                   minLines: 5,
                   decoration: InputDecoration(
+                    filled: true,
+                    fillColor: ColorManager.white,
                     hintText: 'اكتب شرح للخدمة بما لا يتجاوز 10 أسطر',
                     hintStyle: FontManager.s14w400(
                       color: ColorManager.textHint2,
@@ -155,7 +163,7 @@ class Features extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(height: 20),
-                  Text('ما الميزات التي تملكها؟', style: FontManager.s14w700()),
+                  Text('ما الميزات التي تملكها؟ * ', style: FontManager.s14w700()),
                   SizedBox(height: 5),
                   Container(
                     width: MediaQuery.sizeOf(context).width - 40,
@@ -335,9 +343,7 @@ AppBar setting2Appbar(BuildContext context, TechnicianProfile? technician) {
                                   //         : AssetImage(
                                   //           ImageManager.profileEmpty,
                                   //         ),
-                                  foregroundImage: snapshot.data != null
-                                      ? MemoryImage(snapshot.data as Uint8List)
-                                      : AssetImage(ImageManager.profileEmpty) as ImageProvider,
+                                  foregroundImage: AssetImage(ImageManager.profileEmpty),
                                   radius: 50,
                                 ),
                           );
@@ -511,13 +517,14 @@ class QutionList extends StatelessWidget {
                         color: ColorManager.lightGrey,
                       ),
                       child: TextFormField(
+                        style: TextStyle(fontSize: 12),
                         controller: q,
                         onChanged:
                             (val) => BlocProvider.of<ServiceProviderCubit>(
                               context,
                             ).addQution(index, q.text, a.text),
                         decoration: InputDecoration(
-                          contentPadding: EdgeInsets.symmetric(horizontal: 10),
+                          contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 15),
                           isDense: true,
                           hintText: "مثال: هل تشمل الخدمة سعر فطع التبديل؟",
                           hintStyle: FontManager.s8w400,
@@ -534,13 +541,14 @@ class QutionList extends StatelessWidget {
                         color: ColorManager.lightGrey,
                       ),
                       child: TextFormField(
+                        style: TextStyle(fontSize: 12),
                         controller: a,
                         onChanged:
                             (val) => BlocProvider.of<ServiceProviderCubit>(
                               context,
                             ).addQution(index, q.text, a.text),
                         decoration: InputDecoration(
-                          contentPadding: EdgeInsets.symmetric(horizontal: 10),
+                          contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 15),
                           isDense: true,
                           hintText:
                               "مثال: لا تشمل الخدمة سعر القطع ولكن يمكن تأمينها",

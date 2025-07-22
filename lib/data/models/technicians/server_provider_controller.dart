@@ -19,23 +19,61 @@ import 'package:get_storage/get_storage.dart';
 
 class ServerProviderController {
   final String _url = '/api/technician/update-profile';
+  // Future<bool> checkProfile(BuildContext context) async {
+  //   if (await BlocProvider.of<AuthCubit>(context).checkToken()) {
+  //     var responce = await Api.dioWithToken.get(Api.checkProfile).catchError((
+  //       error,
+  //     ) {
+  //       return dio.Response(
+  //         requestOptions: dio.RequestOptions(path: Api.checkProfile),
+  //         statusCode: 500,
+  //         statusMessage: error.response.data["message"],
+  //       );
+  //     });
+  //
+  //     if (responce.statusCode == 200) {
+  //       var storage = GetStorage();
+  //       storage.write('tId', responce.data['technician_id']);
+  //       return true;
+  //     }
+  //     return false;
+  //   } else {
+  //     getOffAll(LoginScreen(screen: ServiceProviderSetting()));
+  //     return false;
+  //   }
+  // }
   Future<bool> checkProfile(BuildContext context) async {
     if (await BlocProvider.of<AuthCubit>(context).checkToken()) {
-      var responce = await Api.dioWithToken.get(Api.checkProfile).catchError((
-        error,
-      ) {
+
+
+      print('🛡️ Dio headers: ${Api.dioWithToken.options.headers}');
+
+      final response = await Api.dioWithToken.get(Api.checkProfile).catchError((error) {
+        print('❌ checkProfile error: ${error.runtimeType}');
+        print('❌ checkProfile error details: ${error.toString()}');
+        print('❌ checkProfile error response: ${error.response?.data}');
         return dio.Response(
           requestOptions: dio.RequestOptions(path: Api.checkProfile),
           statusCode: 500,
-          statusMessage: error.response.data["message"],
+          statusMessage: error.response?.data["message"],
         );
       });
 
-      if (responce.statusCode == 200) {
-        var storage = GetStorage();
-        storage.write('tId', responce.data['technician_id']);
-        return true;
+      print('🔎 Raw response: ${response}');
+      print('📦 Full response: ${response.data}');
+
+      if (response.statusCode == 200) {
+        final data = response.data;
+
+        if (data != null && data['technician_id'] != null) {
+          print('✅ technician_id = ${data['technician_id']}');
+          GetStorage().write('tId', data['technician_id']);
+          return true;
+        } else {
+          print('⚠️ technician_id not found in response');
+        }
       }
+
       return false;
     } else {
       getOffAll(LoginScreen(screen: ServiceProviderSetting()));
@@ -43,20 +81,38 @@ class ServerProviderController {
     }
   }
 
+
+
   Future<bool> updateProfileTechnician(UpdateProfileTechnician sp) async {
     var body = await sp.toFormData();
-    var responce = await Api.dioWithToken.post(_url, data: body).catchError((
-      error,
-    ) {
+    // var responce = await Api.dioWithToken.post(_url, data: body).catchError((
+    //   error,
+    // ) {
+    //   return dio.Response(
+    //     requestOptions: dio.RequestOptions(path: _url),
+    //     statusCode: 500,
+    //     statusMessage: error.response.data['error'],
+    //   );
+    // });
+    var responce = await Api.dioWithToken.post(_url, data: body).catchError((error) {
+
+      print('🔐 Token: ${GetStorage().read('token')}');
+      print('🧨 Error caught in updateProfileTechnician:');
+      print(error.response?.data); // اطبعي كل الداتا اللي راجعة
+
+
       return dio.Response(
         requestOptions: dio.RequestOptions(path: _url),
         statusCode: 500,
-        statusMessage: error.response.data['error'],
+        statusMessage: error.response?.data.toString(), // متحطيش data['error']
       );
     });
+    print('👤 User Profile Check: ${responce.data}');
+    // ✅ هنا الإضافة
     if (responce.statusCode == 200) {
       return true;
     }
+
     Get.snackbar('خطأ', responce.statusMessage.toString());
     return false;
   }
@@ -84,11 +140,16 @@ class ServerProviderController {
           );
         });
     if (responce.statusCode == 200) {
+      // Map<String, dynamic> a = responce.data['data'];
+      // List<TechnicianProfile> list = [];
+      // for (var i = 0; i < a.length; i++) {
+      //   list.add(TechnicianProfile.fromJson((a.entries.elementAt(i).value)));
+      // }
       Map<String, dynamic> a = responce.data['data'];
-      List<TechnicianProfile> list = [];
-      for (var i = 0; i < a.length; i++) {
-        list.add(TechnicianProfile.fromJson((a.entries.elementAt(i).value)));
-      }
+      List<TechnicianProfile> list = a.values
+          .map((e) => TechnicianProfile.fromJson(e))
+          .toList();
+
       return list;
     } else {
       Get.snackbar('خطأ', responce.statusMessage ?? "");
@@ -261,4 +322,21 @@ class ServerProviderController {
     Get.back();
     return null;
   }
+  Future<List<TechnicianProfile>> searchTechnicians(String query) async {
+    final response = await dio.Dio().get(
+      '${Api.searchTextInput}',
+      queryParameters: {
+        'query': query,
+      },
+    );
+
+    if (response.statusCode == 200) {
+      List<dynamic> data = response.data['data'];
+      return data.map((e) => TechnicianProfile.fromJson(e)).toList();
+    } else {
+      throw Exception('لا يوجد نتائج مماثلة');
+    }
+  }
+
+
 }

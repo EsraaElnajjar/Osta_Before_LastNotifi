@@ -18,18 +18,19 @@ class AllChatsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ScreenApp(
+      withoutFloatingButton: true,
       appbar: AppBar(
         leading: LeadingButton(),
         title: Center(
           child: Text(TextManager.chats, style: FontManager.s17w400()),
         ),
         actions: [
-          IconButton(
-            onPressed: () => Get.back(),
-            icon: Center(
-              child: Icon(Icons.search, color: ColorManager.primary, size: 24),
-            ),
-          ),
+          // IconButton(
+          //   onPressed: () => Get.back(),
+          //   icon: Center(
+          //     child: Icon(Icons.search, color: ColorManager.primary, size: 24),
+          //   ),
+          // ),
         ],
       ),
       body: FutureBuilder(

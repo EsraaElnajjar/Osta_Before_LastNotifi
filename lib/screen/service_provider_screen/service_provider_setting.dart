@@ -17,6 +17,7 @@ class ServiceProviderSetting extends StatelessWidget {
   final TechnicianProfile? technician;
   @override
   Widget build(BuildContext context) {
+    BlocProvider.of<ServiceProviderCubit>(context).mediaList = null;
     BlocProvider.of<ServiceProviderCubit>(context).clearList();
     // ignore: unused_local_variable
     LatLng? location;
@@ -39,6 +40,8 @@ class ServiceProviderSetting extends StatelessWidget {
                     CategorySettingScreen(technician: technician),
                     RegionSettingScreen(technician: technician),
                     SizedBox(height: 20),
+                    Text('أدخل العنوان بالتفصيل *', style: FontManager.s12w700()),
+                    SizedBox(height: 5,),
                     TextFormField(
                       initialValue: technician?.address,
                       onChanged:
@@ -343,10 +346,10 @@ class RegionSettingScreen extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('اختر المحافظة', style: FontManager.s12w700()),
+        Text(' اختر المحافظة * ', style: FontManager.s12w700()),
         RegionDropdown(value: technician?.region?.id),
         SizedBox(height: 10),
-        Text('اختر المنطقة', style: FontManager.s12w700()),
+        Text('اختر المنطقة *', style: FontManager.s12w700()),
         ArrayDropdown(),
       ],
     );
@@ -365,7 +368,7 @@ class CategorySettingScreen extends StatelessWidget {
         Text('الخدمات', style: FontManager.s12w700()),
         SizedBox(height: 5),
         Text(
-          'اختر مجال الخدمات التي تقدمها',
+          'اختر مجال الخدمات التي تقدمها ( اجبارى )',
           style: FontManager.s10w400(color: ColorManager.textHint2),
         ),
         FutureBuilder(
@@ -418,9 +421,14 @@ class CategorySettingScreen extends StatelessWidget {
                             ),
                           ),
                           SizedBox(height: 20),
-                          Text(
-                            TextManager.chooseSubCategory,
-                            style: FontManager.s12w700(),
+                          Row(
+                            children: [
+                              Text(
+                                TextManager.chooseSubCategory,
+                                style: FontManager.s12w700(),
+                              ),
+                              Text("*"),
+                            ],
                           ),
                           Container(
                             width: MediaQuery.sizeOf(context).width,

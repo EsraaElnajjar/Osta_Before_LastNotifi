@@ -19,6 +19,7 @@ import '../review.dart';
 part 'order_state.dart';
 
 class OrderCubit extends Cubit<OrderState> {
+  List<Order> orders = [];
   final String _acceptOffer = "/api/client/accept-offer";
   final String _sendOffer = "/api/technician/send-offer";
   OrderCubit() : super(OrderInitial());
@@ -30,6 +31,7 @@ class OrderCubit extends Cubit<OrderState> {
     if (await BlocProvider.of<AuthCubit>(context).checkToken()) {
       if (context.mounted) {
         var ord = await OrderController().getOrder(context, type);
+        orders = ord;
         emit(OrderReady());
         return ord;
       } else {
