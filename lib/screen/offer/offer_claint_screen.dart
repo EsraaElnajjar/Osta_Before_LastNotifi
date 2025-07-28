@@ -1,4 +1,7 @@
 
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:get/get_navigation/src/snackbar/snackbar.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:osta_app/data/models/order/cubit/order_cubit.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
@@ -11,6 +14,8 @@ import 'package:osta_app/screen/widget/screen_app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+
+import '../../data/models/order/order.dart';
 
 AppBar offerAppBar(BuildContext context) {
   return AppBar(
@@ -139,7 +144,25 @@ class _OfferClaintScreenState extends State<OfferClaintScreen> with SingleTicker
     var type = GetStorage().read('type');
     if (type == 'client') {
       _tabController = TabController(length: tabs.length, vsync: this);
+      BlocProvider.of<OrderCubit>(context).getOrder(context, type);
     }
+
+    if (type != 'client') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Get.snackbar(
+          "تنبيه",
+          "قم بتغيير حالة الطلب إلى 'تمت الخدمة' عند إتمام الخدمة من الزر الموجود في أعلى يسار الطلب",
+          backgroundColor: Colors.green.shade100,
+          colorText: Colors.green.shade800,
+          snackPosition: SnackPosition.TOP,
+          margin: const EdgeInsets.all(16),
+          duration: const Duration(seconds: 5),
+          borderRadius: 12,
+          icon: const Icon(Icons.info_outline, color: Colors.green),
+        );
+      });
+    }
+
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       BlocProvider.of<OrderCubit>(context).getOrder(context, type);
@@ -194,25 +217,27 @@ class _OfferClaintScreenState extends State<OfferClaintScreen> with SingleTicker
 
             ),
           Expanded(
-            child: FutureBuilder(
-              future: BlocProvider.of<OrderCubit>(context).getOrder(context, type),
-              builder: (context, snapshot) {
-                bool isLoading = snapshot.connectionState == ConnectionState.waiting;
-                var allOrders = snapshot.data ?? [];
-
-                // الفلترة لو المستخدم عميل واختار تبويبة محددة
-                var filteredOrders = allOrders;
-                if (isClient && _tabController != null) {
-                  var selectedStatus = tabs[_tabController!.index]['status'];
-                  if (selectedStatus != null) {
-                    filteredOrders = allOrders.where((order) => order.status == selectedStatus).toList();
-                  }
+            child:BlocBuilder<OrderCubit, OrderState>(
+              builder: (context, state) {
+                if (state is OrderLoading) {
+                  return const Center(child: CircularProgressIndicator());
                 }
 
-                return Skeletonizer(
-                  enabled: isLoading,
-                  child: filteredOrders.isEmpty
-                      ? Center(child: Text('لا توجد طلبات حالياً'))
+                if (state is OrderSuccess) {
+                  final List<Order> allOrders = state.orders;
+
+                  List<Order> filteredOrders = allOrders;
+                  if (isClient && _tabController != null) {
+                    final selectedStatus = tabs[_tabController!.index]['status'];
+                    if (selectedStatus != null) {
+                      filteredOrders = allOrders
+                          .where((order) => order.status == selectedStatus)
+                          .toList();
+                    }
+                  }
+
+                  return filteredOrders.isEmpty
+                      ? const Center(child: Text('لا توجد طلبات حالياً'))
                       : ListView.builder(
                     itemCount: filteredOrders.length,
                     itemBuilder: (context, index) {
@@ -221,10 +246,44 @@ class _OfferClaintScreenState extends State<OfferClaintScreen> with SingleTicker
                         isServiesProvider: !isClient,
                       );
                     },
-                  ),
-                );
+                  );
+                }
+
+                return const Center(child: Text('حدث خطأ أثناء تحميل الطلبات'));
               },
-            ),
+            )
+
+            // child: FutureBuilder(
+            //   future: BlocProvider.of<OrderCubit>(context).getOrder(context, type),
+            //   builder: (context, snapshot) {
+            //     bool isLoading = snapshot.connectionState == ConnectionState.waiting;
+            //     var allOrders = snapshot.data ?? [];
+            //
+            //     // الفلترة لو المستخدم عميل واختار تبويبة محددة
+            //     var filteredOrders = allOrders;
+            //     if (isClient && _tabController != null) {
+            //       var selectedStatus = tabs[_tabController!.index]['status'];
+            //       if (selectedStatus != null) {
+            //         filteredOrders = allOrders.where((order) => order.status == selectedStatus).toList();
+            //       }
+            //     }
+            //
+            //     return Skeletonizer(
+            //       enabled: isLoading,
+            //       child: filteredOrders.isEmpty
+            //           ? Center(child: Text('لا توجد طلبات حالياً'))
+            //           : ListView.builder(
+            //         itemCount: filteredOrders.length,
+            //         itemBuilder: (context, index) {
+            //           return OrderWidget(
+            //             order: filteredOrders[index],
+            //             isServiesProvider: !isClient,
+            //           );
+            //         },
+            //       ),
+            //     );
+            //   },
+            // ),
           ),
         ],
       ),

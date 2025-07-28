@@ -49,24 +49,38 @@ class UpdateProfile extends StatelessWidget {
               width: 150,
               child: Stack(
                 children: [
+                  // BlocBuilder<ServiceProviderCubit, ServiceProviderState>(
+                  //   builder: (context, state) {
+                  //     return CircleAvatar(
+                  //       foregroundImage: FileImage(
+                  //         File(
+                  //           BlocProvider.of<ServiceProviderCubit>(
+                  //                 context,
+                  //               ).profileImage?.path ??
+                  //               "",
+                  //         ),
+                  //       ),
+                  //       backgroundImage: NetworkImage(
+                  //         Api.imagePath + (technician?.profileImage ?? ""),
+                  //       ),
+                  //       radius: 75,
+                  //     );
+                  //   },
+                  // ),
                   BlocBuilder<ServiceProviderCubit, ServiceProviderState>(
                     builder: (context, state) {
+                      final cubit = BlocProvider.of<ServiceProviderCubit>(context);
+                      final profileImage = cubit.profileImage;
+
                       return CircleAvatar(
-                        foregroundImage: FileImage(
-                          File(
-                            BlocProvider.of<ServiceProviderCubit>(
-                                  context,
-                                ).profileImage?.path ??
-                                "",
-                          ),
-                        ),
-                        backgroundImage: NetworkImage(
-                          Api.imagePath + (technician?.profileImage ?? ""),
-                        ),
                         radius: 75,
+                        backgroundImage: profileImage != null
+                            ? FileImage(File(profileImage.path))
+                            : NetworkImage(Api.imagePath + (technician?.profileImage ?? "")) as ImageProvider,
                       );
                     },
                   ),
+
                   Positioned(
                     right: 5,
                     bottom: 2,

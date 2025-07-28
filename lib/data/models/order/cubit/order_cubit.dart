@@ -27,12 +27,30 @@ class OrderCubit extends Cubit<OrderState> {
   List<OrderTicnical> publicOrder = [];
 
 
+  // Future<List<Order>> getOrder(BuildContext context, String type) async {
+  //   if (await BlocProvider.of<AuthCubit>(context).checkToken()) {
+  //     if (context.mounted) {
+  //       var ord = await OrderController().getOrder(context, type);
+  //       orders = ord;
+  //       emit(OrderReady());
+  //       return ord;
+  //     } else {
+  //       return [];
+  //     }
+  //   } else {
+  //     getOff(LoginScreen(screen: OfferClaintScreen()));
+  //     return [];
+  //   }
+  // }
   Future<List<Order>> getOrder(BuildContext context, String type) async {
     if (await BlocProvider.of<AuthCubit>(context).checkToken()) {
       if (context.mounted) {
         var ord = await OrderController().getOrder(context, type);
         orders = ord;
-        emit(OrderReady());
+
+
+        emit(OrderSuccess(orders: ord));
+
         return ord;
       } else {
         return [];
@@ -42,6 +60,19 @@ class OrderCubit extends Cubit<OrderState> {
       return [];
     }
   }
+
+  void deleteOrderLocally(int orderId) {
+    if (state is OrderSuccess) {
+      final currentState = state as OrderSuccess;
+
+      final updatedOrders = currentState.orders.where((o) => o.id != orderId).toList();
+
+      emit(OrderSuccess(orders: updatedOrders));
+    }
+  }
+
+
+
 
   Future<OrderDetails?> getOrderDetails(int id) async {
     return await OrderController().getDetails(id);

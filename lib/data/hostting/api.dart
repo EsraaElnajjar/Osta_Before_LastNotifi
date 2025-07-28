@@ -87,6 +87,11 @@ class Api {
   static String getUserProFile = '/api/user/profile';
   static String searchTextInput = '/api/search-technicians';
   static String searchOrders = '/api/technician/search-orders';
+  //static String deleteOrder(int orderId) => "/api/delete_order?order_id=$orderId";
+  static String deleteOrder = "/api/delete_order";
+  static String updateOrderStatus = "/api/update_order_status";
+  static String rateOrder = "/api/client/rate-order";
+
 
 
 }

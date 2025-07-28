@@ -25,6 +25,8 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:sms_autofill/sms_autofill.dart';
 
+import '../../home_screen/cubit/home_cubit.dart';
+
 part 'auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
@@ -242,6 +244,7 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> updateProfile(UserUpdata userdata) async {
     var b = await AuthController().updateUserProfile(userdata);
     if (b) {
+      HomeCubit.get(Get.context!).changePage(0);
       getOffAll(HomeClientScreen());
     }
   }

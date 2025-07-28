@@ -1,3 +1,5 @@
+import 'package:flutter_svg/svg.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:osta_app/data/models/order/order.dart';
 import 'package:osta_app/data/setting/color_manager.dart';
 import 'package:osta_app/data/setting/font_manager.dart';
@@ -6,6 +8,9 @@ import 'package:osta_app/screen/offer/cubit/offer_cubit.dart';
 import 'package:osta_app/screen/service_provider_screen/cubit/service_provider_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../data/models/order/cubit/order_cubit.dart';
+import 'StatusDropdown.dart';
 
 class OrderWidget extends StatefulWidget {
   const OrderWidget({
@@ -48,6 +53,14 @@ class _OrderWidgetState extends State<OrderWidget> {
       );
     }
 
+
+    String _getShortDetails(String details) {
+      List<String> words = details.split(" ");
+      if (words.length <= 5) return details;
+      return words.sublist(0, 5).join(" ") + " ...";
+    }
+
+
     bool shouldShowChatButton(Order order, bool isServiceProvider) {
       if (isServiceProvider) {
         // الفني بيتكلم مع العميل
@@ -57,6 +70,7 @@ class _OrderWidgetState extends State<OrderWidget> {
         return order.technician != null;
       }
     }
+
 
 
     ChatUserInfo buildChatInfo(Order order, bool isServiceProvider) {
@@ -82,10 +96,6 @@ class _OrderWidgetState extends State<OrderWidget> {
 
     final chatInfo = buildChatInfo(widget.order!, widget.isServiesProvider ?? false);
 
-
-
-
-
     debugPrint("=== DEBUG ORDER INFO ===");
     debugPrint("Technician ID: ${widget.order?.technician?.userId}");
     debugPrint("Technician User ID: ${widget.order?.technician?.id}");
@@ -103,21 +113,121 @@ class _OrderWidgetState extends State<OrderWidget> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          //if (order.status == 'pending')
+          if (!(widget.isServiesProvider ?? false) && widget.order!.status == 'pending')
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                // Text(widget.order?.details ?? "",style: TextStyle(fontSize: 13),),
+                Text(
+                  _getShortDetails(widget.order?.details ?? ""),
+                  style: TextStyle(fontSize: 13),
+                ),
+                Align(
+                  alignment: Alignment.topLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 18.0),
+                    child: IconButton(
+                     // icon: Icon(Icons.delete, color: Colors.red),
+                      icon: SvgPicture.asset(
+                      'lib/data/images/delete_svgrepo.com.svg',
+                      height: 30,
+                      width: 30,
+                    ),
+                      onPressed: () {
+                        showDialog(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: Text('تأكيد الحذف'),
+                            content: Text('هل أنت متأكد من حذف هذا الطلب؟'),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context),
+                                child: Text(
+                                  'إلغاء',
+                                  style: TextStyle(color: Colors.black),
+                                ),
+                              ),
+                              ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: ColorManager.primary,
+                                ),
+                                onPressed: () {
+                                  Navigator.pop(context);
+                                  BlocProvider.of<OfferCubit>(context).deleteOrder(context, widget.order!.id);
+                                  context.read<OrderCubit>().deleteOrderLocally(widget.order!.id);
+                                },
+                                child: Text(
+                                  'حذف',
+                                  style: TextStyle(color: Colors.white),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+
+          // widget.isServiesProvider ?? false
+          //     ? RowOfferServiesCategory(
+          //       catygory: widget.order?.categoryName ?? "",
+          //       subCategory: widget.order?.subCategoryName ?? "",
+          //       ditals: widget.order?.details ?? "",
+          //     )
+          //     : RowOfferCategory(
+          //       catygory: widget.order?.categoryName ?? "",
+          //       subCategory: widget.order?.subCategoryName ?? "",
+          //       state: widget.order?.status ?? "",
+          //       ditals: widget.order?.details ?? "",
+          //     ),
           widget.isServiesProvider ?? false
-              ? RowOfferServiesCategory(
+              ? Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              // StatusDropdown(
+              //   items: ["بانتظار الخدمة", "تمت الخدمة"],
+              //   initialValue: "بانتظار الخدمة",
+              //   onChanged: (value) {
+              //     print("تم اختيار: $value");
+              //
+              //   },
+              // ),
+              // StatusDropdown(
+              //   items: ["بانتظار الخدمة", "تمت الخدمة"],
+              //   initialValue: widget.order?.status == "completed" ? "تمت الخدمة" : "بانتظار الخدمة",
+              //   orderId: widget.order?.id ?? -1,
+              // ),
+              StatusDropdown(
+                orderId: widget.order!.id,
+                initialValue: widget.order!.status,
+                //items: [],
+                allStatuses: ['pending', 'completed','confirmed'],
+              ),
+
+
+              SizedBox(height: 10),
+              RowOfferServiesCategory(
                 catygory: widget.order?.categoryName ?? "",
                 subCategory: widget.order?.subCategoryName ?? "",
-                ditals: widget.order?.details ?? "",
-              )
-              : RowOfferCategory(
-                catygory: widget.order?.categoryName ?? "",
-                subCategory: widget.order?.subCategoryName ?? "",
-                state: widget.order?.status ?? "",
                 ditals: widget.order?.details ?? "",
               ),
+            ],
+          )
+              : RowOfferCategory(
+            catygory: widget.order?.categoryName ?? "",
+            subCategory: widget.order?.subCategoryName ?? "",
+            state: widget.order?.status ?? "",
+            ditals: widget.order?.details ?? "",
+          ),
           SizedBox(height: 10),
           Row(
             children: [
+
               Icon(
                 Icons.attachment_outlined,
                 color: ColorManager.primary,
@@ -203,6 +313,7 @@ class _OrderWidgetState extends State<OrderWidget> {
                   ),
                 ),
 
+
                Visibility(
                  visible: shouldShowChatButton(widget.order!, widget.isServiesProvider ?? false),
                  child: ElevatedButton(
@@ -234,8 +345,9 @@ class _OrderWidgetState extends State<OrderWidget> {
               ],
             ),
           ),
+
           Visibility(
-            visible: widget.order?.status == "completed",
+            visible: widget.order?.status == "completed" && !(widget.isServiesProvider ?? false),
             child: Column(
               children: [
                 SizedBox(height: 5),
@@ -245,11 +357,14 @@ class _OrderWidgetState extends State<OrderWidget> {
                       height: 27,
                       width: MediaQuery.sizeOf(context).width - 70,
                       child: ElevatedButton(
-                        onPressed:
-                            () =>
-                                BlocProvider.of<OfferCubit>(
-                                  context,
-                                ).rateServies(),
+                        onPressed: () {
+                          final technicianName = widget.order?.technicianName ?? "الفني";
+                          final box = GetStorage();
+                          box.write('technician_name', technicianName);
+                          BlocProvider.of<OfferCubit>(context).orderId = widget.order?.id;
+                          BlocProvider.of<OfferCubit>(context).rateServies();
+                        },
+
                         child: Column(
                           children: [
                             Row(
@@ -363,7 +478,7 @@ class RowOfferCategory extends StatelessWidget {
             Expanded(
               flex: 1,
               child: Container(
-                margin: EdgeInsets.symmetric(horizontal: 5),
+                margin: EdgeInsets.only(right: 1,left: 5),
                 height: 22,
                 // width: (MediaQuery.sizeOf(context).width - 55) / 3,
                 decoration: BoxDecoration(
@@ -404,7 +519,7 @@ class RowOfferCategory extends StatelessWidget {
               ),
             ),
             Container(
-              margin: EdgeInsets.symmetric(horizontal: 5),
+              margin: EdgeInsets.only(right: 5,left: 1),
               height: 22,
               width: 100,
               // width: (MediaQuery.sizeOf(context).width - 55) / 3,

@@ -268,8 +268,8 @@ class AddServiceScreen extends StatelessWidget {
                       // بناء البيانات
                       String region = homeCubit.regionId?.toString() ?? 'غير محددة';
                       String area = homeCubit.areaId?.toString() ?? 'غير محددة';
-                      String addressText = adress.text.trim().isEmpty ? 'غير مدخل' : adress.text;
-                      String detailsText = details.text.trim().isEmpty ? 'لا يوجد تفاصيل' : details.text;
+                      String addressText = adress.text.trim().isEmpty ? 'يرجى ادخال العنوان' : adress.text;
+                      String detailsText = details.text.trim().isEmpty ? 'يرجى ادخال تفاصيل الطلب' : details.text;
                       String locationText = location == null
                           ? 'لم يتم تحديد الموقع'
                           : '${location!.latitude}, ${location!.longitude}';

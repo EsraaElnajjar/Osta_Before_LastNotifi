@@ -111,7 +111,9 @@ class ChatBubble extends StatelessWidget {
                       width: MediaQuery.sizeOf(context).width - 125,
                       fit: BoxFit.cover,
                       placeholder: (context, url) =>
-                          Center(child: CircularProgressIndicator()),
+                          Center(child: CircularProgressIndicator(
+                            valueColor: AlwaysStoppedAnimation<Color>(ColorManager.primary),
+                          )),
                       errorWidget: (context, url, error) => Icon(Icons.error),
                     ),
                   )

@@ -34,4 +34,7 @@ final class SuccessSearchOrdersState extends HomeState {
 
 final class ErrorSearchOrdersState extends HomeState {}
 
+class ChangeBottomNavBar extends HomeState {}
+
+
 

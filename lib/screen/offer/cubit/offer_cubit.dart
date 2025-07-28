@@ -1,6 +1,9 @@
 import 'dart:io';
+import 'package:dio/dio.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:http/http.dart';
+import 'package:http/http.dart' as context;
 import 'package:image_picker/image_picker.dart';
 import 'package:osta_app/data/model/report_model/report_model.dart';
 import 'package:osta_app/data/models/order/add_order.dart';
@@ -20,13 +23,25 @@ import 'package:osta_app/screen/widget/transition_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
+
+import '../../../data/hostting/api.dart';
+import '../../../data/models/order/order.dart';
 part 'offer_state.dart';
 
+
 class OfferCubit extends Cubit<OfferState> {
+  int rating = 0;
+  int? orderId;
+  void changeRating(int value) {
+    rating = value;
+    emit(RatingChangedState());
+  }
+
   OfferCubit() : super(OfferInitial());
   int? filterOption;
   AddOrder? order;
   List<XFile>? listImage;
+  TextEditingController reviewController = TextEditingController();
   // LatLng? location;
   void showImageWithFile(BuildContext context, int i) async {
     Get.dialog(
@@ -195,6 +210,8 @@ class OfferCubit extends Cubit<OfferState> {
   }
 
   void rateServies() {
+    final box = GetStorage();
+    final savedTechnicianName = box.read('technician_name') ?? "هذا الفنى ";
     Get.dialog(
       Center(
         child: AlertDialog(
@@ -226,18 +243,27 @@ class OfferCubit extends Cubit<OfferState> {
 
                       child: Column(
                         children: [
-                          Text(
-                            TextManager.howWasTheServiceWithTheTechnicianName,
-                            style: FontManager.s16w700(),
-                          ),
-                          SizedBox(height: 10),
+                          // Text(
+                          //   'كيف كانت الخدمة مع ${order?.technician?.name ?? ""}',
+                          //   style: FontManager.s16w700(),
+                          // ),
+                          // SizedBox(height: 10),
                           Text(
                             TextManager.rateTheService,
                             style: FontManager.s12w400(
                               color: ColorManager.textHint2,
                             ),
                           ),
-                          RateStartWidget(),
+
+                          //RateStartWidget(),
+                          RateStartWidget(
+                            onRatingChanged: (val) {
+                              changeRating(val);
+                            },
+                            technicianName: savedTechnicianName ,
+                          ),
+
+
                           SizedBox(height: 20),
                           Container(
                             decoration: BoxDecoration(
@@ -247,6 +273,7 @@ class OfferCubit extends Cubit<OfferState> {
                             width: Get.width - 20,
                             height: 175,
                             child: TextFormField(
+                              controller: reviewController,
                               maxLines: 7,
                               minLines: 7,
                               style: FontManager.s15w400(),
@@ -263,7 +290,41 @@ class OfferCubit extends Cubit<OfferState> {
                             width: Get.width - 20,
                             height: 34,
                             child: ElevatedButton(
-                              onPressed: () {},
+                              onPressed: () async {
+                                if (rating == 0 ) {
+                                  Get.snackbar("تنبيه", "الرجاء إدخال التقييم ");
+                                  return;
+                                }
+                                print("🚀 Sending review: order_id=$orderId, rating=$rating, review=${reviewController.text}");
+                                try {
+                                  final response = await Api.dioWithToken.post(
+                                    Api.rateOrder,
+                                    data: {
+                                      "order_id": orderId,
+                                      "rating": rating,
+                                      "review": reviewController.text.trim(),
+                                    },
+                                  );
+
+                                  if (response.statusCode == 200) {
+                                    Get.back();
+                                    Get.snackbar("نجاح", "تم إرسال التقييم بنجاح");
+                                    rating = 0;
+                                    reviewController.clear();
+                                  } else {
+                                    Get.snackbar("خطأ", "حدث خطأ أثناء إرسال التقييم");
+                                  }
+                                } catch (e) {
+                                  if (e is DioException && e.response != null && e.response?.data["message"] != null) {
+                                    String message = e.response?.data["message"];
+                                    Get.snackbar("خطأ", message);
+                                  } else {
+                                    Get.snackbar("خطأ", "فشل الاتصال بالسيرفر");
+                                  }
+
+                                  print("❌ Error sending rating: $e");
+                                }
+                              },
                               child: Text(
                                 TextManager.sendEvaluation,
                                 style: FontManager.s12w700(
@@ -521,4 +582,49 @@ class OfferCubit extends Cubit<OfferState> {
   Future<bool> sendOffer(int? id) async {
     return await OrderCubit().sendOffer(id!);
   }
+
+
+
+  Future<void> deleteOrder(BuildContext context, int orderId) async {
+    try {
+      final response = await Api.dioWithToken.get(
+        Api.deleteOrder,
+        queryParameters: {"order_id": orderId},
+      );
+
+      if (response.statusCode == 200) {
+        Get.snackbar(
+          'ملاحظة',
+          'تم حذف الطلب بنجاح',
+          backgroundColor: ColorManager.primary,
+          colorText: ColorManager.white,
+          snackPosition: SnackPosition.TOP,
+        );
+        BlocProvider.of<OrderCubit>(context).deleteOrderLocally(orderId);
+        // var type = GetStorage().read('type');
+        // await BlocProvider.of<OrderCubit>(context).getOrder(context, type);
+
+      } else {
+        // Get.snackbar(
+        //   'خطأ',
+        //   'فشل في حذف الطلب',
+        //   backgroundColor: Colors.red,
+        //   colorText: Colors.white,
+        //   snackPosition: SnackPosition.TOP,
+        // );
+        print('❌ فشل في حذف الطلب - كود الاستجابة: ${response.statusCode}');
+      }
+    } catch (e) {
+      // Get.snackbar(
+      //   'خطأ',
+      //   'حدث خطأ أثناء الحذف',
+      //   backgroundColor: Colors.red,
+      //   colorText: Colors.white,
+      //   snackPosition: SnackPosition.TOP,
+      // );
+      print('❌ حدث خطأ أثناء الحذف: $e');
+    }
+  }
+
+
 }

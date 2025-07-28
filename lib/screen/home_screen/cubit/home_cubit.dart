@@ -227,6 +227,11 @@ class HomeCubit extends Cubit<HomeState> {
     }
   }
 
+  void changePage(int index) {
+    page = index;
+    emit(ChangeBottomNavBar()); // أو state حسب اسم الستيت عندك
+  }
+
 
   // Future<void> searchTextInput(String val) async {
   //   final type = GetStorage().read('type');
@@ -288,7 +293,7 @@ class HomeCubit extends Cubit<HomeState> {
         bool? isMoreButton,
       }) {
     if (category.subcategories.isEmpty) {
-      getOff(
+      getTo(
         FilterScreen(
           category: category.translations.firstOrNull?.name ?? "",
           type: 'regionSubCAt',
