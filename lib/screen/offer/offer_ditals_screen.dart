@@ -608,49 +608,57 @@ class _DitalsBodyState extends State<DitalsBody> {
                         //         ),
                         //   );
                         // },
-                        // onPressed: () {
-                        //   var storage = GetStorage();
-                        //   var type = storage.read('type');
-                        //   int? userId = type == 'client'
-                        //       ? order?.data.technician?.userId
-                        //       : order?.data.clientId;
-                        //
-                        //   print("🔍 Navigating to ChatScreen with userId: $userId");
-                        //
-                        //   if (userId != null && userId != -1) {
-                        //     Get.to(() => ChatScreen(
-                        //       withUserId: true,
-                        //       userId: userId,
-                        //     ));
-                        //   } else {
-                        //     print("⚠️ userId is null or invalid");
-                        //     Get.snackbar("خطأ", "لا يمكن بدء المحادثة، البيانات غير مكتملة");
-                        //   }
-                        // },
                         onPressed: () {
                           var storage = GetStorage();
                           var type = storage.read('type');
-                          int? userId;
+                          int? userId = type == 'client'
+                              ? order?.data.technician?.userId
+                              : order?.data.clientId;
 
-                          if (type == 'client') {
-                            final acceptedOffer = order?.data.offers.firstWhereOrNull(
-                                  (offer) => offer.status == 'accepted',
-                            );
-                            userId = acceptedOffer?.technician?.userId;
-                          } else {
-                            userId = order?.data.clientId;
-                          }
+                          print("🔍 Navigating to ChatScreen with userId: $userId");
+
                           if (userId != null && userId != -1) {
-                            getTo(
-                              ChatScreen(
-                                withUserId: true,
-                                userId: userId!,
-                              ),
-                            );
+                            Get.to(() => ChatScreen(
+                              withUserId: true,
+                              userId: userId,
+                            ));
                           } else {
+                            print("⚠️ userId is null or invalid");
                             Get.snackbar("خطأ", "لا يمكن بدء المحادثة، البيانات غير مكتملة");
                           }
                         },
+                        // onPressed: () {
+                        //   var storage = GetStorage();
+                        //   var type = storage.read('type');
+                        //   int? userId;
+                        //   print("📋 All offers:");
+                        //   order?.data.offers.forEach((offer) {
+                        //     print("➡️ offer.status: ${offer.status}");
+                        //   });
+                        //
+                        //   if (type == 'client') {
+                        //     final acceptedOffer = order?.data.offers.firstWhereOrNull(
+                        //           (offer) => offer.status == 'accepted',
+                        //     );
+                        //     print("✅ acceptedOffer: $acceptedOffer");
+                        //     print("👤 technician: ${acceptedOffer?.technician}");
+                        //     print("🆔 technician.userId: ${acceptedOffer?.technician?.userId}");
+                        //     userId = acceptedOffer?.technician?.userId;
+                        //   } else {
+                        //     userId = order?.data.clientId;
+                        //   }
+                        //   print('📌 userId = $userId');
+                        //   if (userId != null && userId != -1) {
+                        //     getTo(
+                        //       ChatScreen(
+                        //         withUserId: true,
+                        //         userId: userId,
+                        //       ),
+                        //     );
+                        //   } else {
+                        //     Get.snackbar("خطأ", "لا يمكن بدء المحادثة، البيانات غير مكتملة");
+                        //   }
+                        // },
 
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,

@@ -77,6 +77,8 @@ class BodyFilterScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
+
+
     if (orders.isNotEmpty) {
       return Padding(
         padding: const EdgeInsets.all(5),
@@ -99,9 +101,15 @@ class BodyFilterScreen extends StatelessWidget {
     Future future;
     switch (type) {
       case "region":
-        future = ServerProviderController().getServerProvederByRegion(context);
+        //future = ServerProviderController().getServerProvederByRegion(context);
+        future = ServerProviderController().getServerProvederFilterByRegion(
+          regionId: region ?? 0,
+          areaId: area ?? 0,
+        );
+
         break;
       case "regionSubCAt":
+        print("rrrrrregion: $region, area: $area, subCat: $subCat");
         future = ServerProviderController().getServerProvederFilterByRegionAndCat(
           region ?? 0,
           area ?? 0,

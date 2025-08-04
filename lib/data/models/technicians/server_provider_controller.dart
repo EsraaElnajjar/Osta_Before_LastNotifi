@@ -157,8 +157,51 @@ class ServerProviderController {
     }
   }
 
-  Future<List<TechnicianProfile>> getServerProvederByLocation() async {
+  // Future<List<TechnicianProfile>> getServerProvederByLocation() async {
+  //   var check = await Geolocator.checkPermission();
+  //   Position position = Position(
+  //     longitude: 0,
+  //     latitude: 0,
+  //     timestamp: DateTime.now(),
+  //     accuracy: 0,
+  //     altitude: 0,
+  //     altitudeAccuracy: 0,
+  //     heading: 0,
+  //     headingAccuracy: 0,
+  //     speed: 0,
+  //     speedAccuracy: 0,
+  //   );
+  //   if (check == LocationPermission.denied) {
+  //     await Geolocator.requestPermission();
+  //   }
+  //   check = await Geolocator.checkPermission();
+  //   if (check != LocationPermission.denied) {
+  //     position = await Geolocator.getCurrentPosition();
+  //   }
+  //   print("📍 Current location: lat=${position.latitude}, lng=${position.longitude}");
+  //   var responce = await Api.dioWithOutToken
+  //       .get(Api.loctionTechnicians(position.altitude, position.longitude))
+  //       .catchError((error) {
+  //         return dio.Response(
+  //           requestOptions: dio.RequestOptions(path: Api.register),
+  //           statusCode: 500,
+  //           statusMessage: error.response.data['error'],
+  //         );
+  //       });
+  //   if (responce.statusCode == 200) {
+  //     return (responce.data['data'] as List)
+  //         .map((e) => TechnicianProfile.fromJson(e))
+  //         .toList();
+  //   } else {
+  //     Get.snackbar('خطأ', responce.statusMessage ?? "");
+  //     return [];
+  //   }
+  // }
+  Future<List<TechnicianProfile>> getServerProviderByLocation() async {
+    List<String>? cachedCategories = [];
+    final box = GetStorage();
     var check = await Geolocator.checkPermission();
+
     Position position = Position(
       longitude: 0,
       latitude: 0,
@@ -171,31 +214,56 @@ class ServerProviderController {
       speed: 0,
       speedAccuracy: 0,
     );
+
     if (check == LocationPermission.denied) {
       await Geolocator.requestPermission();
     }
+
     check = await Geolocator.checkPermission();
     if (check != LocationPermission.denied) {
       position = await Geolocator.getCurrentPosition();
     }
+
+    print("📍 Current location: lat=${position.latitude}, lng=${position.longitude}");
+
     var responce = await Api.dioWithOutToken
-        .get(Api.loctionTechnicians(position.altitude, position.longitude))
+        .get(Api.loctionTechnicians(position.latitude, position.longitude))
         .catchError((error) {
-          return dio.Response(
-            requestOptions: dio.RequestOptions(path: Api.register),
-            statusCode: 500,
-            statusMessage: error.response.data['error'],
-          );
-        });
+      return dio.Response(
+        requestOptions: dio.RequestOptions(path: Api.register),
+        statusCode: 500,
+        statusMessage: error.response.data['error'],
+      );
+    });
+
     if (responce.statusCode == 200) {
-      return (responce.data['data'] as List)
-          .map((e) => TechnicianProfile.fromJson(e))
+      print("🛬 Raw Response Data: ${responce.data}");
+
+      final List rawList = responce.data['data'];
+      final providers = rawList.map((e) => TechnicianProfile.fromJson(e)).toList();
+
+      // 🟡 استخراج الكاتيجريز
+      final categories = providers
+          .expand((provider) => provider.services ?? [])
+          .map((service) => service.categoryName?.trim().toLowerCase() ?? '')
+          .where((name) => name.isNotEmpty)
+          .toSet()
           .toList();
+      cachedCategories = categories.cast<String>();
+      // 🟢 التخزين
+      box.write('cachedCategories', cachedCategories);
+      box.write('cachedTechnicians', rawList);
+
+      print("✅ Cached Categories: $cachedCategories");
+
+      return providers;
     } else {
       Get.snackbar('خطأ', responce.statusMessage ?? "");
       return [];
     }
   }
+
+
 
   Future<List<TechnicianProfile>> getServerProvederByRegion(
     BuildContext context,
@@ -227,6 +295,33 @@ class ServerProviderController {
     }
   }
 
+  Future<List<TechnicianProfile>> getServerProvederFilterByRegion({
+    required int regionId,
+    required int areaId,
+  }) async {
+    try {
+      final response = await Api.dioWithOutToken.get(
+        Api.regionTechnicians(regionId, areaId),
+      );
+
+      if (response.statusCode == 200) {
+        final data = response.data['data'];
+        print('🔍 Raw data: ${response.data['data']}');
+        if (data is List) {
+          return data.map((e) => TechnicianProfile.fromJson(e)).toList();
+        } else {
+          throw Exception('البيانات غير متوقعة');
+        }
+      } else {
+        throw Exception(response.statusMessage ?? 'خطأ في الاتصال بالسيرفر');
+      }
+    } catch (error) {
+      print("❌ Error in getServerProvederFilterByRegion: $error");
+      rethrow; // دا هيرجّع الخطأ لـ FutureBuilder ويخلّي snapshot.hasError = true
+    }
+  }
+
+
   Future<List<TechnicianProfile>> getServerProvederFilterByRegionAndCat(
     int region,
     int area,
@@ -239,7 +334,7 @@ class ServerProviderController {
       'area_id': area,
     };
     var responce = await Api.dioWithOutToken
-        .get(Api.techniciansbyfilters, data: body)
+        .get(Api.techniciansbyfilters, queryParameters: body)
         .catchError((error) {
           return dio.Response(
             requestOptions: dio.RequestOptions(path: Api.register),

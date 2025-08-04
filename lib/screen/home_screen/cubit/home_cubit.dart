@@ -57,6 +57,9 @@ class HomeCubit extends Cubit<HomeState> {
   List<TechnicianProfile> listServerProviderByRate = [];
   int? categoryFilter;
 
+
+
+
   //appbar
   void alertButtom() {}
 
@@ -80,7 +83,7 @@ class HomeCubit extends Cubit<HomeState> {
           ),
           IconButton(
             onPressed: () => Get.back(),
-            icon: Icon(Icons.close, size: 40),
+            icon: Icon(Icons.close, size: 30),
           ),
         ],
       ),
@@ -102,6 +105,10 @@ class HomeCubit extends Cubit<HomeState> {
           SizedBox(height: 20),
           ElevatedButton(
             onPressed: () {
+              print('regionId: $regionId');
+              print('areaId: $areaId');
+              print('governorateId in ServiceProviderModel: ${BlocProvider.of<ServiceProviderCubit>(context).serviseProviderModel.governorateId}');
+              print('areaId in ServiceProviderModel: ${BlocProvider.of<ServiceProviderCubit>(context).serviseProviderModel.areaId}');
               var storeg = GetStorage();
               var rr = BlocProvider
                   .of<GovernoratesCubit>(context)
@@ -201,6 +208,42 @@ class HomeCubit extends Cubit<HomeState> {
   //     emit(ErrorSearchOrdersState());
   //   }
   // }
+  Future<void> getServerProviderByLocation(BuildContext context) async {
+    final controller = ServerProviderController();
+    final providers = await controller.getServerProviderByLocation();
+    listServerProviderByLocation = providers;
+    listServerProviderByLocationWithFilter = List.from(providers);
+    emit(HomeUpdated());
+  }
+
+
+  void filterProvidersByCategory(String categoryName) {
+    print('🔍 فلترة بناءً على: $categoryName');
+    print('📦 عدد المزودين الأصلي: ${listServerProviderByLocation.length}');
+
+    if (categoryName == 'الكل') {
+      listServerProviderByLocationWithFilter = List.from(listServerProviderByLocation);
+    } else {
+      listServerProviderByLocationWithFilter = listServerProviderByLocation.where((provider) {
+        final hasService = provider.services?.any((s) {
+          final match = s.categoryName?.trim().contains(categoryName.trim()) ?? false;
+          print('👀 ${s.categoryName} == $categoryName => $match');
+          return match;
+        }) ?? false;
+        return hasService;
+      }).toList();
+    }
+
+    print('✅ بعد الفلترة: ${listServerProviderByLocationWithFilter.length}');
+    emit(HomeUpdated());
+  }
+
+
+
+
+
+
+
   Future<List<Order>> searchTechnicianOrders(String val) async {
     try {
       emit(LoadingSearchOrdersState());
@@ -333,9 +376,10 @@ class HomeCubit extends Cubit<HomeState> {
                       FilterScreen(
                         type: 'regionSubCAt',
                         category: category.translations.firstOrNull?.name ?? "",
-                        subCategory:
-                        element.translations.firstOrNull?.name ?? "",
+                        subCategory: element.translations.firstOrNull?.name ?? "",
                         subCat: element.id,
+                        region: BlocProvider.of<ServiceProviderCubit>(context).serviseProviderModel.governorateId ?? 0,
+                        area: BlocProvider.of<ServiceProviderCubit>(context).serviseProviderModel.areaId ?? 0,
                       ),
                     );
                   }
@@ -396,6 +440,10 @@ class HomeCubit extends Cubit<HomeState> {
       );
     }
   }
+
+
+
+
 
   void changeCategoryInMoreButton(int cat) {
     catChoise = cat;
@@ -617,29 +665,189 @@ class HomeCubit extends Cubit<HomeState> {
     return textCategory;
   }
 
-  void categoryTextButton(int id) {
-    if (id == -1) {
-      textCategoryChaice = id;
-      listServerProviderByLocationWithFilter = listServerProviderByLocation;
-    } else {
-      textCategoryChaice = id;
-      var b = textCategory.where((element) => element.id == id).toList();
-      String s =
-          b.firstOrNull?.name ??
-              ""; // textCategory.singleWhere((element) => element.id == id).name;
-      listServerProviderByLocationWithFilter =
-          listServerProviderByLocation
-              .where(
-                (element) =>
-            element.services?.any(
-                  (element) => element.categoryName == s,
-            ) ??
-                false,
-          )
-              .toList();
-    }
-    emit(HomeInitial());
+  // void categoryTextButton(int id) {
+  //   if (id == -1) {
+  //     textCategoryChaice = id;
+  //     listServerProviderByLocationWithFilter = listServerProviderByLocation;
+  //   } else {
+  //     textCategoryChaice = id;
+  //     var b = textCategory.where((element) => element.id == id).toList();
+  //     String s = b.firstOrNull?.name ?? "";
+  //     listServerProviderByLocationWithFilter = listServerProviderByLocation
+  //         .where(
+  //           (element) => element.services?.any((e) => e.categoryName == s) ?? false,
+  //         )
+  //         .toList();
+  //   }
+  //
+  //   emit(HomeFilterChanged()); // 👈 مهمة جدًا عشان تعيد البناء في BlocBuilder
+  // }
+  // void categoryTextButton(int id) {
+  //   textCategoryChaice = id;
+  //
+  //   if (id == -1) {
+  //     listServerProviderByLocationWithFilter = listServerProviderByLocation;
+  //   } else {
+  //     final category = textCategory.firstWhere(
+  //           (element) => element.id == id,
+  //       orElse: () => HelpCategoryModel(id: -1, name: 'غير معروف'),
+  //     );
+  //
+  //     final categoryName = category.name?.trim().toLowerCase();
+  //
+  //     listServerProviderByLocationWithFilter = listServerProviderByLocation.where((provider) {
+  //       return provider.services?.any((s) =>
+  //       s.categoryName?.trim().toLowerCase() == categoryName
+  //       ) ?? false;
+  //     }).toList();
+  //   }
+  //
+  //   emit(HomeFilterChanged());
+  // }
+
+  // void categoryTextButton(String selectedCategoryName) {
+  //   final categoryName = selectedCategoryName.trim().toLowerCase();
+  //   print("🔍 Selected Category: $categoryName");
+  //
+  //   listServerProviderByLocationWithFilter = listServerProviderByLocation.where((provider) {
+  //     final services = provider.services;
+  //     if (services == null || services.isEmpty) {
+  //       print("🚫 No services for provider ${provider.name ?? ''}");
+  //       return false;
+  //     }
+  //
+  //     for (var service in services) {
+  //       final catRaw = service.categoryName;
+  //       final subcatRaw = service.subcategoryName;
+  //
+  //       print('🧪 Raw categoryName: $catRaw (${catRaw.runtimeType})');
+  //       print('🧪 Raw subcategoryName: $subcatRaw (${subcatRaw.runtimeType})');
+  //
+  //       final cat = catRaw?.toString().trim().toLowerCase() ?? '';
+  //       final subcat = subcatRaw?.toString().trim().toLowerCase() ?? '';
+  //       print('📦 Service - Category: [$cat], Subcategory: [$subcat]');
+  //
+  //       if (cat == categoryName || subcat == categoryName) {
+  //         print('✅ Match found for provider ${provider.name ?? ''}');
+  //         return true;
+  //       }
+  //     }
+  //
+  //     return false;
+  //   }).toList();
+  //
+  //   print("🎯 Filtered Providers Count: ${listServerProviderByLocationWithFilter.length}");
+  // }
+  // void categoryTextButton(int id) {
+  //   if (id == -1) {
+  //     textCategoryChaice = id;
+  //     listServerProviderByLocationWithFilter = listServerProviderByLocation;
+  //   } else {
+  //     textCategoryChaice = id;
+  //
+  //     // البحث عن الكاتيجوري حسب الـ id
+  //     HelpCategoryModel? category;
+  //     for (var item in textCategory) {
+  //       if (item.id == id) {
+  //         category = item;
+  //         break;
+  //       }
+  //     }
+  //
+  //     final selectedName = category?.name?.trim().toLowerCase() ?? '';
+  //
+  //     // فلترة الفنيين اللي عندهم نفس اسم الكاتيجوري
+  //     listServerProviderByLocationWithFilter = listServerProviderByLocation
+  //         .where(
+  //           (provider) => provider.services?.any(
+  //             (service) =>
+  //         service.categoryName?.trim().toLowerCase() ==
+  //             selectedName,
+  //       ) ??
+  //           false,
+  //     )
+  //         .toList();
+  //   }
+  //
+  //   print("🔍 Selected Category: ${textCategory.firstWhere((e) => e.id == id).name}");
+  //   print("🎯 Filtered Providers Count: ${listServerProviderByLocationWithFilter.length}");
+  //
+  //   emit(HomeInitial());
+  // }
+  int selectedCategoryIndex = 0;
+
+  void setSelectedCategoryIndex(int index) {
+    selectedCategoryIndex = index;
+    emit(SelectedCategoryChanged()); // اعملي Emit لحالة مناسبة لو محتاجه
   }
+
+  // int? selectedSubCategoryId;
+  // void setSelectedSubCategoryId(int id) {
+  //   selectedSubCategoryId = id;
+  //   emit(SelectedSubCategoryChanged());
+  // }
+
+
+
+  void categoryTextButton(String selectedCategoryName) {
+    final normalizedSelected = selectedCategoryName.trim().toLowerCase();
+    print("🔍 Selected Category: $selectedCategoryName");
+
+    // اقرأ الكاتيجريز من الكاش
+    final box = GetStorage();
+    final cachedData = box.read('cachedTechnicians');
+
+    List<String> cachedCategories = [];
+
+    if (cachedData != null) {
+      for (var item in cachedData.values) {
+        var services = item['services'];
+        if (services != null) {
+          for (var service in services) {
+            final name = service['category_name']?.toString().trim().toLowerCase();
+            if (name != null && !cachedCategories.contains(name)) {
+              cachedCategories.add(name);
+            }
+          }
+        }
+      }
+    }
+
+    // اطبع كل الكاتيجريز المخزنة
+    print("🗂️ Cached Categories: $cachedCategories");
+
+    if (cachedCategories.contains(normalizedSelected)) {
+      print("✅ Selected category exists in cache.");
+    } else {
+      print("❌ Selected category not found in cached categories.");
+    }
+
+    listServerProviderByLocationWithFilter = listServerProviderByLocation.where(
+          (provider) {
+        return provider.services?.any(
+              (service) =>
+          service.categoryName?.trim().toLowerCase() == normalizedSelected,
+        ) ?? false;
+      },
+    ).toList();
+
+    print("🎯 Filtered Providers Count: ${listServerProviderByLocationWithFilter.length}");
+
+
+    emit(HomeFilterChanged());
+  }
+
+
+
+
+
+
+
+
+
+
+
+
 
   //ServiceProviderCard
   List<Widget> toDoList(TechnicianProfile? serverProvider, {bool? isCard}) {
@@ -743,45 +951,108 @@ class HomeCubit extends Cubit<HomeState> {
     return await OrderController().getReview(url, userId);
   }
 
-  Future<List<TechnicianProfile>> getServirProvider(BuildContext context,
-      bool byRate,) async {
+  // Future<List<TechnicianProfile>> getServirProvider(BuildContext context,
+  //     bool byRate,) async {
+  //   BlocProvider.of<FavoriteCubit>(context).getFavorite();
+  //   if (byRate) {
+  //     print("✅ returning by rate: ${listServerProviderByRate.length}");
+  //     if (listServerProviderByRate.isNotEmpty) {
+  //       return listServerProviderByRate;
+  //     }
+  //     var res = await ServerProviderController().getServerProvederByRate();
+  //     listServerProviderByRate = res;
+  //     return listServerProviderByRate;
+  //   } else {
+  //     print("✅ returning by location: ${listServerProviderByLocationWithFilter.length}");
+  //     if (listServerProviderByLocation.isNotEmpty) {
+  //       listServerProviderByLocationWithFilter = listServerProviderByLocation;
+  //       return listServerProviderByLocationWithFilter;
+  //     }
+  //     var res = await ServerProviderController().getServerProvederByLocation();
+  //     listServerProviderByLocation = res;
+  //     listServerProviderByLocationWithFilter = res;
+  //     if (textCategoryChaice == -1) {
+  //       listServerProviderByLocationWithFilter = listServerProviderByLocation;
+  //     } else {
+  //       String s =
+  //           textCategory
+  //               .singleWhere((element) => element.id == textCategoryChaice)
+  //               .name;
+  //       listServerProviderByLocationWithFilter =
+  //           listServerProviderByLocation
+  //               .where(
+  //                 (element) =>
+  //             element.services?.any(
+  //                   (element) => element.categoryName == s,
+  //             ) ??
+  //                 false,
+  //           )
+  //               .toList();
+  //     }
+  //     return listServerProviderByLocationWithFilter;
+  //   }
+  // }
+  Future<List<TechnicianProfile>> getServirProvider(
+      BuildContext context, bool byRate) async {
     BlocProvider.of<FavoriteCubit>(context).getFavorite();
+
     if (byRate) {
       if (listServerProviderByRate.isNotEmpty) {
+        print("✅ returning by rate (cached): ${listServerProviderByRate.length}");
         return listServerProviderByRate;
       }
+
       var res = await ServerProviderController().getServerProvederByRate();
       listServerProviderByRate = res;
+      print("✅ returning by rate (fresh): ${listServerProviderByRate.length}");
       return listServerProviderByRate;
     } else {
       if (listServerProviderByLocation.isNotEmpty) {
-        listServerProviderByLocationWithFilter = listServerProviderByLocation;
+        // تأكد من إعادة الفلترة حسب الاختيار الحالي
+        if (textCategoryChaice == -1) {
+          listServerProviderByLocationWithFilter = listServerProviderByLocation;
+        } else {
+          String selectedCategory = textCategory
+              .singleWhere((element) => element.id == textCategoryChaice)
+              .name;
+
+          listServerProviderByLocationWithFilter =
+              listServerProviderByLocation.where(
+                    (element) => element.services?.any(
+                      (service) => service.categoryName == selectedCategory,
+                ) ?? false,
+              ).toList();
+        }
+
+        print("✅ returning by location (cached): ${listServerProviderByLocationWithFilter.length}");
         return listServerProviderByLocationWithFilter;
       }
-      var res = await ServerProviderController().getServerProvederByLocation();
+
+      // لو البيانات مش موجودة أصلاً، جيبيها من السيرفر
+      var res = await ServerProviderController().getServerProviderByLocation();
       listServerProviderByLocation = res;
-      listServerProviderByLocationWithFilter = res;
+
+      // بعد التحميل، فلتر حسب الاختيار الحالي
       if (textCategoryChaice == -1) {
         listServerProviderByLocationWithFilter = listServerProviderByLocation;
       } else {
-        String s =
-            textCategory
-                .singleWhere((element) => element.id == textCategoryChaice)
-                .name;
+        String selectedCategory = textCategory
+            .singleWhere((element) => element.id == textCategoryChaice)
+            .name;
+
         listServerProviderByLocationWithFilter =
-            listServerProviderByLocation
-                .where(
-                  (element) =>
-              element.services?.any(
-                    (element) => element.categoryName == s,
-              ) ??
-                  false,
-            )
-                .toList();
+            listServerProviderByLocation.where(
+                  (element) => element.services?.any(
+                    (service) => service.categoryName == selectedCategory,
+              ) ?? false,
+            ).toList();
       }
+
+      print("✅ returning by location (fresh): ${listServerProviderByLocationWithFilter.length}");
       return listServerProviderByLocationWithFilter;
     }
   }
+
 
   //BottomBar
 //   void bottomBarButton(BuildContext context, int num, bool isServiceProvider) {
@@ -808,6 +1079,15 @@ class HomeCubit extends Cubit<HomeState> {
 //     emit(ChangeButtomBar());
 //   }
 // }
+
+
+  // void filterByCategory(int categoryId) {
+  //   listServerProviderByLocationWithFilter = listServerProviderByLocation
+  //       .where((provider) => provider.categoryId == categoryId)
+  //       .toList();
+  //   emit(HomeFilteredState());
+  // }
+
   void bottomBarButton(BuildContext context, int num, bool isServiceProvider) {
     page = num;
     var storage = GetStorage();

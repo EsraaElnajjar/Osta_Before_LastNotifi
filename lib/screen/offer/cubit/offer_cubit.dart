@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:http/http.dart';
-import 'package:http/http.dart' as context;
+import 'package:http/http.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:osta_app/data/model/report_model/report_model.dart';
 import 'package:osta_app/data/models/order/add_order.dart';
@@ -460,8 +460,8 @@ class OfferCubit extends Cubit<OfferState> {
       Get.snackbar(
         'ملاحظة',
         'تمت اضافة الطلب بنجاح',
-        backgroundColor: ColorManager.primary,
-        colorText: ColorManager.white,
+        // backgroundColor: ColorManager.primary,
+        // colorText: ColorManager.white,
       );
       return true;
     }
@@ -596,8 +596,8 @@ class OfferCubit extends Cubit<OfferState> {
         Get.snackbar(
           'ملاحظة',
           'تم حذف الطلب بنجاح',
-          backgroundColor: ColorManager.primary,
-          colorText: ColorManager.white,
+          // backgroundColor: ColorManager.primary,
+          // colorText: ColorManager.white,
           snackPosition: SnackPosition.TOP,
         );
         BlocProvider.of<OrderCubit>(context).deleteOrderLocally(orderId);

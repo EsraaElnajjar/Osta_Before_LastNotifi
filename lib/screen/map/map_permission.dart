@@ -80,7 +80,8 @@ class LoctionRow extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
-          TextManager.enterYourCurrentLocation,
+          //TextManager.enterYourCurrentLocation,
+          'موقعك الحالى',
           style: FontManager.s12w700(),
         ),
         Row(

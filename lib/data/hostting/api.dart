@@ -91,6 +91,8 @@ class Api {
   static String deleteOrder = "/api/delete_order";
   static String updateOrderStatus = "/api/update_order_status";
   static String rateOrder = "/api/client/rate-order";
+  // static String acceptOffer(String type, int id) =>
+  //     "/api/technician/order-status?status=$type&order_id=$id";
 
 
 

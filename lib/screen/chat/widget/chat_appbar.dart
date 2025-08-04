@@ -126,6 +126,7 @@ class AcceptOrder extends StatelessWidget {
                         /// زر القبول
                         ElevatedButton(
                           onPressed: () async {
+                            print("📦 Order ID: ${BlocProvider.of<ChatsCubit>(context).orderId}");
                             if (BlocProvider.of<ChatsCubit>(context).hasOrder == 1) {
                               bool success = await BlocProvider.of<ChatCubit>(context).requestAccept(
                                 BlocProvider.of<ChatsCubit>(context).orderId,

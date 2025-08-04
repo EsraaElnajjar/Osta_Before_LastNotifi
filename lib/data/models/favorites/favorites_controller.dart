@@ -10,7 +10,7 @@ class FavoritesController {
   Future<List<Favorite>> getFavorite() async {
     List<Favorite> list = [];
     var storage = GetStorage();
-    if (storage.read('to;en') == null) return list;
+    if (storage.read('token') == null) return list;
     var resp = await Api.dioWithToken.get(_getFavorit);
     if (resp.statusCode == 200) {
       list = (resp.data as List).map((e) => Favorite.fromJson(e)).toList();

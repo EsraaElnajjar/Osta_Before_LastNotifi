@@ -77,7 +77,7 @@ class AddServiceScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  TextRowSize12(text: ' ادخل العنوان بالتفصيل *'),
+                  TextRowSize12(text: ' ادخل عنوانك بالتفصيل *'),
                   SizedBox(height: 5),
                   TextFormField(
                     controller: adress,

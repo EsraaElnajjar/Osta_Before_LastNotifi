@@ -36,5 +36,14 @@ final class ErrorSearchOrdersState extends HomeState {}
 
 class ChangeBottomNavBar extends HomeState {}
 
+class HomeFilterChanged extends HomeState {}
+
+class HomeLoading extends HomeState {}
+
+class SelectedCategoryChanged extends HomeState {}
+
+class HomeUpdated extends HomeState {}
+
+
 
 

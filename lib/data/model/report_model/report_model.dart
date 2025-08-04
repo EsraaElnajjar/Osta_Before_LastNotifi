@@ -39,8 +39,8 @@ class ReportController {
       Get.snackbar(
         "ملاحظة",
         response.statusMessage ?? "تم اضافة تبليغ سيتم التواصل معك قريباً",
-        backgroundColor: ColorManager.primary,
-        colorText: ColorManager.white,
+        // backgroundColor: ColorManager.primary,
+        // colorText: ColorManager.white,
       );
       return true;
     } else {

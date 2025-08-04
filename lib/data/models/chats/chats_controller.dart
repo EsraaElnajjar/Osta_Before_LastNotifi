@@ -18,7 +18,7 @@ class ChatsController {
   String _startConversationConversationId(int? conversationId) =>
       "/api/messages/start-conversation?conversation_id=$conversationId";
   String _acceptOffer(String status, int orderId) =>
-      "/api/technician/order-status?status=$status&order_id=$orderId";
+      "/api/update_order_status?status=$status&order_id=$orderId";
   final String _addOffer = "/api/technician/send-offer";
   final String _sendMessage = "/api/messages/send";
 
@@ -113,29 +113,60 @@ class ChatsController {
     return null;
   }
 
+  // Future<bool> acceptOrder(int id, bool accepted) async {
+  //   //progressDialog();
+  //   String type = accepted ? 'confirmed' : 'canceled';
+  //   var body = dio.FormData.fromMap({'order_id': id, 'status': type});
+  //   var resp = await Api.dioWithToken
+  //       .post(_acceptOffer(type, id), data: body)
+  //       .catchError((error) {
+  //         return dio.Response(
+  //           requestOptions: dio.RequestOptions(),
+  //           statusCode: 500,
+  //           statusMessage: error.response.data['error'],
+  //         );
+  //       });
+  //
+  //   if (resp.statusCode == 200) {
+  //     Get.back();
+  //     Get.snackbar("ملاحظة", resp.data['message']);
+  //     return true;
+  //   }
+  //   Get.back();
+  //   Get.snackbar("خطأ", resp.statusMessage.toString());
+  //   return false;
+  // }
   Future<bool> acceptOrder(int id, bool accepted) async {
-    progressDialog();
+    // progressDialog(); ← علقيه مؤقتًا لو بيعمل مشكلة
     String type = accepted ? 'confirmed' : 'canceled';
+    //String type = accepted ? 'accepted' : 'rejected';
     var body = dio.FormData.fromMap({'order_id': id, 'status': type});
+    print("🌐 POST URL: ${_acceptOffer(type, id)}");
     var resp = await Api.dioWithToken
         .post(_acceptOffer(type, id), data: body)
         .catchError((error) {
-          return dio.Response(
-            requestOptions: dio.RequestOptions(),
-            statusCode: 500,
-            statusMessage: error.response.data['error'],
-          );
-        });
+      print("❌ Error: ${error.toString()}");
+      return dio.Response(
+        requestOptions: dio.RequestOptions(path: ''),
+        statusCode: 500,
+        statusMessage: error.response?.data['error']?.toString() ?? 'خطأ غير متوقع',
+      );
+    });
+
+    print("🧾 Response Status Code: ${resp.statusCode}");
+    print("🧾 Response Message: ${resp.statusMessage}");
 
     if (resp.statusCode == 200) {
       Get.back();
-      Get.snackbar("ملاحظة", resp.data['message']);
+      Get.snackbar("ملاحظة", resp.data['message'] ?? 'تمت العملية بنجاح');
       return true;
     }
+
     Get.back();
-    Get.snackbar("خطأ", resp.statusMessage.toString());
+    Get.snackbar("خطأ", resp.statusMessage?.toString() ?? "حدث خطأ");
     return false;
   }
+
 
   Future<bool> addOffer(int id) async {
     progressDialog();

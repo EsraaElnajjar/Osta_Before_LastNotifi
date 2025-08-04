@@ -8,6 +8,7 @@ class TechnicianProfile {
   final Region? region;
   final Area? area;
   final List<Service>? services;
+  final double? distance;
   final int? rating;
   final int? ratingsCount;
   final bool? isFastResponder;
@@ -43,6 +44,7 @@ class TechnicianProfile {
     this.lat,
     this.long,
     this.userId,
+    this.distance,
   });
 
   factory TechnicianProfile.fromJson(Map<String, dynamic> json) {
@@ -54,7 +56,7 @@ class TechnicianProfile {
       documents: json['documents'],
       type: json['type'],
       ratingsCount: json['ratings_count'],
-      rating: json['rating'],
+      rating: (json['rating'] as num?)?.toInt(),
       isFastResponder: json['is_fast_responder'],
       region: Region.fromJson(json['region']),
       area: Area.fromJson(json['area']),
@@ -68,18 +70,40 @@ class TechnicianProfile {
           json.containsKey('long')
               ? double.parse(json['long'].toString())
               : null,
+      distance: (json['distance'] as num?)?.toDouble(),
       services:
           json.containsKey('services')
               ? (json['services'] as List)
                   .map((e) => Service.fromJson(e))
                   .toList()
               : null,
+      // features:
+      //     json.containsKey('features')
+      //         ? (json['features'] as List)
+      //             .map((e) => Feature.fromJson(e))
+      //             .toList()
+      //         : null,
       features:
-          json.containsKey('features')
-              ? (json['features'] as List)
-                  .map((e) => Feature.fromJson(e))
-                  .toList()
-              : null,
+      json.containsKey('features')
+          ? (json['features'] as List).map((e) {
+        if (e is String) {
+          return Feature(
+            id: null,
+            translations: [
+              FeatureTranslation(
+                id: null,
+                featureId: null,
+                languageCode: null,
+                name: e,
+              )
+            ],
+          );
+        } else {
+          return Feature.fromJson(e);
+        }
+      }).toList()
+          : null,
+
       faqs:
           json.containsKey('faqs')
               ? (json['faqs'] as List).map((e) => FAQ.fromJson(e)).toList()

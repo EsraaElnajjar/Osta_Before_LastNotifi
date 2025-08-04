@@ -6,6 +6,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../service_provider_screen/cubit/service_provider_cubit.dart';
+
 class RegionDropdown extends StatelessWidget {
   const RegionDropdown({super.key, this.color, this.value});
   final Color? color;
@@ -44,6 +46,9 @@ class RegionDropdown extends StatelessWidget {
                     BlocProvider.of<GovernoratesCubit>(
                       context,
                     ).changeGovernorate(val);
+                    BlocProvider.of<ServiceProviderCubit>(context)
+                        .serviseProviderModel
+                        .governorateId = val;
                   },
                   decoration: InputDecoration(hintText: TextManager.region),
                 ),
